@@ -61,7 +61,7 @@
     if(full){
       if(id!=='bohemia'&&!r?.making&&!work&&present)bits.push('<span>Snowmaking details unavailable</span>');
       const verified=checked&&live[id]&&live[id].date===r?.date;
-      bits.push('<small>'+(verified?'Source checked '+checked+' · ':'')+'Confirm operations before driving. Snowmaking does not mean a run is open.</small>');
+      if(id!=='bohemia')bits.push('<small>'+(verified?'Source checked '+checked+' · ':'')+'Confirm operations before driving. Snowmaking does not mean a run is open.</small>');
       bits.push('<a href="https://'+hills[id][1]+'" target="_blank" rel="noopener">Resort conditions &amp; hours →</a>');
     }
     return bits.join('');

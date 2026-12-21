@@ -88,6 +88,7 @@ test('report parsing, stale years and invalid results',()=>{
  };
  for(const [id,text] of Object.entries(data)){assert.ok(parse(id,text,now)?.date,id);assert.ok(!parse(id,'<b>No report</b>',now));}
  assert.equal(parse('harvest',data.harvest,now).total,281328);
+ assert.equal(parse('marquette',data.marquette.replace('Groomed','Groomed machine-made snow'),now).trails,'Groomed machine-made snow');
  assert.equal(parse('work',data.work,now).runs[0],'Ridge');
  assert.ok(!parse('snowriver',data.snowriver,Date.parse('2026-12-22T17:00Z')));
  assert.ok(!parse('marquette',data.marquette.replace('2026','2027'),now));
@@ -113,4 +114,27 @@ test('unrecognized API groups and locations cannot trigger external fetch',async
   await handler({query:{key:'unknown',group:'unknown'}},response);
   assert.equal(response.code,400);
  }
+});
+
+test('natural-only card omits snowmaking guidance',()=>{
+ const {ctx,run,el}=fake();
+ const ids=new Set(['area-select','card-bohemia','resort-report']);
+ ctx.document.getElementById=k=>ids.has(k)?el(k):null;
+ ctx.document.hidden=true;
+ el('area-select').value='bohemia';
+ el('card-bohemia').querySelector=()=>({textContent:'Mount Bohemia',href:'https://www.mtbohemia.com/'});
+ run(read('winter.js'));
+ assert.match(el('resort-report').innerHTML,/No snowmaking/);
+ assert.doesNotMatch(el('resort-report').innerHTML,/Snowmaking does not mean/);
+});
+test('buoy readings are dated and older observations are withheld',async()=>{
+ const {ctx,run}=load('index');
+ ctx.lastReading=new Date(Date.now()-3600000).toISOString();
+ run('fetchBuoyData=async()=>({ok:true,lakes:Object.fromEntries(LAKE_CONFIG.map(c=>[c.name,{ok:true,time:lastReading,stationName:"Station",wave_height_ft:2}]))})');
+ const lake=async()=>Object.values((await run('fetchAllLakes()')).lakes)[0];
+ assert.equal((await lake()).wave_height_ft,2);
+ assert.match((await lake()).note,/Buoy · Station/);
+ ctx.lastReading=new Date(Date.now()-14400000).toISOString();
+ assert.equal((await lake()).wave_height_ft,undefined);
+ assert.match((await lake()).note,/Last buoy reading/);
 });

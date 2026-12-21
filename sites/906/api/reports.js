@@ -50,7 +50,7 @@ function parse(id,html,now=Date.now()){
     if(!date)return;
     const terrain=t.match(/Open Terrain\s*:\s*([A-Za-z0-9 ,&'’./()–-]{2,120}?)(?=\s*(?:[●•]|Surface Conditions|Lift Tickets|Snowmaking|Hours:|$))/i)?.[1];
     const base=t.match(/\bBase\s*:\s*(\d{1,3})\s*["”]?\s*[-–]\s*(\d{1,3})\s*["”]/i);
-    if(terrain)return {date,headline:terrain,base:base?base[1]+'–'+base[2]+' in':null};
+    if(terrain)return {date,headline:terrain,trails:/groomed machine[- ]made snow/i.test(t)?'Groomed machine-made snow':null,base:base?base[1]+'–'+base[2]+' in':null};
     if(/\bclosed (?:today|for the day)\b/i.test(t.slice(0,400)))return {date,headline:'Closed for the day'};
   }
   if(id==='work'){

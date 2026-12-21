@@ -5,15 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
   <!-- ═══ SEO ═══ -->
-  <title>UP Skiing — Live Snow Depth, Downhill Resorts &amp; Nordic Trails | 906 Dashboard</title>
-  <meta name="description" content="Live snow depth, new snowfall and winter weather alerts for every downhill ski area and groomed Nordic trail system in Michigan's Upper Peninsula — Mount Bohemia, Snowriver, Big Powderhorn, Marquette Mountain, ABR, Valley Spur, Swedetown and more." />
+  <title>UP Skiing — Resort Reports, Snowmaking &amp; Nordic Trails | 906 Dashboard</title>
+  <meta name="description" content="Dated resort reports, snowmaking updates, modeled snow depth and weather alerts for downhill and Nordic ski areas in Michigan's Upper Peninsula — Mount Bohemia, Snowriver, Big Powderhorn, Marquette Mountain, ABR, Valley Spur, Swedetown and more." />
   <meta name="keywords" content="UP skiing, Upper Peninsula ski resorts, Michigan snow report, Mount Bohemia snow, Big Powderhorn conditions, Snowriver Mountain Resort, Marquette Mountain, Ski Brule, cross country skiing Upper Peninsula, ABR Trails Ironwood, Valley Spur Munising, Swedetown Calumet, lake effect snow Michigan" />
   <meta name="author" content="906 Travel Dashboard" />
   <link rel="canonical" href="https://906dashboard.com/ski.html" />
 
   <!-- OpenGraph / Twitter -->
-  <meta property="og:title" content="UP Skiing — Live Snow Depth, Downhill &amp; Nordic" />
-  <meta property="og:description" content="Pick a UP ski area and get live snow depth, new snowfall, the wind chill on the lift, and winter storm alerts — plus every groomed Nordic system in the Upper Peninsula." />
+  <meta property="og:title" content="UP Skiing — Resort Reports, Snowmaking &amp; Nordic Trails" />
+  <meta property="og:description" content="Check dated resort reports, snowmaking, modeled snow depth, winter weather alerts and Nordic trail links in the Upper Peninsula." />
   <meta property="og:type" content="article" />
   <meta property="og:url" content="https://906dashboard.com/ski.html" />
   <meta property="og:image" content="https://906dashboard.com/og-banner.jpg" />
@@ -735,7 +735,7 @@ function seasonState() {
   return 'off';                                 // May–Oct
 }
 
-function renderSeasonNote() {
+function renderSeasonNote(a) {
   const note = el('season-note');
   const s = seasonState();
   const copy = {
@@ -745,6 +745,8 @@ function renderSeasonNote() {
     spring: ['warn', 'Spring skiing.', 'Most areas have closed for the season. Mount Bohemia frequently runs into mid-April on natural snow — check before you go.'],
     off:    ['warn', 'Out of season.', 'Check individual schedules. Snow numbers below are modeled values — the area directory, Nordic listings and planning notes stay useful year-round.'],
   }[s];
+  if(s!=='off' && a.id==='bohemia')copy[2]='Natural snow only. Check the mountain’s latest base and lift report.';
+  if(s!=='off' && a.type==='nordic')copy[2]='Check the trail operator’s grooming report for the last pass and track conditions.';
   note.className = 'model-note' + (copy[0] ? ' ' + copy[0] : '');
   note.innerHTML = '<b>' + esc(copy[1]) + '</b> ' + copy[2];
 }
@@ -903,6 +905,7 @@ let currentId = null;
 
 async function load(a) {
   currentId = a.id;
+  renderSeasonNote(a);
   for(const id of ['st-24h','st-48h','st-fc','st-ft','st-ft-note','snow-count','snow-sub','cond-grid','fc-grid','alert-strip'])el(id).textContent='—';
   el('snow-status').textContent='Checking natural snow…';
   el('today-title').textContent='Conditions at '+a.name;
@@ -965,7 +968,6 @@ function buildPicker() {
 }
 
 (function init() {
-  renderSeasonNote();
   renderDirectories();
   const start = buildPicker();
   load(start);

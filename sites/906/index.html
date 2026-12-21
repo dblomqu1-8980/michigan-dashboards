@@ -1050,7 +1050,7 @@
               🚢 <b>Poe Lock</b> <span style="color:var(--muted)">1,200 ft</span> <span class="badge bg-muted" style="margin-left:4px">Check status</span><br>
               ⛵ <b>MacArthur Lock</b> <span style="color:var(--muted)">800 ft</span> <span class="badge bg-muted" style="margin-left:4px">Check status</span><br>
               🔧 <b>Davis &amp; Sabin</b> <span style="color:var(--muted)">Historic</span> <span class="badge bg-muted" style="margin-left:4px">Closed</span>
-              <div class="src-note" style="margin-top:8px;">Live AIS map: MarineTraffic — click any vessel for details &nbsp;·&nbsp; <a href="https://www.lre.usace.army.mil/">USACE lock notices →</a> &nbsp;·&nbsp; 🇨🇦 <a href="https://www.cbp.gov/travel/international-travelers/wait-times" target="_blank" style="color:var(--blue)">Soo border wait times →</a></div>
+              <div class="src-note" style="margin-top:8px;">MarineTraffic AIS map — check each vessel’s last reported position &nbsp;·&nbsp; <a href="https://www.lre.usace.army.mil/">USACE lock notices →</a> &nbsp;·&nbsp; 🇨🇦 <a href="https://www.cbp.gov/travel/international-travelers/wait-times" target="_blank" style="color:var(--blue)">Soo border wait times →</a></div>
             </div>
           </div>
           <div class="card">
@@ -1159,7 +1159,7 @@
         <div class="panel-inner-grid">
           <div class="card span2">
             <div class="card-head">
-              <div class="card-title">🗺️ Live AIS Map — Upper Harbor</div>
+              <div class="card-title">🗺️ AIS Map — Upper Harbor</div>
               <span class="badge bg-blue">MarineTraffic</span>
             </div>
             <div class="card-body" style="padding:0;">
@@ -1173,7 +1173,7 @@
                 <div class="oredock-map-overlay">📍 Upper Harbor · 46.54°N, 87.37°W</div>
               </div>
               <div class="src-note" style="padding:10px 13px;margin:0;">
-                Click any vessel on the map for name, type, last port, ETA &amp; speed. Live AIS feed.
+                Select a vessel for details. Check the time of its last reported position.
               </div>
             </div>
           </div>
@@ -1910,13 +1910,17 @@ async function fetchAllLakes() {
   await Promise.all(LAKE_CONFIG.map(async cfg => {
     const buoy = buoyData?.ok ? buoyData.lakes?.[cfg.name] : null;
     const entry={name:cfg.name, ok:true};
-    if(buoy?.ok){
+    const observed=Date.parse(buoy?.time), ageMs=Date.now()-observed;
+    const buoyStamp=Number.isFinite(observed)?new Date(observed).toLocaleString('en-US',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'}):'';
+    if(buoy?.ok && ageMs>=0 && ageMs<=3*3600000){
       Object.assign(entry,{
         wave_height_ft: buoy.wave_height_ft,
         water_temp_f:   buoy.water_temp_f,
         buoy_time:      buoy.time,
-        note: `Live buoy: ${buoy.stationName} · ${fmtTime(buoy.time)}`,
+        note: `Buoy · ${buoy.stationName} · ${buoyStamp}`,
       });
+    } else if(buoy?.ok && ageMs>3*3600000){
+      entry.note = 'Wave height / water temp unavailable · Last buoy reading '+buoyStamp;
     } else if(buoyData?.error==='Proxy not configured yet'){
       entry.note = 'Wave height / water temp: proxy not set up yet';
     } else {
