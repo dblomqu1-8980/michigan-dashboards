@@ -744,7 +744,8 @@
   <link rel="stylesheet" href="/yooper-buddy/hero.css">
   <link rel="stylesheet" href="/home-refresh.css">
   <script defer src="/winter-season.js"></script>
-</head>
+  <script src="/weather-source.js"></script>
+<link rel="stylesheet" href="/winter.css"><script defer src="/winter.js"></script></head>
 <body>
 
 <!-- ═══ HEADER ═══ -->
@@ -826,7 +827,7 @@
   </div>
   <div class="sb-item">
     <span class="sb-icon">🛣️</span>
-    <span class="sb-label">Roads</span>
+    <span class="sb-label">Road weather</span>
     <span class="sb-val" id="sbv-roads">…</span>
   </div>
   <div class="sb-item">
@@ -917,6 +918,7 @@
 <!-- ═══ TRIP PLANNING ═══ -->
 <section data-winter aria-labelledby="sled-heading">
   <div class="section-wrap">
+    <div id="winter-highlights"></div>
     <a href="snowmobiling.html" class="trip-card sled-promo">
       <h2 id="sled-heading">Snowmobiling this weekend</h2>
       <p>Check the Keweenaw club’s winter closure list and compare reports from Munising and Big Bay.</p>
@@ -930,7 +932,7 @@
   <div class="section-wrap">
     <div class="section-eyebrow">Live Views</div>
     <h2 class="section-title">📹 Featured Cameras</h2>
-    <p class="cam-subtitle">Auto-refreshes every 60 seconds</p>
+    <p class="cam-subtitle">Images reload every 60 seconds. Check the camera overlay for capture time.</p>
     <div class="featured-cam-grid" id="cam-featured">
       <!-- Populated by JS -->
     </div>
@@ -1008,7 +1010,7 @@
         <div class="panel-inner-grid">
           <div class="card span3">
             <div class="card-head">
-              <div class="card-title">🛣️ Route Risk Assessment</div>
+              <div class="card-title">🛣️ Route weather risk</div>
               <span class="badge bg-muted" id="traffic-badge">—</span>
             </div>
             <div class="card-body" id="traffic-body"></div>
@@ -1035,7 +1037,7 @@
           <div class="card">
             <div class="card-head">
               <div class="card-title">⚓ Soo Locks</div>
-              <span class="badge bg-green">Season Open</span>
+              <span class="badge bg-muted">Typical season · Mar–Jan</span>
             </div>
             <div class="card-body soo-body">
               <div class="soo-map-wrap">
@@ -1045,10 +1047,10 @@
                   loading="lazy" scrolling="no"
                   referrerpolicy="no-referrer-when-downgrade"></iframe>
               </div>
-              🚢 <b>Poe Lock</b> <span style="color:var(--muted)">1,200 ft</span> <span class="badge bg-green" style="margin-left:4px">Active</span><br>
-              ⛵ <b>MacArthur Lock</b> <span style="color:var(--muted)">800 ft</span> <span class="badge bg-green" style="margin-left:4px">Active</span><br>
+              🚢 <b>Poe Lock</b> <span style="color:var(--muted)">1,200 ft</span> <span class="badge bg-muted" style="margin-left:4px">Check status</span><br>
+              ⛵ <b>MacArthur Lock</b> <span style="color:var(--muted)">800 ft</span> <span class="badge bg-muted" style="margin-left:4px">Check status</span><br>
               🔧 <b>Davis &amp; Sabin</b> <span style="color:var(--muted)">Historic</span> <span class="badge bg-muted" style="margin-left:4px">Closed</span>
-              <div class="src-note" style="margin-top:8px;">Live AIS map: MarineTraffic — click any vessel for details &nbsp;·&nbsp; Lock status: lre.usace.army.mil &nbsp;·&nbsp; 🇨🇦 <a href="https://www.cbp.gov/travel/international-travelers/wait-times" target="_blank" style="color:var(--blue)">Soo border wait times →</a></div>
+              <div class="src-note" style="margin-top:8px;">Live AIS map: MarineTraffic — click any vessel for details &nbsp;·&nbsp; <a href="https://www.lre.usace.army.mil/">USACE lock notices →</a> &nbsp;·&nbsp; 🇨🇦 <a href="https://www.cbp.gov/travel/international-travelers/wait-times" target="_blank" style="color:var(--blue)">Soo border wait times →</a></div>
             </div>
           </div>
           <div class="card">
@@ -1124,9 +1126,9 @@
           <div class="card span2">
             <div class="card-head">
               <div class="card-title">⛷️ UP Ski Conditions</div>
-              <span class="badge bg-muted" id="ski-badge">Live</span>
+              <span class="badge bg-muted" id="ski-badge">Resort reports</span>
             </div>
-            <div class="card-body" id="ski-body"></div>
+            <div class="card-body" id="ski-body"><a href="/ski.html">Check all ski areas →</a></div>
           </div>
           <div class="card span3">
             <div class="card-head">
@@ -1178,7 +1180,7 @@
           <div class="card">
             <div class="card-head">
               <div class="card-title">⚓ Port Info &amp; Sources</div>
-              <span class="badge bg-green" id="oredock-season-badge">Season Open</span>
+              <span class="badge bg-muted" id="oredock-season-badge">Seasonal guide</span>
             </div>
             <div class="card-body">
               <div class="stat">
@@ -1195,7 +1197,7 @@
               </div>
               <div class="stat">
                 <span class="stat-lbl">Season</span>
-                <span class="stat-val" id="oredock-season">Open</span>
+                <span class="stat-val" id="oredock-season">Typically late March to mid-January</span>
               </div>
 
               <div style="font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);margin:14px 0 8px;font-weight:700;">
@@ -1239,22 +1241,23 @@
     <div class="section-eyebrow">Explore the UP</div>
     <h2 class="section-title">🗺️ Plan Your UP Trip</h2>
     <div class="trip-grid">
+      <a href="ski.html" class="trip-card" style="border-color:rgba(86,179,240,.38);">
+        <div class="trip-card-icon">⛷️</div>
+        <div class="trip-card-title">Skiing — Downhill &amp; Nordic</div>
+        <div class="trip-card-sub">Resort updates, snowmaking, lifts and modeled natural snow for ten downhill areas and seven Nordic systems.</div>
+        <div class="trip-card-link" style="color:#56b3f0;">Open the ski dashboard →</div>
+      </a>
+      <a href="snowmobiling.html" class="trip-card" data-winter><div class="trip-card-icon">🛷</div><div class="trip-card-title">Snowmobile reports</div><div class="trip-card-sub">Check closures, recent grooming news and tomorrow’s snow by region.</div><div class="trip-card-link">Compare riding areas →</div></a>
       <a href="fall.html" class="trip-card" style="border-color:rgba(224,96,58,.38);">
         <div class="trip-card-icon">🍁</div>
         <div class="trip-card-title">Fall Colors, Orchards &amp; Cider</div>
         <div class="trip-card-sub">Seasonal peak guide for four UP bands, eight scenic color drives, and the orchards and farm stands selling apples and fresh cider.</div>
         <div class="trip-card-link" style="color:var(--maple);">See the fall guide →</div>
       </a>
-      <a href="ski.html" class="trip-card" style="border-color:rgba(86,179,240,.38);">
-        <div class="trip-card-icon">⛷️</div>
-        <div class="trip-card-title">Skiing — Downhill &amp; Nordic</div>
-        <div class="trip-card-sub">Live snow depth and new snowfall for all ten UP downhill areas and seven groomed Nordic systems, plus why the western snowbelt buries everywhere else.</div>
-        <div class="trip-card-link" style="color:#56b3f0;">Open the ski dashboard →</div>
-      </a>
       <a href="hunting.html" class="trip-card" style="border-color:rgba(255,122,26,.38);">
         <div class="trip-card-icon">🎯</div>
         <div class="trip-card-title">Hunting — Hours, Seasons &amp; County Rules</div>
-        <div class="trip-card-sub">Legal shooting light to the minute for all 15 UP counties, what&#39;s open today, forest-road and national forest access, and the 2026 rules that changed.</div>
+        <div class="trip-card-sub">Estimated shooting hours for all 15 UP counties, what&#39;s open today, forest-road and national forest access, and the 2026 rules that changed.</div>
         <div class="trip-card-link" style="color:#ff7a1a;">Open the hunting dashboard →</div>
       </a>
       <a href="https://www.uptravel.com/blog/post/plan-road-trip/" target="_blank" rel="noopener" class="trip-card">
@@ -1565,7 +1568,7 @@ function renderTodayInUP(weatherData, kpData, streamflowData, solarWind) {
   const wfClss  = { high:'high', good:'good', low:'low', frozen:'low' };
 
   // ── Hiking: manual override → multi-signal weather inference ──
-  let hkStatus = prefs.hiking_status || 'good';
+  let hkStatus = prefs.hiking_status || 'unknown';
   let hkNote   = prefs.hiking_note   || '';
   if (!prefs.hiking_status && weatherData) {
     const mq = weatherData.stations.find(s=>s.station==='KSAW');
@@ -1599,7 +1602,7 @@ function renderTodayInUP(weatherData, kpData, streamflowData, solarWind) {
     }
   }
   if (!hkNote) hkNote = 'Check local conditions before heading out';
-  const hkLabels = { excellent:'Excellent', good:'Good', muddy:'Muddy / Wet', snowy:'Snowy / Icy', poor:'Poor' };
+  const hkLabels = { unknown:'Conditions unknown', excellent:'Excellent', good:'Good', muddy:'Muddy / Wet', snowy:'Snowy / Icy', poor:'Poor' };
   const hkClss   = { excellent:'good', good:'good', muddy:'med', snowy:'med', poor:'low' };
 
   // ── Northern Lights: multi-signal composite (KP + solar wind Bz + cloud cover + moon) ──
@@ -1641,7 +1644,7 @@ function renderTodayInUP(weatherData, kpData, streamflowData, solarWind) {
     else if (sky.includes('partly cloudy')||sky.includes('scattered')){ nlSkyStr = 'Partly Cloudy';  nlSkyCls = 'sig-warn'; }
     else if (sky.includes('clear')||sky.includes('fair')||sky.includes('sunny')) { nlSkyStr = 'Clear ✅'; nlSkyCls = 'sig-good'; }
     else if (cloudDesc)                                             { nlSkyStr = cloudDesc; nlSkyCls = 'sig-neu'; }
-    else                                                            { nlSkyStr = 'Loading…'; nlSkyCls = 'sig-neu'; }
+    else                                                            { nlSkyStr = 'Unavailable'; nlSkyCls = 'sig-neu'; }
 
     // Moon row
     const moonPct = nlMoon ?? moonIllumination();
@@ -1654,11 +1657,11 @@ function renderTodayInUP(weatherData, kpData, streamflowData, solarWind) {
     else if (nlCls === 'med')  nlTip = 'Worth watching from a dark area tonight';
     else                       nlTip = 'Faint at best; check again after dark';
   } else {
-    nlLabel = 'Loading…'; nlCls = 'low';
+    nlLabel = kpData?'Unavailable':'Loading…'; nlCls = 'low';
     nlKpStr = '…'; nlBzStr = '…'; nlBzCls = 'sig-neu';
     nlSkyStr = '…'; nlSkyCls = 'sig-neu';
     nlMoonStr = '…'; nlMoonCls = 'sig-neu';
-    nlTip = 'Fetching NOAA space weather data…';
+    nlTip = kpData?'Check the full forecast for updates.':'Fetching NOAA space weather data…';
   }
 
   // Fishing: manual
@@ -1751,7 +1754,7 @@ const USGS_FALLS_SITES = [
 
 async function fetchUSGSStreamflow() {
   try {
-    const r = await fetch('https://waterwatch.usgs.gov/webservices/realtime?region=mi&format=json');
+    const r = await fetch('https://waterwatch.usgs.gov/webservices/realtime?region=mi&format=json',{signal:AbortSignal.timeout(10000)});
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
     const data = await r.json();
     const siteMap = {};
@@ -1795,7 +1798,7 @@ async function fetchUSGSStreamflow() {
 // ── Solar Wind (NOAA SWPC — real-time Bz) ──
 async function fetchSolarWind() {
   try {
-    const r = await fetch('https://services.swpc.noaa.gov/products/solar-wind/mag-1-minute.json');
+    const r = await fetch('https://services.swpc.noaa.gov/products/solar-wind/mag-1-minute.json',{signal:AbortSignal.timeout(10000)});
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
     const data = await r.json();
     if (!data || data.length < 2) throw new Error('No data');
@@ -1813,7 +1816,7 @@ async function fetchSolarWind() {
 // ── KP Index (NOAA Space Weather) ──
 async function fetchKpIndex() {
   try {
-    const r = await fetch('https://services.swpc.noaa.gov/json/planetary_k_index_1m.json');
+    const r = await fetch('https://services.swpc.noaa.gov/json/planetary_k_index_1m.json',{signal:AbortSignal.timeout(10000)});
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
     const data = await r.json();
     if (!data || !data.length) throw new Error('No data');
@@ -1830,25 +1833,10 @@ async function fetchKpIndex() {
 }
 
 // ── Weather Fetch ──
-async function fetchNWSStation(stationId, retry = true) {
-  const r = await fetch(`https://api.weather.gov/stations/${stationId}/observations/latest`,
-    {headers:{Accept:'application/geo+json'}});
-  if(!r.ok) {
-    // api.weather.gov intermittently 404s on a single station's "latest" observation
-    // (e.g. between ob cycles) even though the station is fine — one retry clears most of these.
-    if (retry) {
-      await new Promise(res => setTimeout(res, 1500));
-      return fetchNWSStation(stationId, false);
-    }
-    throw new Error(`NWS ${stationId} HTTP ${r.status}`);
-  }
-  return (await r.json()).properties||{};
-}
-
 async function fetchAllWeather() {
   const results = await Promise.all(NWS_STATIONS.map(async s => {
     try {
-      const p=await fetchNWSStation(s.station);
+      const p=await upWeather(s.station);
       window.dispatchEvent(new CustomEvent('yooper:nws-station', {detail:{station:s.station,observation:p}}));
       const wc=gv(p,'windChill','value'), hi=gv(p,'heatIndex','value');
       return {
@@ -1875,10 +1863,7 @@ async function fetchAllWeather() {
 
 async function fetchAlerts() {
   try {
-    const r = await fetch('https://api.weather.gov/alerts/active?area=MI',
-      {headers:{Accept:'application/geo+json'}});
-    if(!r.ok) throw new Error(`HTTP ${r.status}`);
-    const features=(await r.json()).features||[];
+    const {features}=await upWeather('MI');
     const upAlerts=[], emergencyAlerts=[];
     for(const f of features){
       const p=f.properties||{};
@@ -1892,7 +1877,8 @@ async function fetchAlerts() {
       };
       if(EMERGENCY_TYPES.has(event)){
         emergencyAlerts.push(obj);
-      } else if([...zones].some(z=>UP_ZONES.has(z))){
+      } else if([...zones].some(z=>UP_ZONES.has(z)) ||
+        /\b(Alger|Baraga|Chippewa|Delta|Dickinson|Gogebic|Houghton|Iron|Keweenaw|Luce|Mackinac|Marquette|Menominee|Ontonagon|Schoolcraft)\b/i.test(p.areaDesc||'')){
         upAlerts.push(obj);
       }
     }
@@ -1908,7 +1894,7 @@ async function fetchAlerts() {
 async function fetchBuoyData(){
   if(!MDOT_PROXY_URL) return {ok:false, error:'Proxy not configured yet'};
   try{
-    const r=await fetch(`${MDOT_PROXY_URL}/buoys`);
+    const r=await fetch(`${MDOT_PROXY_URL}/buoys`,{signal:AbortSignal.timeout(10000)});
     if(!r.ok) throw new Error(`HTTP ${r.status}`);
     const d=await r.json();
     if(!d.ok) throw new Error(d.error||'Proxy error');
@@ -1934,14 +1920,14 @@ async function fetchAllLakes() {
     } else if(buoyData?.error==='Proxy not configured yet'){
       entry.note = 'Wave height / water temp: proxy not set up yet';
     } else {
-      entry.note = `Wave height / water temp unavailable${buoy?.error?` (${buoy.error})`:''}`;
+      entry.note = `Wave height / water temp unavailable`;
     }
     try {
       const url=`https://api.tidesandcurrents.noaa.gov/api/prod/datagetter`
         +`?station=${cfg.coops}&product=water_level&datum=IGLD`
         +`&units=english&time_zone=lst_ldt&format=json&date=latest`
         +`&application=906dashboard`;
-      const r=await fetch(url);
+      const r=await fetch(url,{signal:AbortSignal.timeout(10000)});
       if(!r.ok) throw new Error(`HTTP ${r.status}`);
       const data=await r.json();
       const readings=data.data||[];
@@ -1962,7 +1948,8 @@ async function fetchBridge(stations){
   const kpln=stations.find(s=>s.station==='KPLN');
   let mbaStatus=null, mbaWindRange=null;
   try {
-    const res=await fetch('https://www.mackinacbridge.org/wp-json/wp/v2/pages?slug=conditions&per_page=1');
+    const res=await fetch('https://www.mackinacbridge.org/wp-json/wp/v2/pages?slug=conditions&per_page=1',{signal:AbortSignal.timeout(6500)});
+    if(!res.ok) throw Error('Status unavailable');
     const data=await res.json();
     if(data&&data[0]){
       const raw=(data[0].content?.rendered||'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
@@ -1973,15 +1960,16 @@ async function fetchBridge(stations){
     }
   } catch(e){ console.warn('MBA status fetch failed:',e.message); }
 
-  let restr='none', detail='No restrictions — all traffic normal', level='clear';
+  let restr='unknown', detail='', level='unknown';
   if(mbaStatus){
     const s=mbaStatus.toLowerCase();
-    if     (s.includes('closed'))                                                     [restr,detail,level]=['closed',     'Bridge closed — all traffic',                     'danger' ];
+    if (/^(?:all clear|normal|normal traffic|open|no restrictions|normal conditions)$/.test(s)) [restr,detail,level]=['none','See the current Authority notice before crossing','clear'];
+    else if(s.includes('closed'))                                                     [restr,detail,level]=['closed',     'Bridge closed — all traffic',                     'danger' ];
     else if(s.includes('escort'))                                                     [restr,detail,level]=['escort',     'High-profile vehicles: mandatory escort',          'warning'];
     else if(s.includes('center')||s.includes('restriction'))                          [restr,detail,level]=['center_lane','High-profile vehicles: center lanes only',         'caution'];
-    else if(s.includes('warning')||s.includes('watch')||s.includes('advisory'))      [restr,detail,level]=['warning',    'High wind warning — reduce speed, use outer lanes', 'caution'];
+    else if(s.includes('warning')||s.includes('watch')||s.includes('advisory'))      [restr,detail,level]=['warning',    s.includes('high wind warning')&&mbaWindRange==='20–34 mph'?'20 mph maximum · four-way flashers on · outside lane. Follow current MBA instructions.':'Read current MBA wind instructions before crossing', 'caution'];
   }
-  return {ok:true, mba_status:mbaStatus||'Unknown', mba_wind_range:mbaWindRange,
+  return {ok:level!=='unknown', mba_status:mbaStatus||'Unknown', mba_wind_range:mbaWindRange,
     wind_mph:kpln?.wind_mph, wind_gust_mph:kpln?.wind_gust_mph,
     wind_dir:kpln?.wind_dir, temp_f:kpln?.temp_f, visibility_mi:kpln?.visibility_mi,
     restriction:restr, restriction_detail:detail, level, timestamp:kpln?.timestamp};
@@ -2001,24 +1989,23 @@ function roadRisk(obs){
   if(vis!=null){if(vis<=0.25)score+=30;else if(vis<=1)score+=20;else if(vis<=3)score+=10;}
   if(snow_d>=12)score+=15;else if(snow_d>=6)score+=8;
   score=Math.min(score,100);
-  if(score>=60)return{score,level:'difficult',label:'Difficult',color:'red',summary:'Severe — 4WD/chains recommended'};
+  if(score>=60)return{score,level:'difficult',label:'Difficult',color:'red',summary:'Severe weather signals · check Mi Drive'};
   if(score>=35)return{score,level:'caution',label:'Caution',color:'yellow',summary:'Winter conditions — reduce speed'};
-  return{score,level:'clear',label:'Clear',color:'green',summary:'Normal driving conditions'};
+  return{score,level:'clear',label:'Lower risk',color:'green',summary:'Weather estimate only'};
 }
 
 function deriveTraffic(weatherData){
   const stObs={};
   for(const s of weatherData.stations||[]) if(s.ok)stObs[s.station]=s;
   const routes=UP_ROUTES.map(rt=>{
-    const scores=[],summaries=[];
-    for(const sid of rt.stations){if(stObs[sid]){const r=roadRisk(stObs[sid]);scores.push(r.score);summaries.push(r.summary);}}
-    let risk;
-    if(scores.length){
-      const avg=scores.reduce((a,b)=>a+b,0)/scores.length;
-      if(avg>=60)risk={score:avg,level:'difficult',label:'Difficult',color:'red',   summary:summaries[0]||'Severe conditions'};
-      else if(avg>=35)risk={score:avg,level:'caution',label:'Caution',color:'yellow',summary:summaries[0]||'Winter conditions'};
-      else risk={score:avg,level:'clear',label:'Clear',color:'green',summary:'Normal conditions'};
-    } else risk={score:0,level:'unknown',label:'Unknown',color:'muted',summary:'No data'};
+    const observations=rt.stations.map(id=>stObs[id]).filter(Boolean);
+    const hazards=observations.map(roadRisk).sort((a,b)=>b.score-a.score);
+    const partial=observations.length<rt.stations.length || observations.some(s=>s.visibility_mi==null||s.wind_mph==null||!s.description||s.description==='Unknown');
+    let risk=hazards[0];
+    if(!risk || (partial && risk.level==='clear')){
+      risk={score:null,level:'unknown',label:'Unknown',color:'muted',summary:observations.length?'Partial observations':'No data'};
+    } else if(partial) risk.summary+=' · limited coverage';
+    risk.partial=partial;
     return {route:rt.route,name:rt.name,...risk};
   });
   return {ok:true,source:'weather_inference',
@@ -2034,7 +2021,7 @@ function deriveTraffic(weatherData){
 async function fetchMdotEvents(){
   if(!MDOT_PROXY_URL) return {ok:false, error:'Proxy not configured yet'};
   try{
-    const r=await fetch(`${MDOT_PROXY_URL}/events`);
+    const r=await fetch(`${MDOT_PROXY_URL}/events`,{signal:AbortSignal.timeout(10000)});
     if(!r.ok) throw new Error(`HTTP ${r.status}`);
     const d=await r.json();
     if(!d.ok) throw new Error(d.error||'Proxy error');
@@ -2083,6 +2070,7 @@ function renderWeather(data){
     updateStatusBar('weather', `${mq.temp_f}°F · ${mq.description}`, '');
   }
 
+  if (!mq?.ok) updateStatusBar('weather','Unavailable','');
   document.getElementById('wx-grid').innerHTML=show.map(s=>{
     if(!s.ok)return `<div class="wx-card"><div class="wx-city">${esc(s.name)}</div><div class="err-msg">${esc(s.error||'Unavailable')}</div></div>`;
     return `<div class="wx-card">
@@ -2115,6 +2103,13 @@ function renderAlerts(data){
   const badge=document.getElementById('alert-badge');
   const emergBadge=document.getElementById('emerg-badge');
   const body=document.getElementById('alerts-body');
+  if(!data || data.error || !Array.isArray(data.upAlerts)){
+    badge.textContent='Unavailable';badge.className='badge bg-muted';
+    emergBadge.style.display='none';
+    updateStatusBar('alerts','Unknown','yellow');
+    body.innerHTML='<div class="err-msg">Alert feed unavailable. <a href="https://www.weather.gov/mqt/">Check NWS Marquette →</a></div>';
+    return;
+  }
   const upAlerts=data?.upAlerts||[], emergAlerts=data?.emergencyAlerts||[];
   const total=upAlerts.length+emergAlerts.length;
 
@@ -2166,12 +2161,17 @@ function renderAlerts(data){
 
 function renderBridge(data){
   const badge=document.getElementById('bridge-badge'),body=document.getElementById('bridge-body');
-  if(!data?.ok){body.innerHTML=`<div class="err-msg">${esc(data?.error||'Bridge data unavailable')}</div>`;return;}
-  const lvl=data.level||'clear';
+  if(!data?.ok || !data.level){
+    badge.textContent='Status unknown';badge.className='badge bg-muted';
+    updateStatusBar('bridge','Unknown','yellow');
+    body.innerHTML='<div class="err-msg">No confirmed status. <a href="https://www.mackinacbridge.org/fares-traffic/conditions/">Check Mackinac Bridge Authority →</a></div>';
+    return;
+  }
+  const lvl=data.level;
   const statusColor={clear:'var(--green)',caution:'var(--yellow)',warning:'var(--orange)',danger:'var(--red)'}[lvl]||'var(--muted)';
   const glyph={clear:'🌉',caution:'⚠️',warning:'🚧',danger:'🚫'}[lvl]||'🌉';
   const badgeCls={clear:'bg-green',caution:'bg-yellow',warning:'bg-orange',danger:'bg-red'}[lvl]||'bg-muted';
-  const labelMap={clear:'All Clear',caution:'Restrictions',warning:'Escort Required',danger:'BRIDGE CLOSED'};
+  const labelMap={clear:'Normal traffic',caution:'Restrictions',warning:'Escort Required',danger:'BRIDGE CLOSED'};
   badge.textContent=labelMap[lvl]||'Unknown'; badge.className='badge '+badgeCls;
 
   // Status bar
@@ -2188,9 +2188,9 @@ function renderBridge(data){
   </div>
   <div class="bridge-grid">
     <div class="bridge-cell"><div class="bcell-lbl">Wind (KPLN)</div><div class="bcell-val">${fmt(data.wind_mph,' mph')} ${fmt(data.wind_dir)}</div><div class="bcell-sub">Gust ${fmt(data.wind_gust_mph,' mph')}</div></div>
-    <div class="bridge-cell"><div class="bcell-lbl">Deck Temp</div><div class="bcell-val">${fmt(data.temp_f,'°F')}</div><div class="bcell-sub">${data.temp_f!=null&&data.temp_f<=28?'⚠️ Black ice risk':''}</div></div>
+    <div class="bridge-cell"><div class="bcell-lbl">KPLN air temp</div><div class="bcell-val">${fmt(data.temp_f,'°F')}</div><div class="bcell-sub">${data.temp_f!=null&&data.temp_f<=28?'⚠️ Black ice risk':''}</div></div>
     <div class="bridge-cell"><div class="bcell-lbl">Visibility</div><div class="bcell-val">${fmt(data.visibility_mi,' mi')}</div></div>
-    <div class="bridge-cell"><div class="bcell-lbl">Source</div><div class="bcell-val" style="font-size:11px;font-weight:normal;color:var(--muted)">MBA Official</div><div class="bcell-sub">${fmtTime(data.timestamp)}</div></div>
+    <div class="bridge-cell"><div class="bcell-lbl">Source</div><div class="bcell-val" style="font-size:11px;font-weight:normal;color:var(--muted)"><a href="https://www.mackinacbridge.org/fares-traffic/conditions/">MBA notice →</a></div><div class="bcell-sub">Airport obs. ${fmtTime(data.timestamp)}</div></div>
   </div>`;
 }
 
@@ -2212,25 +2212,28 @@ function renderLakes(data){
       <div class="lake-stat">Level <span>${l.level_ft} ft IGLD</span></div>
       <div class="lake-stat">vs Long-term Mean <span style="color:${diff>=0?'var(--green)':'var(--red)'};">${esc(l.diff_label)}</span></div>
       <div class="level-bar"><div class="level-fill" style="width:${barPct}%;background:${barColor}"></div></div>`
-      :`<div class="err-msg">${esc(l.level_error||'Unavailable')}</div>`}
+      :`<div class="err-msg">Lake level unavailable</div>`}
       ${hasBuoy?`
       <div class="lake-stat">Wave Height <span>${l.wave_height_ft!=null?l.wave_height_ft+' ft':'—'}</span></div>
       <div class="lake-stat">Water Temp <span>${l.water_temp_f!=null?l.water_temp_f+'°F':'—'}</span></div>`:''}
-      <div class="src-note" style="margin-top:6px;">${esc(l.note||'')}</div>
+      <div class="src-note" style="margin-top:6px;">${esc(l.note||'')} · <a href="https://www.weather.gov/marine/greatlakes">NWS marine forecast →</a></div>
     </div>`;
   }).join('');
 }
 
 function renderTraffic(data){
   const badge=document.getElementById('traffic-badge'),body=document.getElementById('traffic-body');
-  if(!data?.routes){body.innerHTML='<div class="err-msg">Road data unavailable</div>';return;}
-  const diff=data.routes.filter(r=>r.level==='difficult').length;
-  const caut=data.routes.filter(r=>r.level==='caution').length;
-  const sbText = diff?`${diff} Routes Difficult`:caut?`${caut} Routes Caution`:'All Clear';
-  const sbColor = diff?'red':caut?'yellow':'green';
-  updateStatusBar('roads', sbText, sbColor);
-  badge.textContent=diff?`${diff} Difficult`:caut?`${caut} Caution`:'All Clear';
-  badge.className='badge '+(diff?'bg-red':caut?'bg-yellow':'bg-green');
+  const routes=Array.isArray(data?.routes)?data.routes:[];
+  const diff=routes.filter(r=>r.level==='difficult').length;
+  const caut=routes.filter(r=>r.level==='caution').length;
+  const known=routes.filter(r=>r.level!=='unknown').length;
+  const partial=known<UP_ROUTES.length || routes.some(r=>r.partial);
+  const text=diff?diff+' difficult':caut?caut+' caution':partial?'Incomplete':'Lower weather risk';
+  const label=text+(partial?' · '+known+'/'+UP_ROUTES.length+' assessed':'');
+  updateStatusBar('roads',label,diff?'red':caut||partial?'yellow':'green');
+  badge.textContent=label;
+  badge.className='badge '+(diff?'bg-red':caut?'bg-yellow':partial?'bg-muted':'bg-green');
+  if(!routes.length){body.textContent='Road weather unavailable';return;}
   const clr={red:'var(--red)',yellow:'var(--yellow)',green:'var(--green)',muted:'var(--muted)'};
   body.innerHTML='<div class="route-grid">'+data.routes.map(r=>{
     const bw=Math.min(Math.round(r.score||0),100);
@@ -2238,7 +2241,7 @@ function renderTraffic(data){
     return `<div class="route-item">
       <div class="route-hdr"><span class="route-name">${esc(r.name)}</span><span class="badge ${bc}">${esc(r.label)}</span></div>
       <div class="route-bar"><div class="route-fill" style="width:${bw}%;background:${clr[r.color]||'var(--muted)'}"></div></div>
-      <div class="route-meta"><span>${esc(r.summary)}</span><span>Score ${Math.round(r.score||0)}</span></div>
+      <div class="route-meta"><span>${esc(r.summary)}</span><span>${r.score==null?'':('Score '+Math.round(r.score))}</span></div>
     </div>`;
   }).join('')+'</div>'+(data.note?`<div class="src-note">⚙ ${esc(data.note)}</div>`:'');
 }
@@ -2295,7 +2298,7 @@ function renderMdotEvents(data){
 async function fetchGasPrices(){
   if(!MDOT_PROXY_URL) return {ok:false, error:'Proxy not configured yet'};
   try{
-    const res=await fetch(`${MDOT_PROXY_URL}/gas`);
+    const res=await fetch(`${MDOT_PROXY_URL}/gas`,{signal:AbortSignal.timeout(10000)});
     if(!res.ok) throw new Error(`HTTP ${res.status}`);
     const d=await res.json();
     if(!d.ok) throw new Error(d.error||'EIA unavailable');
@@ -2305,82 +2308,18 @@ async function fetchGasPrices(){
 
 function renderGasPrices(data){
   const badge=document.getElementById('gas-badge'),body=document.getElementById('gas-body');
-  if(!data?.ok){body.innerHTML=`<div class="err-msg">${esc(data?.error||'Unavailable')}</div>`;return;}
+  if(!data?.ok){updateStatusBar('gas','Unavailable','');badge.textContent='Unavailable';body.innerHTML=`<div class="err-msg">${esc(data?.error||'Unavailable')}</div>`;return;}
   const p=v=>v!=null?'$'+v.toFixed(2):'—';
   const period=data.period?new Date(data.period+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'}):'';
   badge.textContent=period?'Wk of '+period:'Midwest Avg';
   badge.className='badge bg-blue';
   // Status bar
-  if (data.regular != null) updateStatusBar('gas', `$${data.regular.toFixed(2)}/gal`, 'blue');
+  if (data.regular != null) updateStatusBar('gas', `$${data.regular.toFixed(2)}/gal${period?' · '+period:''}`, 'blue');
   body.innerHTML=`<div class="gas-grid">
     <div class="gas-item"><div class="gas-label">Regular</div><div class="gas-price">${p(data.regular)}</div><div class="gas-unit">/gal</div></div>
     <div class="gas-item"><div class="gas-label">Diesel</div><div class="gas-price" style="color:var(--blue)">${p(data.diesel)}</div><div class="gas-unit">/gal</div></div>
   </div>
   <div class="gas-note">EIA Midwest avg &nbsp;·&nbsp; <a href="https://www.gasbuddy.com/gasprices/michigan" target="_blank">UP local prices →</a></div>`;
-}
-
-async function fetchSkiStatus(){
-  const wpTxt=async(host,id)=>{
-    const r=await fetch(`https://${host}/wp-json/wp/v2/pages/${id}`);
-    return((await r.json()).content?.rendered||'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ');
-  };
-  const num=(t,re)=>t.match(re)?.[1]||null;
-  const resorts=await Promise.allSettled([
-    (async()=>{
-      const t=await wpTxt('www.mtbohemia.com',817);
-      return{name:'Mt. Bohemia',loc:'Lac La Belle',
-        snow24:num(t,/24.{0,8}hour[s]?\D{0,5}([\d.]+)[″"']/i),
-        snowBase:num(t,/base.{0,8}([\d.]+)[″"']/i),
-        runs:num(t,/(\d+)\D{0,6}runs?\s+open/i),
-        url:'https://www.mtbohemia.com/conditions/'};
-    })(),
-    (async()=>{
-      const t=await wpTxt('www.bigpowderhorn.net',647);
-      return{name:'Big Powderhorn',loc:'Bessemer',
-        snow24:num(t,/24.{0,8}hour[s]?\D{0,5}([\d.]+)[″"']/i),
-        snowBase:num(t,/base.{0,8}([\d.]+)[″"']/i),
-        lifts:num(t,/(\d+)\D{0,6}lifts?\s+open/i),
-        url:'https://www.bigpowderhorn.net/mountain/snow-report/'};
-    })(),
-    (async()=>{
-      const posts=await(await fetch('https://www.skibrule.com/wp-json/wp/v2/posts?per_page=1&orderby=date')).json();
-      const t=(posts[0]?.content?.rendered||'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ');
-      return{name:'Ski Brule',loc:'Iron River',
-        snowBase:num(t,/base\s*depth\D{0,5}([\d]+)/i),
-        trails:num(t,/(\d+)\D{0,10}trails?\s+open/i),
-        url:'https://www.skibrule.com/conditions/'};
-    })(),
-  ]);
-  const names=['Mt. Bohemia','Big Powderhorn','Ski Brule'];
-  const locs=['Lac La Belle','Bessemer','Iron River'];
-  const urls=['https://www.mtbohemia.com/conditions/','https://www.bigpowderhorn.net/mountain/snow-report/','https://www.skibrule.com/conditions/'];
-  return[
-    ...resorts.map((r,i)=>r.status==='fulfilled'?{...r.value,ok:true}:{name:names[i],loc:locs[i],url:urls[i],ok:false}),
-    {name:'Marquette Mtn',loc:'Marquette',url:'https://www.marquettemountain.com/conditions/',link:true},
-    {name:'Pine Mountain',loc:'Iron Mountain',url:'https://www.pinemountainresort.com/mountain/conditions/',link:true},
-  ];
-}
-
-function renderSkiStatus(resorts){
-  const badge=document.getElementById('ski-badge'),body=document.getElementById('ski-body');
-  const live=resorts.filter(r=>r.ok&&(r.snow24||r.snowBase||r.runs||r.lifts||r.trails));
-  badge.textContent=live.length?`${live.length} live feeds`:'Links only';
-  badge.className='badge '+(live.length?'bg-blue':'bg-muted');
-  body.innerHTML='<div class="ski-grid">'+resorts.map(r=>{
-    const chips=[];
-    if(r.snow24)  chips.push(`<span class="ski-chip">❄️ <b>${esc(r.snow24)}"</b> 24hr</span>`);
-    if(r.snowBase)chips.push(`<span class="ski-chip">📏 <b>${esc(r.snowBase)}"</b> base</span>`);
-    if(r.runs)    chips.push(`<span class="ski-chip">🎿 <b>${esc(r.runs)}</b> runs</span>`);
-    if(r.lifts)   chips.push(`<span class="ski-chip">🚡 <b>${esc(r.lifts)}</b> lifts</span>`);
-    if(r.trails)  chips.push(`<span class="ski-chip">🎿 <b>${esc(r.trails)}</b> trails</span>`);
-    const statLine=chips.length?`<div class="ski-meta">${chips.join('')}</div>`
-      :`<div class="ski-err">${r.link?'No live API':'Live data unavailable'}</div>`;
-    return`<div class="ski-tile">
-      <div class="ski-name">${esc(r.name)} <span style="font-size:10px;color:var(--muted);font-weight:400">${esc(r.loc)}</span></div>
-      ${statLine}
-      <a class="ski-link" href="${esc(r.url)}" target="_blank">Conditions →</a>
-    </div>`;
-  }).join('')+'</div>';
 }
 
 async function fetchTrailClosures(){
@@ -2390,7 +2329,7 @@ async function fetchTrailClosures(){
     const url='https://services3.arcgis.com/Jdnp1TjADvSDxMAX/arcgis/rest/services/DNR_trails_temporarily_closed/FeatureServer/0/query'
       +`?where=Year%3D${yr}&outFields=Comments%2CCounty%2CSnowmobile_Name%2CBike_Name%2CHiking_Name%2CEditDate`
       +`&geometry=${bbox}&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&f=json`;
-    const res=await fetch(url);
+    const res=await fetch(url,{signal:AbortSignal.timeout(10000)});
     if(!res.ok)throw new Error('Trail feed HTTP '+res.status);
     const d=await res.json();
     if(d?.error||!Array.isArray(d?.features))throw new Error('Invalid DNR trail feed response');
@@ -2466,11 +2405,11 @@ function camTile(cam, ts, isFeatured) {
   const src = cam.url + '?t=' + ts;
   return `<div class="cam-tile${isFeatured?' featured':''}" onclick="window.open('${esc(cam.url)}','_blank')">
     <div class="cam-img-wrap">
-      ${isFeatured?'<div class="cam-featured-badge">LIVE</div>':''}
+      ${isFeatured?'<div class="cam-featured-badge">CAMERA</div>':''}
       <img class="cam-img" data-src="${esc(cam.url)}" src="${esc(src)}" alt="${esc(cam.label)}"
-           onerror="this.style.opacity='.3'" loading="lazy">
+           onerror="this.style.opacity='.3';this.closest('.cam-tile').querySelector('small').textContent='Image unavailable · open source'" onload="this.style.opacity='1';this.closest('.cam-tile').querySelector('small').textContent='Loaded '+new Date().toLocaleTimeString()+' · open source'" loading="lazy">
     </div>
-    <div class="cam-label"><strong>${esc(cam.label)}</strong>${esc(cam.sub)}</div>
+    <div class="cam-label"><strong>${esc(cam.label)}</strong>${esc(cam.sub)}<small style="display:block"><a href="${esc(cam.url)}" target="_blank" rel="noopener">Open source</a></small></div>
   </div>`;
 }
 
@@ -2493,12 +2432,11 @@ function refreshCameraImages(){
 async function fetchAll(){
   document.getElementById('ts').textContent = 'Refreshing…';
   try {
-    const [weather, alerts, lakes, gas, ski, trails, kp, streamflow, solarWind, mdot] = await Promise.all([
+    const [weather, alerts, lakes, gas, trails, kp, streamflow, solarWind, mdot] = await Promise.all([
       fetchAllWeather(),
       fetchAlerts(),
       fetchAllLakes(),
       fetchGasPrices(),
-      fetchSkiStatus(),
       fetchTrailClosures(),
       fetchKpIndex(),
       fetchUSGSStreamflow(),
@@ -2527,7 +2465,6 @@ async function fetchAll(){
     renderTraffic(traffic);
     renderMdotEvents(mdot);
     renderGasPrices(gas);
-    renderSkiStatus(ski);
     renderTrails(trails);
     renderTodayInUP(weather, kp, streamflow, solarWind);
 
@@ -2579,37 +2516,6 @@ renderStatusBarSkeleton();
 renderCameras();
 renderTodayInUP(null, null, null, null); // Show skeleton immediately
 setInterval(refreshCameraImages, 60*1000);
-// Marquette Ore Dock — auto-update shipping season status
-// Soo Locks navigation season runs roughly March 25 – January 15
-function updateOreDockSeason() {
-  const seasonEl = document.getElementById('oredock-season');
-  const badgeEl  = document.getElementById('oredock-season-badge');
-  if (!seasonEl) return;
-  const now = new Date();
-  const m = now.getMonth(); // 0-11
-  const d = now.getDate();
-  const open =
-    (m > 2 && m < 12) ||
-    (m === 2 && d >= 25) ||
-    (m === 0 && d <= 15);
-  if (open) {
-    seasonEl.textContent = 'Open';
-    seasonEl.style.color = 'var(--green)';
-    if (badgeEl) {
-      badgeEl.textContent = 'Season Open';
-      badgeEl.className = 'badge bg-green';
-    }
-  } else {
-    seasonEl.textContent = 'Closed (winter)';
-    seasonEl.style.color = 'var(--muted)';
-    if (badgeEl) {
-      badgeEl.textContent = 'Closed for Winter';
-      badgeEl.className = 'badge bg-muted';
-    }
-  }
-}
-updateOreDockSeason();
-
 fetchAll();
 setInterval(fetchAll, 5*60*1000);
 </script>

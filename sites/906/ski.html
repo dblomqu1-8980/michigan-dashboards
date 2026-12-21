@@ -32,8 +32,8 @@
     "mainEntity": [
       {"@type":"Question","name":"When does ski season start in Michigan's Upper Peninsula?","acceptedAnswer":{"@type":"Answer","text":"Most Upper Peninsula downhill areas open between late November and mid-December and run through late March. Mount Bohemia is the outlier — it makes no snow at all and opens only when nature delivers, typically in December, but it often skis into mid-April. Groomed Nordic systems generally need a settled base and start grooming in December."}},
       {"@type":"Question","name":"Which Upper Peninsula ski area gets the most snow?","acceptedAnswer":{"@type":"Answer","text":"The western UP snowbelt — Gogebic, Ontonagon and Keweenaw counties — gets far more snow than the rest of the peninsula because of lake-effect off Lake Superior. Mount Bohemia on the Keweenaw averages roughly 270 inches a season and has recorded seasons over 300 inches, the deepest natural snowfall in the Midwest."}},
-      {"@type":"Question","name":"Where can you cross-country ski in the Upper Peninsula?","acceptedAnswer":{"@type":"Answer","text":"The largest groomed Nordic systems are ABR Trails in Ironwood with about 60 km groomed daily, Valley Spur near Munising with about 45 km in the Hiawatha National Forest, Swedetown Trails in Calumet with about 35 km including 5 km lit for night skiing, and Blueberry Ridge Pathway near Marquette with about 21 km including a 2.7 km lit loop. All are groomed for both skate and classic technique."}},
-      {"@type":"Question","name":"Do you need a trail pass to cross-country ski in the UP?","acceptedAnswer":{"@type":"Answer","text":"It depends on who grooms it. Private Nordic centers such as ABR Trails charge a daily trail fee. Valley Spur asks for a trail pass or donation that funds grooming. State pathways and state park trails require a Michigan Recreation Passport on your vehicle rather than a per-skier fee. Club-groomed systems such as Swedetown and Wolverine Nordic run on memberships and donations."}},
+      {"@type":"Question","name":"Where can you cross-country ski in the Upper Peninsula?","acceptedAnswer":{"@type":"Answer","text":"The largest groomed Nordic systems are ABR Trails in Ironwood with 90 km network, Valley Spur near Munising with about 45 km in the Hiawatha National Forest, Swedetown Trails in Calumet with about 35 km including 5 km lit for night skiing, and Blueberry Ridge Pathway near Marquette with about 21 km including a 2.7 km lit loop. All are groomed for both skate and classic technique."}},
+      {"@type":"Question","name":"Do you need a trail pass to cross-country ski in the UP?","acceptedAnswer":{"@type":"Answer","text":"It depends on who grooms it. Fee-based Nordic centers such as ABR Trails charge a daily trail fee. Valley Spur asks for a trail pass or donation that funds grooming. State pathways and state park trails require a Michigan Recreation Passport on your vehicle rather than a per-skier fee. Club-groomed systems such as Swedetown and Wolverine Nordic run on memberships and donations."}},
       {"@type":"Question","name":"What is lake-effect snow and why does the western UP get so much of it?","acceptedAnswer":{"@type":"Answer","text":"Lake-effect snow forms when cold arctic air crosses the relatively warm open water of Lake Superior, picks up moisture and heat, then dumps it as snow when it hits land and rises over higher terrain. The western Upper Peninsula sits downwind of the widest stretch of Lake Superior and has the highest ground in the state, so it collects the heaviest bands. This is why Ironwood, Bessemer, Wakefield and the Keweenaw can measure snow in feet while the eastern UP sees inches from the same system."}}
     ]
   }
@@ -265,7 +265,8 @@
   <script defer src="/_vercel/insights/script.js"></script>
 <script defer src="/ga4.js"></script>
   <script defer src="/winter-season.js"></script>
-</head>
+  <script src="/weather-source.js"></script>
+<link rel="stylesheet" href="/winter.css"><script defer src="/winter.js"></script></head>
 <body>
 
 <header>
@@ -299,15 +300,15 @@
 <section class="hero">
   <div class="hero-content">
     <div class="hero-eyebrow">Upper Peninsula · Downhill &amp; Nordic</div>
-    <h1 class="hero-title">Skiing the UP — where the snow actually is</h1>
+    <h1 class="hero-title">Skiing the UP — resort reports &amp; natural snow</h1>
     <p class="hero-subtitle">
       Ten lift-served hills and the deepest natural snow in the Midwest, plus a Nordic network
-      that grooms daily from Ironwood to Munising. Pick an area and get live snow depth,
+      from Ironwood to Munising. Pick an area for operator updates, modeled natural snow depth,
       new snowfall, the wind chill you'll actually feel on the lift, and any winter storm
       warnings in force right now.
     </p>
     <div class="hero-meta">
-      <span>❄️ Live snow depth &amp; snowfall</span>
+      <span>❄️ Modeled snow depth &amp; snowfall</span>
       <span>⛷️ 10 downhill areas</span>
       <span>🎿 7 groomed Nordic systems</span>
     </div>
@@ -327,12 +328,13 @@
     </div>
   </div>
 
+  <section id="resort-report" class="winter-panel" aria-live="polite"><h2>Resort and trail reports</h2>Check the operator links below for open terrain.</section>
   <div class="model-note" id="season-note">
     <b>Checking the season…</b>
   </div>
 
   <!-- ═══ TODAY ═══ -->
-  <div class="section-eyebrow">Snow Right Now</div>
+  <div class="section-eyebrow">Natural snow estimate</div>
   <h2 class="section-title" id="today-title">Conditions on the hill</h2>
   <p class="section-lead" id="today-lead">Loading live snow and weather…</p>
 
@@ -346,14 +348,14 @@
     </div>
     <div class="snow-times">
       <div class="st-cell">
-        <div class="st-lbl">New — last 24h</div>
+        <div class="st-lbl">Today · full day</div>
         <div class="st-val" id="st-24h">—</div>
-        <div class="st-note">Snowfall total</div>
+        <div class="st-note">Modeled incl. forecast</div>
       </div>
       <div class="st-cell">
-        <div class="st-lbl">New — last 48h</div>
+        <div class="st-lbl">Yesterday + today</div>
         <div class="st-val" id="st-48h">—</div>
-        <div class="st-note">Snowfall total</div>
+        <div class="st-note">Modeled incl. forecast</div>
       </div>
       <div class="st-cell">
         <div class="st-lbl">Next 3 days</div>
@@ -394,7 +396,7 @@
     <div class="section-eyebrow">Downhill</div>
     <h2 class="section-title">Every lift-served hill in the Upper Peninsula</h2>
     <p class="section-lead">
-      Ten areas with chairs and a published snow report. Vertical drop in the UP is modest by
+      Ten downhill areas with links to resort information. Vertical drop in the UP is modest by
       western standards — but the snow totals are not, and the western hills sit right under
       the Lake Superior snowbelt.
     </p>
@@ -457,7 +459,7 @@
       <div class="exp-card">
         <div class="exp-hd">🎟️ Trail passes</div>
         <div class="exp-body">
-          Private Nordic centers such as ABR charge a daily trail fee. Valley Spur asks for a
+          Fee-based Nordic centers such as ABR charge a daily trail fee. Valley Spur asks for a
           pass or donation that funds grooming. State pathways and state park trails need a
           Michigan Recreation Passport on the vehicle rather than a per-skier fee. Club systems
           such as Swedetown and Wolverine Nordic run on memberships and donations.
@@ -567,7 +569,7 @@
     <div class="faq-item">
       <div class="faq-q">Where can I cross-country ski in the UP?</div>
       <div class="faq-a">
-        The largest groomed systems are <b>ABR Trails</b> in Ironwood (about 60 km groomed daily),
+        The largest groomed systems are <b>ABR Trails</b> in Ironwood (90 km network),
         <b>Valley Spur</b> near Munising (about 45 km in the Hiawatha National Forest),
         <b>Swedetown Trails</b> in Calumet (about 35 km, 5 km lit for night skiing) and
         <b>Blueberry Ridge Pathway</b> near Marquette (about 21 km with a 2.7 km lit loop). All
@@ -579,7 +581,7 @@
     <div class="faq-item">
       <div class="faq-q">Do I need a trail pass to cross-country ski in the UP?</div>
       <div class="faq-a">
-        It depends who grooms it. Private centers such as ABR charge a daily trail fee. Valley
+        It depends who grooms it. Fee-based centers such as ABR charge a daily trail fee. Valley
         Spur asks for a trail pass or donation that pays for grooming. State pathways and state
         park trails require a <b>Michigan Recreation Passport</b> on your vehicle rather than a
         per-skier fee. Club-groomed systems such as Swedetown and Wolverine Nordic run on
@@ -603,7 +605,7 @@
 
 <footer>
   906 Travel Dashboard · Upper Peninsula Michigan · <a href="/">Main Dashboard</a> · <a href="waterfalls.html">Waterfalls</a> · <a href="trails.html">Trails</a> · <a href="hunting.html">Hunting</a> · <a href="fall.html">Fall Colors</a> · <a href="aurora.html">Aurora</a> · <a href="https://blomblog.com/stories/">Guides</a> · <a href="privacy.html">Privacy &amp; Disclosure</a><br>
-  <span style="font-size:10px;opacity:.6;margin-top:6px;display:inline-block;">Ski area lists and trail distances verified against UP Travel, Ski the UP and operator sources on Sep 7, 2026 · Snow depth and snowfall are modelled Open-Meteo values, not resort-reported groomed-run depths · Always check the official conditions page before you drive · ©2026</span>
+  <span style="font-size:10px;opacity:.6;margin-top:6px;display:inline-block;">Downhill report links reviewed Dec 21, 2026 · Snow depth and snowfall are modelled Open-Meteo values, not resort-reported groomed-run depths · Always check the official conditions page before you drive · ©2026</span>
 </footer>
 
 <script>
@@ -630,55 +632,55 @@ const AREAS = [
   { id:'bohemia',   type:'downhill', name:'Mount Bohemia',        town:'Lac La Belle · Keweenaw', lat:47.3833, lon:-88.0167,
     vert:'900 ft', acres:'1,100 acres',
     desc:'The Midwest’s extreme hill — all natural snow, no snowmaking, no beginner terrain and no grooming on most of it. Deepest average snowfall in the region.',
-    url:'https://www.mtbohemia.com/conditions/' },
+    url:'https://www.mtbohemia.com/current-conditions/' },
   { id:'snowriver', type:'downhill', name:'Snowriver Mountain Resort', town:'Wakefield · Gogebic', lat:46.4744, lon:-89.9548,
-    vert:'538 ft', trails:'56 trails', lifts:'8 lifts',
+    vert:'538 ft', trails:'53 primary trails',
     desc:'Two connected mountains — Jackson Creek Summit and Black River Basin, formerly Indianhead and Blackjack. The biggest lift network in the UP.',
-    url:'https://www.snowriver.com/' },
+    url:'https://www.snowriver.com/mountain-info/mountain-report' },
   { id:'powderhorn',type:'downhill', name:'Big Powderhorn Mountain', town:'Bessemer · Gogebic', lat:46.4869, lon:-90.0854,
-    trails:'45 trails', lifts:'9 lifts',
+    trails:'47 trails', lifts:'9 lifts',
     desc:'Classic western-UP resort right in the heart of the snowbelt, with a big beginner-to-intermediate footprint and slopeside lodging.',
-    url:'https://www.bigpowderhorn.net/mountain/snow-report/' },
+    url:'https://bigpowderhorn.net/mountain-report/' },
   { id:'ripley',    type:'downhill', name:'Mont Ripley',           town:'Hancock · Houghton', lat:47.1258, lon:-88.5636,
-    trails:'24 trails',
+    trails:'25 trails',
     desc:'Owned and run by Michigan Tech, looking straight across the Portage Canal at Houghton. Short drive, big Keweenaw snow totals.',
     url:'https://www.mtu.edu/mont-ripley/' },
   { id:'marquette', type:'downhill', name:'Marquette Mountain',    town:'Marquette · Marquette', lat:46.5133, lon:-87.4197,
-    trails:'25 runs',
+    trails:'29 trails',
     desc:'Five minutes from downtown Marquette, with night skiing and the biggest vertical on the central UP’s Lake Superior shore.',
-    url:'https://www.marquettemountain.com/conditions/' },
+    url:'https://www.marquettemountain.com/the-mountain/lift-terrain-status/' },
   { id:'brule',     type:'downhill', name:'Ski Brule',             town:'Iron River · Iron', lat:46.0155, lon:-88.6547,
     trails:'17 trails',
     desc:'Reliably one of the first areas open and last to close in Michigan, thanks to heavy snowmaking. Also grooms its own Nordic network.',
-    url:'https://www.skibrule.com/conditions/' },
+    url:'https://skibrule.com/brule-mountain/snow-conditions/' },
   { id:'pine',      type:'downhill', name:'Pine Mountain',         town:'Iron Mountain · Dickinson', lat:45.8397, lon:-88.0956,
     trails:'28 runs',
     desc:'Resort skiing on the Wisconsin border, next to the famous Pine Mountain ski jump. Central Time zone — an hour behind most of the UP.',
-    url:'https://www.pinemountainresort.com/mountain/conditions/' },
+    url:'https://www.pinemountainresort.com/skiing/snow-report/' },
   { id:'porkies',   type:'downhill', name:'Porcupine Mountains',   town:'Ontonagon · Ontonagon', lat:46.8153, lon:-89.7392,
     desc:'The state-run Winter Sports Complex inside Porcupine Mountains Wilderness State Park — lift-served runs with a Lake Superior view, plus backcountry and Nordic trails.',
-    url:'https://www.michigan.gov/dnr/places/state-parks/porcupine-mountains' },
+    url:'https://www.michigan.gov/skitheporkies/the-mountain/trail-and-snow-report' },
   { id:'norway',    type:'downhill', name:'Norway Mountain',       town:'Norway · Dickinson', lat:45.7897, lon:-87.9042,
     desc:'Reopened in 2024 after years dark. Check the operator’s page for current operating days before making the drive.',
-    url:'https://www.norwaymountain.com/' },
+    url:'https://norwaymt.com/' },
   { id:'zion',      type:'downhill', name:'Mount Zion',            town:'Ironwood · Gogebic', lat:46.4692, lon:-90.1719,
     vert:'300 ft', trails:'10 trails',
     desc:'Small community hill run with Gogebic Community College, sitting on the highest ground around Ironwood. Good first-turns terrain.',
-    url:'https://gogebic.edu/mount-zion/' },
+    url:'https://www.gogebic.edu/community/mtzion.html' },
 
   // ── Nordic ──
   { id:'abr',       type:'nordic', name:'ABR Trails',              town:'Ironwood · Gogebic', lat:46.4581, lon:-90.1275,
-    km:'~60 km', groom:'Groomed daily',
-    desc:'Active Backwoods Retreat — a full-service Nordic center along the Montreal River and one of the most respected grooming operations in the Midwest. Skate and classic.',
-    url:'https://www.abrski.com/' },
+    km:'90 km network',
+    desc:'ABR Trails Foundation — a full-service Nordic center along the Montreal River and one of the most respected grooming operations in the Midwest. Skate and classic.',
+    url:'https://abrtrails.com/' },
   { id:'valleyspur',type:'nordic', name:'Valley Spur',             town:'Munising · Alger', lat:46.3486, lon:-86.7042,
     km:'~45 km', groom:'Groomed daily in season',
     desc:'In the Hiawatha National Forest just south of Munising, deep in the central snowbelt. Known Midwest-wide for snow quality; warming lodge on site.',
-    url:'https://www.valleyspur.org/' },
+    url:'https://valleyspur.org/' },
   { id:'swedetown', type:'nordic', name:'Swedetown Trails',        town:'Calumet · Houghton', lat:47.2325, lon:-88.4517,
     km:'~35 km', lit:'5 km lit',
     desc:'Club-groomed across 1,900 acres of rolling Keweenaw woodland, with a lit loop for night skiing and a chalet at the trailhead.',
-    url:'https://www.swedetowntrails.org/' },
+    url:'https://www.skinnyski.com/trails/traildetail.asp?Id=154' },
   { id:'blueberry', type:'nordic', name:'Blueberry Ridge Pathway', town:'Marquette · Marquette', lat:46.4906, lon:-87.4536,
     km:'~21 km', lit:'2.7 km lit',
     desc:'The Marquette area’s main groomed pathway, regularly tracked for classic with a skate lane, and a lit loop for after work.',
@@ -686,10 +688,10 @@ const AREAS = [
   { id:'mtu',       type:'nordic', name:'Michigan Tech Trails',    town:'Houghton · Houghton', lat:47.1075, lon:-88.5453,
     lit:'Lit loop',
     desc:'University-groomed network on campus with a lit loop and a biathlon range — the training base for one of the strongest Nordic programs in the country.',
-    url:'https://www.mtu.edu/trails/' },
+    url:'https://michigantechrecreation.com/sports/2024/9/11/tech-trails-maps-conditions-and-trail-etiquette.aspx' },
   { id:'maasto',    type:'nordic', name:'Maasto Hiihto & Churning Rapids', town:'Hancock · Houghton', lat:47.1350, lon:-88.5900,
     desc:'Connected Keweenaw Nordic Ski Club systems running from Hancock into the Churning Rapids property — rolling, wooded, groomed for skate and classic.',
-    url:'https://www.keweenawnordicskiclub.org/' },
+    url:'https://keweenawtrails.com/nordic-skiing/' },
   { id:'wolverine', type:'nordic', name:'Wolverine Nordic Trails', town:'Ironwood · Gogebic', lat:46.4494, lon:-90.1719,
     desc:'Volunteer-groomed trails linking toward Mount Zion above Ironwood, with a long-running local club behind them. Classic and skate.',
     url:'https://wolverinenordic.com/' },
@@ -737,11 +739,11 @@ function renderSeasonNote() {
   const note = el('season-note');
   const s = seasonState();
   const copy = {
-    early:  ['warn', 'Early season.', 'Snowmaking hills are opening now; natural-snow terrain including Mount Bohemia is still filling in. Check operating days before you drive.'],
-    peak:   ['',     'Peak season.',  'Every area below should be spinning lifts or grooming track. Snow depth and new snowfall update live as you change areas.'],
+    early:  ['warn', 'Early season.', 'Opening dates vary by area and snow coverage. Check operating days before you drive.'],
+    peak:   ['',     'Peak season.',  'Check the dated operator report above. Nearby snow cover can differ from groomed and machine-made bases.'],
     late:   ['',     'Late season.',  'March still skis well in the western UP, but south-facing runs go soft in the afternoon. Watch the freeze/thaw numbers below.'],
     spring: ['warn', 'Spring skiing.', 'Most areas have closed for the season. Mount Bohemia frequently runs into mid-April on natural snow — check before you go.'],
-    off:    ['warn', 'Out of season.', 'UP ski areas are closed. Snow numbers below are live model values and will read zero — the area directory, Nordic listings and planning notes stay useful year-round.'],
+    off:    ['warn', 'Out of season.', 'Check individual schedules. Snow numbers below are modeled values — the area directory, Nordic listings and planning notes stay useful year-round.'],
   }[s];
   note.className = 'model-note' + (copy[0] ? ' ' + copy[0] : '');
   note.innerHTML = '<b>' + esc(copy[1]) + '</b> ' + copy[2];
@@ -756,16 +758,13 @@ async function fetchWeather(a) {
     + '&daily=snowfall_sum,temperature_2m_max,temperature_2m_min,precipitation_sum'
     + '&past_days=2&forecast_days=4'
     + '&temperature_unit=fahrenheit&wind_speed_unit=mph&precipitation_unit=inch&timezone=auto';
-  const r = await fetch(url);
+  const r = await fetch(url,{signal:AbortSignal.timeout(11000)});
   if (!r.ok) throw new Error('Open-Meteo HTTP ' + r.status);
   return r.json();
 }
 
 async function fetchAlerts(a) {
-  const url = 'https://api.weather.gov/alerts/active?point=' + a.lat + ',' + a.lon;
-  const r = await fetch(url, { headers: { 'Accept': 'application/geo+json' } });
-  if (!r.ok) throw new Error('NWS HTTP ' + r.status);
-  return r.json();
+  return upWeather(a.lat+','+a.lon);
 }
 
 // ═══ RENDER ═══
@@ -776,40 +775,20 @@ function renderSnow(a, wx) {
   const snows = daily.snowfall_sum || [];
 
   // past_days=2 puts today at index 2 when the model returns the full window.
-  const todayIdx = Math.min(2, dates.length - 1);
+  const todayIdx = dates.indexOf(cur.time?.slice(0,10));
   const depthIn  = mToIn(cur.snow_depth);
   const s24 = snows[todayIdx] != null ? snows[todayIdx] : null;
   const s48 = (snows[todayIdx] != null && snows[todayIdx-1] != null)
     ? snows[todayIdx] + snows[todayIdx-1] : null;
-  const fc3 = snows.slice(todayIdx + 1, todayIdx + 4)
-    .filter(v => v != null).reduce((t, v) => t + v, 0);
-
-  const status = el('snow-status'), count = el('snow-count'), sub = el('snow-sub');
-
-  if (depthIn == null) {
-    status.className = 'snow-status'; status.textContent = 'Snow depth unavailable';
-    count.textContent = '—';
-    sub.textContent = 'The model did not return a snow depth for this location. Check the area’s official report.';
-  } else if (depthIn < 1) {
-    status.className = 'snow-status none'; status.textContent = 'No snowpack';
-    count.textContent = r1(depthIn) + '"';
-    sub.textContent = seasonState() === 'off'
-      ? 'Expected — it is out of season. This figure goes live again as the snowpack builds in November.'
-      : 'Bare ground at this elevation right now. Snowmaking hills may still be open on manufactured snow.';
-  } else if (depthIn < 12) {
-    status.className = 'snow-status thin'; status.textContent = 'Thin cover';
-    count.textContent = r1(depthIn) + '"';
-    sub.textContent = 'Enough to ski groomed runs, thin for off-piste and for Nordic track-setting. Watch for early-season hazards.';
-  } else {
-    status.className = 'snow-status good'; status.textContent = 'Good base';
-    count.textContent = Math.round(depthIn) + '"';
-    sub.textContent = 'A settled base at this depth supports full grooming and holds up through a thaw.';
-  }
-
+  const next=snows.slice(todayIdx+1,todayIdx+4);
+  const fc3=todayIdx>=0 && next.length===3 && next.every(Number.isFinite)?next.reduce((a,b)=>a+b,0):null;
+  el('snow-status').className='snow-status';
+  el('snow-status').textContent='Modeled natural depth';
+  el('snow-count').textContent=Number.isFinite(depthIn)?r1(depthIn)+'"':'—';
+  el('snow-sub').textContent=a.type==='downhill'?'Natural cover near the hill. The resort measures its own ski base and reports which runs are open.':'Natural cover near the trailhead. Check the operator’s latest grooming report.';
   el('st-24h').textContent = s24 != null ? r1(s24) + '"' : '—';
   el('st-48h').textContent = s48 != null ? r1(s48) + '"' : '—';
-  el('st-fc').textContent  = fc3 ? r1(fc3) + '"' : '0"';
-
+  el('st-fc').textContent = fc3!=null ? r1(fc3)+'"' : '—';
   const hi = (daily.temperature_2m_max || [])[todayIdx];
   const lo = (daily.temperature_2m_min || [])[todayIdx];
   if (hi != null && lo != null) {
@@ -820,9 +799,7 @@ function renderSnow(a, wx) {
   }
 
   el('today-title').textContent = 'Conditions at ' + a.name;
-  el('today-lead').textContent  = a.type === 'downhill'
-    ? 'Live snow and weather at the hill. Lift status and groomed-run counts come from the resort’s own report — linked on its card below.'
-    : 'Live snow and weather at the trailhead. Grooming status comes from the operator’s own report — linked on its card below.';
+  el('today-lead').textContent='Modeled weather and snowfall for this location. Today includes forecast snow through midnight.';
 }
 
 function renderConditions(a, wx) {
@@ -897,7 +874,8 @@ function areaCard(a) {
     + '<div class="area-town">' + esc(a.town) + '</div>'
     + (chips.length ? '<div class="area-stats">' + chips.join('') + '</div>' : '')
     + '<div class="area-desc">' + esc(a.desc) + '</div>'
-    + '<a class="area-link" href="' + esc(a.url) + '" target="_blank" rel="noopener">Official conditions →</a>'
+    + (a.type==='downhill'?'<div class="winter-note" id="report-'+esc(a.id)+'"></div>':'')
+    + '<a class="area-link" href="' + esc(a.url) + '" target="_blank" rel="noopener">Operator / trail information →</a>'
     + '</div>';
 }
 
@@ -925,6 +903,10 @@ let currentId = null;
 
 async function load(a) {
   currentId = a.id;
+  for(const id of ['st-24h','st-48h','st-fc','st-ft','st-ft-note','snow-count','snow-sub','cond-grid','fc-grid','alert-strip'])el(id).textContent='—';
+  el('snow-status').textContent='Checking natural snow…';
+  el('today-title').textContent='Conditions at '+a.name;
+  el('today-lead').textContent='Open-Meteo weather estimates for this location.';
   renderPickerNote(a);
   highlightCard(a);
   try { localStorage.setItem('ski_area_906', a.id); } catch (e) {}
@@ -947,7 +929,7 @@ async function load(a) {
   }
 
   if (alRes.status === 'fulfilled') renderAlerts(alRes.value);
-  else el('alert-strip').innerHTML = '';
+  else el('alert-strip').innerHTML = '<div class="model-note">Alerts unavailable · <a href="https://www.weather.gov/mqt/">Check NWS Marquette →</a></div>';
 }
 
 function buildPicker() {
@@ -966,17 +948,18 @@ function buildPicker() {
   sel.appendChild(group('Downhill', DOWNHILL));
   sel.appendChild(group('Nordic', NORDIC));
 
-  let start = DOWNHILL[0];
+  let start = DOWNHILL.find(a=>a.id==='marquette');
   try {
     const saved = localStorage.getItem('ski_area_906');
     const hit = AREAS.find(a => a.id === saved);
     if (hit) start = hit;
   } catch (e) {}
+  start=AREAS.find(a=>a.id===new URLSearchParams(location.search).get('area'))||start;
   sel.value = start.id;
 
   sel.addEventListener('change', () => {
     const a = AREAS.find(x => x.id === sel.value);
-    if (a) load(a);
+    if (a) {load(a);const url=new URL(location.href);url.searchParams.set('area',a.id);history.replaceState(null,'',url);}
   });
   return start;
 }

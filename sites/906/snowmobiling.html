@@ -69,7 +69,7 @@
     @media(max-width: 800px) { header { position: static; flex-wrap: wrap; gap: 10px; } .hdr-nav { justify-content: flex-start; } }
   </style>
   <script defer src="/sled-weather.js"></script>
-</head>
+<script defer src="/winter.js"></script></head>
 <body>
 <header>
   <a href="/" class="logo" style="text-decoration:none;color:inherit;">
@@ -101,54 +101,74 @@
   <aside class="notices" aria-labelledby="closures">
     <h2 id="closures">Closures and detours</h2>
     <p><strong>Western U.P., winter 2026–27.</strong> Snowmobile trail UP8 is closed at the Agate Trestle between Bruce Crossing and Kenton. The snowmobile detour uses portions of UP3, UP150 and UP107. <a href="https://www.michigan.gov/dnr/about/newsroom/releases/2026/10/20/snowmobile-trail-over-agate-falls-in-ontonagon-county-to-be-closed-this-winter">Michigan DNR notice, October 20, 2026</a>.</p>
-    <p><strong>Keweenaw, winter 2026–27.</strong> The club announced season-long closures on trails 120, 121, 124 and 132W. Its November 25 notice also listed the Portage Lake Lift Bridge closed to sleds pending suitable canal conditions. <a href="https://www.keweenawsnowmobileclub.com/trail-conditions/">Check the club’s latest notice</a>.</p>
+    <p><strong>Keweenaw, winter 2026–27.</strong> The club announced season-long closures on trails 120, 121, 124 and 132W. <strong>Trail 122 was temporarily closed for logging</strong> in the December 14 club notice. The Portage Lake Lift Bridge was also closed to sleds pending suitable canal conditions. Wait for posted reopening and check the latest club update before riding. <a href="https://www.keweenawsnowmobileclub.com/trail-conditions/">Check the club’s latest notice</a>.</p>
     <div class="links"><a href="https://www.michigan.gov/dnr/about/newsroom/closures">Michigan DNR closure notices</a>
     <a href="https://www.michigan.gov/dnr/things-to-do/snowmobiling/where">State snowmobile trail map</a></div>
   </aside>
   <h2>Compare riding areas</h2>
-  <p>Snow depth is a town-level model estimate. Grooming reports describe the trail itself. Weather from <a href="https://open-meteo.com/">Open-Meteo</a> refreshes every 15 minutes. Local reports reviewed November 25, 2026.</p>
+  <p>Snow depth is a town-level model estimate. Grooming reports describe the trail itself. Weather from <a href="https://open-meteo.com/">Open-Meteo</a> refreshes every 15 minutes. Reports reviewed December 21, 2026. Report dates and grooming dates are separate. Older reports are for reference only.</p>
   <section class="reports" aria-label="Regional reports">
-    <article data-lat="46.41" data-lon="-86.65">
+    <article data-report="alger" data-lat="46.41" data-lon="-86.65">
       <h2>Munising / Alger County</h2>
       <dl class="metrics">
         <div><dt>Estimated snow depth</dt><dd data-depth>—</dd></div>
         <div><dt>Tomorrow’s snowfall</dt><dd data-forecast>—</dd></div>
       </dl>
       <p class="weather-time">Munising · <span data-weather-time>Weather requires a connection and JavaScript.</span></p>
-      <h3>Grooming update</h3>
-      <p class="stamp">Club report · <time data-age datetime="2026-11-18">Nov 18, 2026</time><span></span></p>
-      <p>Alger County SORVA reported poor conditions and no snowfall. The club gave no grooming date.</p>
+      <h3>Trail conditions</h3>
+      <p class="stamp">Club report · <time data-age datetime="2026-12-21">Dec 21, 2026</time><span></span></p>
+      <p class="report-note">Alger SORVA rated all 14 trails poor and reported light snowfall.</p>
+      <p class="groom-note">Last grooming pass · Unconfirmed</p>
+      <small class="report-check"></small>
       <div class="sources"><a href="https://www.algersorva.com/snowmobile-trail-report/">Alger County SORVA →</a>
         <a href="https://www.exploremunising.com/web-cams/">Wetmore M-28 road camera →</a>
       </div>
     </article>
-    <article data-lat="46.82" data-lon="-87.73">
+    <article data-report="bigbay" data-lat="46.82" data-lon="-87.73">
       <h2>Marquette / Big Bay</h2>
       <dl class="metrics">
         <div><dt>Estimated snow depth</dt><dd data-depth>—</dd></div>
         <div><dt>Tomorrow’s snowfall</dt><dd data-forecast>—</dd></div>
       </dl>
       <p class="weather-time">Big Bay · <span data-weather-time>Weather requires a connection and JavaScript.</span></p>
-      <h3>Grooming update</h3>
-      <p class="stamp">Last season · last groomed · <time data-age datetime="2026-03-28">Mar 28, 2026</time><span></span></p>
-      <p>Big Bay/550 last listed a grooming run on March 28, last season.</p>
-      <div class="sources"><a href="https://www.travelmarquette.com/things-to-do/winter-activities/trail-conditions/">Travel Marquette →</a>
+      <h3>Trail conditions</h3>
+      <p class="stamp">Regional report · <time data-age datetime="2026-12-14">Dec 14, 2026</time><span></span></p>
+      <p class="report-note">Poor conditions toward Big Bay. No grooming reported along the northern corridor.</p>
+      <p class="groom-note">Last grooming pass · No winter pass verified. March 28 was last season.</p>
+      <small class="report-check"></small>
+      <div class="sources"><a href="https://www.upsnowmobiling.com/trail-reports/marquette">Marquette regional report →</a><a href="https://www.travelmarquette.com/things-to-do/winter-activities/trail-conditions/">Travel Marquette →</a>
         <a href="https://bigbay550snowmobileclub.com/">Big Bay town camera at Cram’s →</a>
       </div>
     </article>
-    <article data-lat="47.12" data-lon="-88.57">
+    <article data-report="keweenaw" data-lat="47.12" data-lon="-88.57">
       <h2>Houghton / Keweenaw</h2>
       <dl class="metrics">
         <div><dt>Estimated snow depth</dt><dd data-depth>—</dd></div>
         <div><dt>Tomorrow’s snowfall</dt><dd data-forecast>—</dd></div>
       </dl>
       <p class="weather-time">Houghton · <span data-weather-time>Weather requires a connection and JavaScript.</span></p>
-      <h3>Grooming update</h3>
-      <p class="stamp">Club report · <time data-age datetime="2026-11-25">Nov 25, 2026</time><span></span></p>
-      <p>The club was waiting for a snow base. No grooming run was dated.</p>
+      <h3>Trail conditions</h3>
+      <p class="stamp">Club report · <time data-age datetime="2026-12-14">Dec 14, 2026</time><span></span></p>
+      <p class="report-note">The club was waiting for a base. Check Trail 122 and bridge notices above.</p>
+      <p class="groom-note">Last grooming pass · Unconfirmed</p>
+      <small class="report-check"></small>
       <div class="sources"><a href="https://www.keweenawsnowmobileclub.com/trail-conditions/">Keweenaw Snowmobile Club →</a>
         <a href="https://www.keweenawsnowmobileclub.com/calumet-trail-cam/">Calumet Trail 17 camera →</a>
       </div>
+    </article>
+    <article data-report="newberry" data-lat="46.355" data-lon="-85.510">
+      <h2>Newberry / Luce County</h2>
+      <dl class="metrics">
+        <div><dt>Estimated snow depth</dt><dd data-depth>—</dd></div>
+        <div><dt>Tomorrow’s snowfall</dt><dd data-forecast>—</dd></div>
+      </dl>
+      <p class="weather-time">Newberry · <span data-weather-time>Weather requires a connection and JavaScript.</span></p>
+      <h3>Trail conditions</h3>
+      <p class="stamp">Regional report · <time data-age datetime="2026-12-14">Dec 14, 2026</time><span></span></p>
+      <p class="report-note">Poor conditions with insufficient cover. No riding or grooming reported.</p>
+      <p class="groom-note">Last grooming pass · Unconfirmed</p>
+      <small class="report-check"></small>
+      <div class="sources"><a href="https://www.upsnowmobiling.com/trail-reports/newberry">Newberry regional report →</a></div>
     </article>
   </section>
   <aside>
