@@ -401,6 +401,7 @@
   <script defer src="/_vercel/insights/script.js"></script>
 <script defer src="/ga4.js"></script>
   <script defer src="/winter-season.js"></script>
+  <script src="/weather-source.js"></script>
 </head>
 <body>
 
@@ -836,10 +837,7 @@ const cToF   = c  => c  == null ? null : Math.round(c * 9/5 + 32);
 async function fetchStationWx(station) {
   if (WX_CACHE[station]) return WX_CACHE[station];
   try {
-    const r = await fetch(`https://api.weather.gov/stations/${station}/observations/latest`,
-      {headers:{Accept:'application/geo+json'}});
-    if (!r.ok) throw new Error('HTTP ' + r.status);
-    const p = (await r.json()).properties || {};
+    const p = await upWeather(station);
     const wx = {
       ok: true,
       temp_f:  cToF(p.temperature?.value),

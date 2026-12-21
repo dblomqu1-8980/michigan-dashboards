@@ -5,15 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
   <!-- ═══ SEO ═══ -->
-  <title>UP Hunting 2026 — Legal Hours, Open Seasons, County Rules &amp; Forest Road Access | 906 Dashboard</title>
-  <meta name="description" content="Live legal hunting hours, open seasons, weather and county-level 2026 rules for all 15 Upper Peninsula counties — plus state forest road access, Hiawatha and Ottawa National Forest alerts, CWD and TB testing, and where to report your harvest." />
+  <title>UP Hunting 2026 — Estimated Hours, Open Seasons, County Rules &amp; Forest Road Access | 906 Dashboard</title>
+  <meta name="description" content="Estimated hunting hours, open seasons, weather and county-level 2026 rules for all 15 Upper Peninsula counties — plus state forest road access, Hiawatha and Ottawa National Forest alerts, CWD and TB testing, and where to report your harvest." />
   <meta name="keywords" content="UP hunting, Michigan hunting hours, Upper Peninsula deer season 2026, UP grouse hunting, woodcock hunting Michigan, DMU 122, UP baiting rules, GEMS Michigan, CWD testing Michigan, state forest roads UP, Hiawatha National Forest alerts, Ottawa National Forest alerts" />
   <meta name="author" content="906 Travel Dashboard" />
   <link rel="canonical" href="https://906dashboard.com/hunting.html" />
 
   <!-- OpenGraph / Twitter -->
-  <meta property="og:title" content="UP Hunting — Legal Hours, Open Seasons &amp; County Rules" />
-  <meta property="og:description" content="Pick your UP county and get legal hunting hours, what's in season today, live weather and access conditions, and the 2026 rules that actually apply where you're standing." />
+  <meta property="og:title" content="UP Hunting — Estimated Hours, Open Seasons &amp; County Rules" />
+  <meta property="og:description" content="Pick your UP county and get estimated hunting hours, what's in season today, live weather and access conditions, and the 2026 rules that actually apply where you're standing." />
   <meta property="og:type" content="article" />
   <meta property="og:url" content="https://906dashboard.com/hunting.html" />
   <meta property="og:image" content="https://906dashboard.com/og-banner.jpg" />
@@ -32,7 +32,7 @@
     "mainEntity": [
       {"@type":"Question","name":"What are legal hunting hours in Michigan's Upper Peninsula?","acceptedAnswer":{"@type":"Answer","text":"For deer, bear, fall turkey, furbearers and most small game, legal hunting hours run from one-half hour before sunrise to one-half hour after sunset. Woodcock hours are sunrise to sunset. Regular waterfowl hours are one-half hour before sunrise to sunset, and early teal hours are sunrise to sunset. Gogebic, Iron, Dickinson and Menominee counties are on Central Time, so times there run an hour behind the rest of the UP."}},
       {"@type":"Question","name":"Can you bait deer in the Upper Peninsula in 2026?","acceptedAnswer":{"@type":"Answer","text":"Yes. Baiting is legal in the Upper Peninsula from Sept. 15 through Jan. 1, with a maximum of 2 gallons at any hunting site spread over at least a 10-foot by 10-foot area and scattered directly on the ground. Baiting and feeding are banned in the entire Lower Peninsula."}},
-      {"@type":"Question","name":"What changed for Upper Peninsula deer hunting in 2026?","acceptedAnswer":{"@type":"Answer","text":"The Natural Resources Commission eliminated the UP antlerless access drawing and rescinded Deer Management Units 351 and 352. Universal antlerless licenses can now only be used in the southernmost UP DMUs — 022, 055, 121, 122, 155 and 255 — with per-DMU use limits. Resident senior hunters may now use a crossbow during the UP late archery season, and the Early Antlerless Firearm season now runs concurrently with the Liberty Hunt."}},
+      {"@type":"Question","name":"What changed for Upper Peninsula deer hunting in 2026?","acceptedAnswer":{"@type":"Answer","text":"The Natural Resources Commission eliminated the UP antlerless access drawing and rescinded Deer Management Units 351 and 352. Universal antlerless licenses can now only be used in the southernmost UP DMUs — 022, 055, 121, 122, 155 and 255 — with per-DMU use limits. Resident senior hunters may now use a crossbow during the UP late archery season with an eligible resident senior deer license. Early and late antlerless firearm seasons exclude the UP."}},
       {"@type":"Question","name":"How do I report a deer harvest in Michigan?","acceptedAnswer":{"@type":"Answer","text":"Deer harvest reporting is mandatory. You must report within 72 hours of harvest or before you transfer possession, whichever comes first, through the DNR eLicense harvest report page or the Michigan DNR Hunt Fish app. You will receive a confirmation number that serves as proof of reporting. The penalty for failing to report is a civil infraction with a fine of up to $150."}}
     ]
   }
@@ -342,7 +342,8 @@
   <script defer src="/_vercel/insights/script.js"></script>
 <script defer src="/ga4.js"></script>
   <script defer src="/winter-season.js"></script>
-</head>
+  <script src="/weather-source.js"></script>
+<script defer src="/winter.js"></script></head>
 <body>
 
 <!-- ═══ HEADER ═══ -->
@@ -377,12 +378,12 @@
 <!-- ═══ HERO ═══ -->
 <section class="hero">
   <div class="hero-content">
-    <div class="hero-eyebrow">UP Hunting · Live Legal Hours &amp; County Rules</div>
+    <div class="hero-eyebrow">UP Hunting · Estimated Hours &amp; County Rules</div>
     <h1 class="hero-title">Upper Peninsula Hunting Dashboard</h1>
-    <p class="hero-subtitle">Pick your county and get the things you actually check before you walk in: legal shooting light down to the minute for the species you're after, what's open today, the weather and access conditions in front of you, and the 2026 rules that apply where you're standing — including the ones that changed this year.</p>
+    <p class="hero-subtitle">Pick your county and get the things you actually check before you walk in: estimated shooting hours for the species you're after, what's open today, the weather and access conditions in front of you, and the 2026 rules that apply where you're standing — including the ones that changed this year.</p>
     <div class="hero-meta">
       <span>🎯 All 15 UP Counties</span>
-      <span>🕕 Species-Specific Legal Hours</span>
+      <span>🕕 Species-Specific Estimated Hours</span>
       <span>🛻 Forest Road &amp; Access</span>
     </div>
   </div>
@@ -408,49 +409,26 @@
   </nav>
   <!-- ═══ 1. HUNTING TODAY ═══ -->
   <div class="section-eyebrow">Hunting Today</div>
-  <h2 class="section-title" id="today-title">Legal light &amp; conditions</h2>
+  <h2 class="section-title" id="today-title">Estimated hours &amp; conditions</h2>
   <p class="section-lead" id="today-lead">Loading live conditions…</p>
 
   <div id="alert-strip" class="alert-strip"></div>
 
-  <aside class="opener-notice" id="firearm-opener-notice" aria-label="Michigan firearm deer season reminder">
-    <div class="opener-notice-icon" aria-hidden="true">🦌</div>
-    <div>
-      <div class="opener-notice-title">Regular firearm season begins November 15</div>
-      <div class="opener-notice-copy">
-        Michigan's quiet period ends November 14, and regular firearm deer season runs November 15–30.
-        Hunter-orange and firearm-season rules apply. Report a successful harvest within 72 hours or before
-        transferring possession, whichever comes first.
-        <a href="https://www.michigan.gov/dnr/managing-resources/laws/regulations/deer" target="_blank" rel="noopener">Review the official DNR rules →</a>
-        &nbsp;·&nbsp;
-        <a href="https://www.mdnr-elicense.com/HarvestReportSummary" target="_blank" rel="noopener">View current reported harvest totals →</a>
-      </div>
-    </div>
-  </aside>
-  <script>
-    (() => {
-      const notice = document.getElementById('firearm-opener-notice');
-      const parts = Object.fromEntries(new Intl.DateTimeFormat('en-US', {
-        timeZone: 'America/Detroit', year: 'numeric', month: '2-digit', day: '2-digit'
-      }).formatToParts(new Date()).filter(p => p.type !== 'literal').map(p => [p.type, p.value]));
-      if (`${parts.year}-${parts.month}-${parts.day}` >= '2026-12-01') notice.remove();
-    })();
-  </script>
-
+  <aside class="model-note warn"><b>Check your season and zone.</b> These estimates use the county seat. Confirm the species, unit, license and official time adjustment in the <a href="https://www.michigan.gov/dnr/managing-resources/laws/regulations/deer">DNR deer hours table and zone map →</a></aside>
   <div class="light-card">
     <div class="light-main">
-      <div class="light-status" id="light-status">Checking legal hours…</div>
+      <div class="light-status" id="light-status">Checking estimated hours…</div>
       <div class="light-count" id="light-count">—</div>
       <div class="light-sub" id="light-sub">Pulling today's sunrise and sunset for your county from Open-Meteo.</div>
     </div>
     <div class="light-times">
       <div class="lt-item">
-        <div class="lt-lbl">Opens (general)</div>
+        <div class="lt-lbl">Estimated start</div>
         <div class="lt-val" id="lt-open">—</div>
         <div class="lt-note">½ hr before sunrise</div>
       </div>
       <div class="lt-item">
-        <div class="lt-lbl">Closes (general)</div>
+        <div class="lt-lbl">Estimated end</div>
         <div class="lt-val" id="lt-close">—</div>
         <div class="lt-note">½ hr after sunset</div>
       </div>
@@ -478,7 +456,7 @@
 
   <!-- hours by species -->
   <div class="plan-section" style="margin-top:0;padding:20px 24px;">
-    <div class="section-eyebrow">Legal Hours by Species</div>
+    <div class="section-eyebrow">Estimated Hours by Species</div>
     <h3 class="section-title" style="font-size:18px;margin-bottom:12px;">Not every season closes at the same minute</h3>
     <div class="tbl-wrap">
       <table class="hours-tbl" id="hours-tbl"><tbody><tr><td class="skel">Loading…</td></tr></tbody></table>
@@ -516,9 +494,8 @@
     <div class="model-note warn">
       <b>2026 was a real rule-change year in the UP.</b> The Natural Resources Commission eliminated the
       Upper Peninsula antlerless access drawing and rescinded DMUs 351 and 352, capped universal antlerless
-      license use by DMU, opened the UP late archery season to seniors using a crossbow, and moved the Early
-      Antlerless Firearm season onto the Liberty Hunt weekend. If you are going from memory or from a 2024
-      digest, you are working from rules that no longer exist.
+      license use by DMU, and expanded late archery crossbow eligibility for qualifying resident seniors.
+      <b>All UP units are closed to the early and late antlerless firearm seasons.</b> The Liberty Hunt has separate eligibility rules.
       <a href="https://www.michigan.gov/dnr/about/newsroom/releases/2026/05/15/nrc-approves-deer-regulation-changes-for-2026-and-2027" target="_blank" rel="noopener">Read the NRC decision →</a>
     </div>
 
@@ -584,16 +561,15 @@
     <p class="section-lead">Michigan's mandatory harvest reporting gives a near-real-time picture of the deer season, and the DNR's grouse and woodcock cooperator survey gives something even better for small game: county-level flushes per hour, reported by hunters, updated as the season runs.</p>
 
     <div class="model-note">
-      <b>For this season's reported totals, use the DNR's current report.</b> The map below uses the DNR's
-      published 2024 county totals; it does not update live. Current-season numbers are preliminary and
-      can lag as reports come in. Hunters must report within 72 hours or before transferring possession,
-      whichever comes first. <a href="https://www.mdnr-elicense.com/HarvestReportSummary" target="_blank" rel="noopener">View the DNR's current deer harvest summary →</a>
+      <b>2026 · Michigan reported harvest</b>
+      <div id="harvest-current" aria-live="polite" style="margin:6px 0">281,328 statewide · preliminary snapshot · Dec 21, 2026, 8:50 a.m. ET</div>
+      Reports can lag. <a href="https://www.mdnr-elicense.com/HarvestReportSummary" target="_blank" rel="noopener">Check the DNR’s latest totals →</a>
     </div>
-
+    <p class="section-lead"><b>2025 Upper Peninsula</b> · 19,034 reported deer across 15 counties, down 5.9% from 20,223 in 2024.</p>
     <section class="harvest-map-card" aria-labelledby="harvest-map-title">
       <div class="hm-head">
         <div>
-          <div class="hm-kicker">Historical data · 2024 hunting season</div>
+          <div class="hm-kicker">Historical data · 2025 hunting season</div>
           <h3 class="hm-title" id="harvest-map-title">Michigan deer harvest by county</h3>
           <p class="hm-intro">Explore the DNR's reported harvest across all 83 counties. Tap a county on the map or choose one below to see its count.</p>
         </div>
@@ -602,25 +578,26 @@
       <div class="hm-layout">
         <div class="hm-map-wrap">
           <svg id="harvest-map-svg" viewBox="0 0 800 800" role="presentation" aria-hidden="true" focusable="false"></svg>
-          <noscript><p class="hm-note">Turn on JavaScript to explore the map, or view the <a href="https://www.michigan.gov/dnr/-/media/Project/Websites/dnr/Documents/WLD/Reports/112026/2025_mi_deer_harvest_report.pdf#page=27">2024 county totals in Table 7 of the DNR’s 2025 report (PDF)</a>.</p></noscript>
+          <noscript><p class="hm-note">Turn on JavaScript to explore the map, or view the <a href="https://www.michigan.gov/dnr/-/media/Project/Websites/dnr/Documents/WLD/Reports/112026/2025_mi_deer_harvest_report.pdf#page=27">2025 county totals in Table 7 of the DNR’s 2025 report (PDF)</a>.</p></noscript>
         </div>
         <div>
           <label class="hm-select-label" for="harvest-county-select">Explore a Michigan county</label>
-          <select class="hm-select" id="harvest-county-select" aria-label="Choose a county for 2024 deer harvest totals"></select>
+          <select class="hm-select" id="harvest-county-select" aria-label="Choose a county for 2025 deer harvest totals"></select>
           <p class="hm-hint">The map can show any Michigan county. This selection doesn't change the weather or hunting rules above.</p>
           <div aria-live="polite" aria-atomic="true">
             <div class="hm-stat-label" id="harvest-county-name">County harvest</div>
             <div class="hm-stat-number" id="harvest-county-total">—</div>
-            <div class="hm-stat-caption">reported deer · 2024 season</div>
+            <div class="hm-stat-caption">reported deer · 2025 season</div>
+            <div id="harvest-change" class="hm-state" aria-live="polite"></div>
             <div class="hm-breakdown">
               <div class="hm-mini"><span>Antlered</span><strong id="harvest-antlered">—</strong></div>
               <div class="hm-mini"><span>Antlerless</span><strong id="harvest-antlerless">—</strong></div>
             </div>
           </div>
-          <div class="hm-state">Michigan total in 2024: <strong id="harvest-state-total">—</strong> reported deer</div>
+          <div class="hm-state">83 counties combined in 2025 · <strong id="harvest-state-total">—</strong> reported deer</div>
         </div>
       </div>
-      <div class="hm-legend" aria-label="Map color legend, reported deer in 2024">
+      <div class="hm-legend" aria-label="Map color legend, reported deer in 2025">
         <span class="hm-legend-title">Reported deer</span>
         <span class="hm-legend-item"><i class="hm-swatch hm-bin-1"></i>Under 1,000</span>
         <span class="hm-legend-item"><i class="hm-swatch hm-bin-2"></i>1,000–2,499</span>
@@ -628,7 +605,7 @@
         <span class="hm-legend-item"><i class="hm-swatch hm-bin-4"></i>5,000–7,499</span>
         <span class="hm-legend-item"><i class="hm-swatch hm-bin-5"></i>7,500+</span>
       </div>
-      <p class="hm-note"><strong>Historical, not live:</strong> These are deer reported harvested during the 2024 hunting season, not a count of living deer or exact harvest locations. Harvest totals can reflect county size and hunting activity. The map uses Table 4 of the DNR’s 2024 report. The <a href="https://www.michigan.gov/dnr/-/media/Project/Websites/dnr/Documents/WLD/Reports/112026/2025_mi_deer_harvest_report.pdf#page=27" target="_blank" rel="noopener">2024 county totals in the DNR’s 2025 report (Table 7, PDF)</a> match the map except in Jackson and Kent counties, where the later report lists one more deer in each. Map boundaries: U.S. Census Bureau / <a href="https://github.com/topojson/us-atlas" target="_blank" rel="noopener">U.S. Atlas</a>, via <a href="https://github.com/vega/vega-datasets" target="_blank" rel="noopener">Vega Datasets</a>.</p>
+      <p class="hm-note"><strong>2025 reported harvest.</strong> The 83 counties in <a href="https://www.michigan.gov/dnr/-/media/Project/Websites/dnr/Documents/WLD/Reports/112026/2025_mi_deer_harvest_report.pdf#page=27">DNR Table 7</a> sum to 281,572. The statewide summary reports 281,575. Comparisons use the revised 2024 counts in the same table. Harvest reflects hunting activity and county size, not deer population. Map boundaries: U.S. Census Bureau / <a href="https://github.com/topojson/us-atlas" target="_blank" rel="noopener">U.S. Atlas</a>, via <a href="https://github.com/vega/vega-datasets" target="_blank" rel="noopener">Vega Datasets</a>.</p>
     </section>
 
     <div class="links-grid three">
@@ -853,9 +830,6 @@ const SEASONS = [
   { name:'Liberty Hunt', icon:'🎗️', hours:'general', src:DEER_SRC,
     ranges:[['2026-09-12','2026-09-13']],
     note:'Youth and hunters with qualifying disabilities. Antler point restrictions do not apply.' },
-  { name:'Early antlerless firearm', icon:'🎯', hours:'general', src:DEER_SRC,
-    ranges:[['2026-09-12','2026-09-13']],
-    note:'Moved onto the Liberty Hunt weekend for 2026.' },
   { name:'Independence Hunt', icon:'♿', hours:'general', src:DEER_SRC,
     ranges:[['2026-10-15','2026-10-18']],
     note:'Hunters with qualifying disabilities. One deer, antlered or antlerless.' },
@@ -1076,8 +1050,8 @@ async function fetchWeather(c) {
     + '&hourly=pressure_msl'
     + '&daily=sunrise,sunset,snowfall_sum,precipitation_sum,temperature_2m_max,temperature_2m_min'
     + '&past_days=1&forecast_days=3'
-    + '&temperature_unit=fahrenheit&wind_speed_unit=mph&precipitation_unit=inch&timezone=auto';
-  const r = await fetch(url);
+    + '&temperature_unit=fahrenheit&wind_speed_unit=mph&precipitation_unit=inch&timezone='+(c.ct?'America/Chicago':'America/Detroit');
+  const r = await fetch(url,{signal:AbortSignal.timeout(10000)});
   if (!r.ok) throw new Error('Open-Meteo HTTP ' + r.status);
   return r.json();
 }
@@ -1085,19 +1059,15 @@ async function fetchWeather(c) {
 async function fetchAir(c) {
   const url = 'https://air-quality-api.open-meteo.com/v1/air-quality'
     + '?latitude=' + c.lat + '&longitude=' + c.lon
-    + '&current=us_aqi,pm2_5&timezone=auto';
-  const r = await fetch(url);
+    + '&current=us_aqi,pm2_5&timezone='+(c.ct?'America/Chicago':'America/Detroit');
+  const r = await fetch(url,{signal:AbortSignal.timeout(10000)});
   if (!r.ok) throw new Error('AQ HTTP ' + r.status);
   return r.json();
 }
 
 async function fetchAlerts(c) {
-  const url = 'https://api.weather.gov/alerts/active?point=' + c.lat + ',' + c.lon;
-  const r = await fetch(url, { headers: { 'Accept': 'application/geo+json' } });
-  if (!r.ok) throw new Error('NWS HTTP ' + r.status);
-  return r.json();
+  return upWeather(c.lat+','+c.lon);
 }
-
 async function fetchRoads() {
   const r = await fetch(MDOT_PROXY_URL + '/events?region=' + MDOT_REGION);
   if (!r.ok) throw new Error('MDOT HTTP ' + r.status);
@@ -1107,12 +1077,12 @@ async function fetchRoads() {
 // ═══ RENDER: legal light ═══
 function renderLight(c, wx) {
   const off = wx.utc_offset_seconds || 0;
-  const tz  = wx.timezone || 'America/Detroit';
+  const tz = c.ct ? 'America/Chicago' : 'America/Detroit';
   const days = wx.daily || {};
   const dates = days.time || [];
   const todayISO = todayISOIn(tz);
   let idx = dates.indexOf(todayISO);
-  if (idx < 0) idx = Math.min(1, dates.length - 1);
+  if (idx < 0) throw Error('No current sunrise data');
 
   const sunrise = parseLocalISO((days.sunrise || [])[idx], off);
   const sunset  = parseLocalISO((days.sunset  || [])[idx], off);
@@ -1140,20 +1110,20 @@ function renderLight(c, wx) {
     ct.textContent = '—';
     sb.textContent = 'Sunrise and sunset did not come back from Open-Meteo. Use the hours table in your digest.';
   } else if (now < openAt) {
-    st.className = 'light-status soon'; st.textContent = 'Legal light not open yet';
+    st.className = 'light-status soon'; st.textContent = 'Before estimated hours';
     ct.textContent = durHuman(openAt - now);
-    sb.textContent = 'until shooting light opens at ' + fmtClock(openAt, tz) + ' in ' + c.name + ' County (general hours).';
+    sb.textContent = 'until the estimated start at ' + fmtClock(openAt, tz) + ' in ' + c.name + ' County (general hours).';
   } else if (now <= closeAt) {
     const left = closeAt - now;
     st.className = 'light-status open';
-    st.textContent = left < 45 * 60000 ? 'Last light — under 45 minutes' : 'Legal light is open';
+    st.textContent = left < 45 * 60000 ? 'Estimated time left — under 45 minutes' : 'Within estimated hours';
     ct.textContent = durHuman(left);
-    sb.textContent = 'of legal shooting light left. General hours close at ' + fmtClock(closeAt, tz) + '.';
+    sb.textContent = 'left before the estimated end of general hours at ' + fmtClock(closeAt, tz) + '.';
   } else {
-    st.className = 'light-status closed'; st.textContent = 'Legal light closed';
+    st.className = 'light-status closed'; st.textContent = 'After estimated hours';
     ct.textContent = nextOpenAt ? durHuman(nextOpenAt - now) : '—';
     sb.textContent = nextOpenAt
-      ? 'until it opens again at ' + fmtClock(nextOpenAt, tz) + '. Firearms unloaded and arrows quivered while afield outside legal hours.'
+      ? 'until the next estimated start at ' + fmtClock(nextOpenAt, tz) + '. Firearms unloaded and arrows quivered while afield outside legal hours.'
       : 'Closed for the day. Firearms unloaded and arrows quivered while afield outside legal hours.';
   }
 
@@ -1163,10 +1133,6 @@ function renderLight(c, wx) {
 // ═══ RENDER: hours by species ═══
 function renderHoursTable(ctx) {
   const { tz, sunrise, sunset, todayISO } = ctx;
-  const openSeasonRules = new Set(
-    SEASONS.filter(s => isOpenOn(s.ranges, todayISO)).map(s => s.hours)
-  );
-
   const rows = Object.entries(HOURS).map(([key, rule]) => {
     const o = sunrise ? new Date(sunrise.getTime() + rule.open  * 60000) : null;
     const c = sunset  ? new Date(sunset.getTime()  + rule.close * 60000) : null;
@@ -1177,18 +1143,13 @@ function renderHoursTable(ctx) {
       teal:     'Early teal season only',
       furbearer:'Coyote · fox · raccoon · bobcat and other furbearers',
     }[key];
-    const live = openSeasonRules.has(key);
-    return { key, rule, o, c, who, live };
+    return {key,rule,o,c,who};
   });
-
-  // Seasons open today first — that's the row a hunter is actually reading.
-  rows.sort((a,b) => (b.live - a.live));
-
   document.getElementById('hours-tbl').innerHTML =
     '<thead><tr><th>Species group</th><th>Opens</th><th>Closes</th><th>DNR rule</th></tr></thead><tbody>'
     + rows.map(r => `
-      <tr${r.live ? '' : ' style="opacity:.6"'}>
-        <td>${r.who}${r.live ? ' <span class="sn-tag open">In season</span>' : ''}</td>
+      <tr>
+        <td>${r.who}</td>
         <td class="hr-time">${fmtClock(r.o, tz)}</td>
         <td class="hr-time">${fmtClock(r.c, tz)}</td>
         <td class="hr-rule">${esc(r.rule.label)} · <a href="${r.rule.src}" target="_blank" rel="noopener" style="color:var(--blaze);">source</a></td>
@@ -1337,6 +1298,10 @@ function setSeasonFilter(value) {
 }
 function renderSeasons(todayISO) {
   latestSeasonDate = todayISO;
+  if(todayISO>'2027-03-31'){
+    document.getElementById('season-grid').innerHTML='<p>2026–27 guide archived. <a href="https://www.michigan.gov/dnr/things-to-do/hunting/hunting-season-calendar">Check the new DNR season calendar →</a></p>';
+    return;
+  }
   const enriched = SEASONS.map(s => {
     const open = isOpenOn(s.ranges, todayISO);
     const next = open ? null : nextOpening(s.ranges, todayISO);
@@ -1355,7 +1320,7 @@ function renderSeasons(todayISO) {
   document.getElementById('season-grid').innerHTML = enriched.filter(s => seasonFilter === 'all' || seasonCategory(s) === seasonFilter).map(s => {
     const soon = !s.open && s.days != null && s.days <= 30;
     const cls  = s.open ? 'open' : soon ? 'soon' : 'shut';
-    const tag  = s.open ? '<span class="sn-tag open">Open now</span>'
+    const tag  = s.open ? '<span class="sn-tag open">In season</span>'
                : soon   ? '<span class="sn-tag soon">' + s.days + ' day' + (s.days === 1 ? '' : 's') + '</span>'
                : '<span class="sn-tag shut">Closed</span>';
     const rule = HOURS[s.hours];
@@ -1431,8 +1396,19 @@ function renderAfterShot() {
 // ═══ ORCHESTRATION ═══
 let countdownTimer = null;
 
+let countyRequest=0;
 async function loadCounty(county) {
-  document.getElementById('today-title').textContent = 'Legal light & conditions — ' + county.name + ' County';
+  const request=++countyRequest;
+  clearInterval(countdownTimer);
+  for(const id of ['lt-open','lt-close','lt-sunrise','lt-sunset','lt-date','lt-tz','light-count','light-sub','hours-tbl','cond-grid','road-body','alert-strip']) document.getElementById(id).textContent='';
+  document.getElementById('light-status').className='light-status';
+  document.getElementById('light-status').textContent='Checking estimated hours…';
+  renderSeasons(todayISOIn(county.ct?'America/Chicago':'America/Detroit'));
+  fetchAlerts(county).then(data=>{if(request===countyRequest)renderAlerts(data);}).catch(()=>{
+    if(request===countyRequest) document.getElementById('alert-strip').innerHTML='<p class="model-note">Weather alerts unavailable. <a href="https://www.weather.gov/mqt/">Check NWS →</a></p>';
+  });
+  fetchRoads().catch(()=>null).then(data=>{if(request===countyRequest)renderRoads(county,data);});
+  document.getElementById('today-title').textContent = 'Estimated hours & conditions — ' + county.name + ' County';
   document.getElementById('today-lead').textContent =
     'Computed for ' + county.seat + ', ' + county.name + ' County ('
     + (county.ct ? 'Central Time' : 'Eastern Time') + '). Loading live feeds…';
@@ -1443,6 +1419,7 @@ async function loadCounty(county) {
   let ctx = null;
   try {
     const wx = await fetchWeather(county);
+    if(request!==countyRequest)return;
     ctx = renderLight(county, wx);
     renderHoursTable(ctx);
     renderSeasons(ctx.todayISO);
@@ -1452,27 +1429,23 @@ async function loadCounty(county) {
 
     // Re-tick the countdown every 30s without re-fetching.
     if (countdownTimer) clearInterval(countdownTimer);
-    countdownTimer = setInterval(() => { try { renderLight(county, wx); } catch(e) {} }, 30000);
+    countdownTimer = setInterval(() => { try { if(todayISOIn(ctx.tz)!==ctx.todayISO)loadCounty(county);else renderLight(county, wx); } catch(e) {} }, 30000);
 
     let air = null;
     try { air = await fetchAir(county); } catch(e) { /* AQI is optional */ }
-    renderConditions(county, wx, air, ctx);
+    if(request===countyRequest)renderConditions(county, wx, air, ctx);
   } catch (e) {
+    if(request!==countyRequest)return;
     document.getElementById('today-lead').textContent =
       'Live weather did not load (' + e.message + '). Season dates and rules below are unaffected.';
     document.getElementById('light-status').textContent = 'Hours unavailable';
     document.getElementById('light-sub').textContent =
       'Open-Meteo did not respond. Use the printed hours table in your DNR digest.';
-    renderSeasons(new Date().toLocaleDateString('en-CA'));
+    renderSeasons(todayISOIn(county.ct?'America/Chicago':'America/Detroit'));
     document.getElementById('hours-tbl').innerHTML =
       '<tbody><tr><td class="skel">Sunrise/sunset unavailable — see the hours table in your digest.</td></tr></tbody>';
   }
 
-  try { renderAlerts(await fetchAlerts(county)); }
-  catch(e) { document.getElementById('alert-strip').innerHTML = ''; }
-
-  try { renderRoads(county, await fetchRoads()); }
-  catch(e) { renderRoads(county, null); }
 }
 
 (function init() {
@@ -1526,7 +1499,7 @@ async function loadCounty(county) {
 })();
 </script>
 
-<script src="/harvest-map.js" defer></script>
+<script src="/harvest-map.js?v=2025" defer></script>
 </body>
 </html>
 
