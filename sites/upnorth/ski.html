@@ -783,9 +783,9 @@ function renderSnow(a, wx) {
   const lo = (daily.temperature_2m_min || [])[todayIdx];
   if (hi != null && lo != null) {
     el('st-ft').textContent = Math.round(hi) + '° / ' + Math.round(lo) + '°';
-    el('st-ft-note').textContent = hi > 33 && lo < 30
-      ? 'Freeze-thaw cycle — expect crust'
-      : hi <= 32 ? 'Stays frozen all day' : 'Above freezing today';
+    el('st-ft-note').textContent = hi > 32 && lo <= 32
+      ? 'Freeze–thaw possible'
+      : hi <= 32 ? 'High at or below freezing' : 'Above freezing today';
   }
 
   el('today-title').textContent = 'Conditions at ' + a.name;

@@ -15,7 +15,7 @@ const sources={
     "gaylord": "https://www.gaylordmichigan.net/pick-your-season/winter/snowmobile/",
     "frederic": "https://www.trailreport.net/blog/?author=58",
     "wellston": "https://www.midwestsledconnection.com/trail-reports/wellston-snowmobile-club/",
-    "presque": "https://midwestsledconnection.com/trail-reports/presque-isle-sno-trails/",
+    "presque": "https://www.midwestsledconnection.com/trail-reports/presque-isle-sno-trails/",
     "cadillac": "https://coyotecrossingresort.com/trail-report/"
 },
   deer:{harvest:'https://www.mdnr-elicense.com/HarvestReportSummary'}
@@ -96,8 +96,14 @@ function parse(id,html,now=Date.now()){
     if(date)return {date,headline:/trails aren['’]t quite ready/i.test(t)?'Trails not ready for riding':'Updated bureau bulletin · check local conditions'};
   }
   if(id==='wellston'||id==='presque'){
-    const date=day(/Recent trail reports\s*([a-z]+ \d{1,2},? 20\d\d)/i);
-    if(date)return {date,headline:'New club bulletin · review current restrictions'};
+    const date=day(/(?:Recent|Latest) trail reports\s*([a-z]+ \d{1,2},? 20\d\d)/i);
+    if(!date)return;
+    const latest=t.split(/(?:Recent|Latest) trail reports/i)[1]?.split(/See it in the app/i)[0]?.slice(0,450)||'';
+    let headline='New club bulletin · review current restrictions';
+    if(/closure alert/i.test(latest)&&/Huron-Manistee/i.test(latest))headline='Forest Service closure notice · Huron-Manistee';
+    else if(/trail 998/i.test(latest)&&/washed-out culvert/i.test(latest))headline='Culvert washout reported on Trail 998';
+    else if(/trail 3\b/i.test(latest)&&/barricaded and closed/i.test(latest))headline='Trail 3 crossing reported closed';
+    return {date,headline};
   }
   if(id==='frederic'){
     const date=day(/([a-z]+ \d{1,2}(?:st|nd|rd|th)?,? 20\d\d)\s*-\s*[\d:]+ [ap]m\s*FREDERIC(?:\s*-\s*GAYLORD)? AREA UPDATE/i);

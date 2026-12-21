@@ -97,9 +97,10 @@
     return bits.join('');
   }
   function nordic(id,href){
-    const r=get(id==='crystalxc'?'crystal':id);
+    const key=id==='crystalxc'?'crystal':id, r=get(key);
+    const checkedNote=checked&&live[key]&&live[key].date===r?.date?'<small>Source checked '+checked+'</small>':'';
     const note=r&&age(r.date)<=7&&(['xchq','forbush'].includes(id)||r.xcClosed)?date(r.date)+' · '+(['xchq','forbush'].includes(id)?esc(r.headline):'Nordic trails reported closed'):'Grooming date unconfirmed';
-    return '<small>Nordic trail report</small><strong>'+note+'</strong><span>Confirm the latest trail grooming and classic tracks before heading out.</span><a href="'+esc(href)+'">Trail information →</a>';
+    return '<small>Nordic trail report</small><strong>'+note+'</strong>'+checkedNote+'<span>Confirm the latest trail grooming and classic tracks before heading out.</span><a href="'+esc(href)+'">Trail information →</a>';
   }
   function sled(){
     for(const card of document.querySelectorAll('[data-report]')){

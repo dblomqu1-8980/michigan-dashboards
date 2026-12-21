@@ -156,3 +156,18 @@ test('all 26 county selections and local antlerless dates',()=>{
  for(const [day,expected] of [['2026-12-06',false],['2026-12-07',true],['2027-01-01',true],['2027-01-02',false]])
    assert.equal(run("isOpenOn(SEASONS.find(s=>s.name==='Late antlerless firearm').ranges,'"+day+"')"),expected);
 });
+
+test('both club headings and mixed freezing days',()=>{
+ const {parse}=require(path.join(dir,'api/reports.js'));
+ const now=Date.parse('2026-12-21T16:00Z');
+ for(const h of ['Recent','Latest']){
+  const report=parse('presque',h+' trail reports December 2, 2026 Trail 998 has a washed-out culvert',now);
+  assert.equal(report.date,'2026-12-02');
+  assert.match(report.headline,/998/);
+ }
+ const {run,el}=load('ski');
+ for(const [high,low,expected] of [[36,31,/Freeze–thaw/],[32,25,/at or below/],[38,36,/Above freezing/]]){
+  run("renderSnow(DOWNHILL[0],{current:{time:'2026-12-21T10:00'},daily:{time:['2026-12-21'],temperature_2m_min:["+low+"],temperature_2m_max:["+high+"]}})");
+  assert.match(el('st-ft-note').textContent,expected);
+ }
+});
