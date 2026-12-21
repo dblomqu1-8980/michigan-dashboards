@@ -233,3 +233,71 @@ test('Trail 3 crossing closure survives changing club bulletins',()=>{
  assert.doesNotMatch(card,/class="report-note".*closed-badge/);
  assert.match(page,/Trail 998.*Repair status is unconfirmed/);
 });
+
+const trailApi=require(path.join(dir,'api/reports.js'));
+const segment={Peninsula:'Lower Peninsula',County:'Ogemaw',TrailNamePrimary:'LP 222',SnowmobileName:'LP 222',ORVRouteName:'Ogemaw Hills',OpenClosedStatusSnowmobile:'Temporarily Closed',OpenClosedStatusORV:'Open',OpenClosedStatusNonmotor:'-1',PublicComments:'07/16/2026: water on the trail',last_edited_date:1000};
+const layer=(...changes)=>JSON.stringify({features:changes.map(change=>({attributes:{...segment,...change}}))});
+const reviewTime=Date.parse('2026-12-21T16:00Z');
+test('DNR layers follow the dashboard counties, trail uses and duplicate segments',()=>{
+ const counties=load('index').run('[...NLP_COUNTIES]');
+ const parse=(...rows)=>trailApi.parse('closures',layer(...rows),reviewTime);
+ assert.equal(parse(...counties.map(County=>({County}))).length,26);
+ const rows=parse({},{last_edited_date:2000},{County:'Kent'},{Peninsula:'Upper Peninsula'},
+   {OpenClosedStatusSnowmobile:'Open',OpenClosedStatusORV:'Temporarily Open Reroute'},
+   {OpenClosedStatusSnowmobile:null,HikingName:'Path',OpenClosedStatusNonmotor:'Temporarily Closed'});
+ assert.deepEqual(rows.map(r=>[r.use,r.trail,r.status]),[['Snowmobile','LP 222','closed'],['ORV','Ogemaw Hills','rerouted'],['Nonmotorized','Path','closed']]);
+ assert.equal(rows[0].edit,2000);
+ assert.equal(parse({PublicComments:'Bridge'},{PublicComments:'Flooding'}).length,2);
+});
+test('DNR age uses notice dates and winter seasons, independent of newer map edits',()=>{
+ const parse=(note,now=reviewTime)=>trailApi.parse('reroutes',layer({PublicComments:note,last_edited_date:reviewTime,OpenClosedStatusSnowmobile:'Temporarily Open Reroute'}),now);
+ for(const note of ['03/27/2026: winter storm','2021: Third Creek reroute'])assert.equal(parse(note)[0].status,'caution');
+ assert.equal(parse('2025-2026 snowmobile season').length,0);
+ assert.equal(parse('2026/27 season',Date.parse('2027-01-03T12:00Z'))[0].status,'rerouted');
+ assert.equal(parse('09/02/2026: reroute')[0].status,'rerouted');
+});
+test('DNR relay rejects bad or truncated data and preserves the working layer',async t=>{
+ for(const body of ['bad','{}','{"error":{"code":499}}','{"features":[],"exceededTransferLimit":true}','{"features":[{"attributes":{}}]}']){
+   assert.throws(()=>trailApi.parse('closures',body,reviewTime));
+ }
+ const calls=[];
+ t.mock.method(global,'fetch',async url=>{
+   calls.push(url);
+   return {ok:true,text:async()=>url.includes('/0/query')?'{"error":{"code":499}}':layer({OpenClosedStatusSnowmobile:'Temporarily Open Reroute'})};
+ });
+ const response=await trailApi({query:{group:'trails'}},{setHeader(){},status(){return this},json:x=>x});
+ assert.equal(calls.length,2);
+ for(const u of calls){
+   assert.match(u,/^https:\/\/gisagodnr\.state\.mi\.us\/.*DNRTrailsOPENDATA\/FeatureServer\/[01]\/query/);
+   assert.equal(new URL(u).searchParams.get('where'),"Peninsula='Lower Peninsula'");
+ }
+ assert.deepEqual(response.unavailable,['closures']);
+ assert.equal(response.reports.reroutes[0].status,'rerouted');
+});
+test('DNR homepage distinguishes unavailable, partial, empty and populated layers',async()=>{
+ const {ctx,el,run}=load('index');
+ const notice={use:'ORV',trail:'Route',county:'Lake',comment:'<img src=x>',status:'closed',edit:reviewTime};
+ for(const [reports,label] of [[{},'Live feed unavailable'],[{closures:[notice]},'Partial DNR data'],[{closures:[],reroutes:[]},'No records returned'],[{closures:[notice],reroutes:[]},'1 DNR notice']]){
+   ctx.fetch=async url=>({ok:url==='/api/reports?group=trails',json:async()=>({reports})});
+   await run('fetchTrailClosures().then(renderTrails)');
+   assert.equal(el('trails-badge').textContent,label);
+   const html=el('trails-body').innerHTML;
+   assert.match(html,/DNR Snowmobile Map/);
+   assert.doesNotMatch(html,/<img src=x>|No active/);
+   if(reports.closures?.length)assert.match(html,/Map edit Dec 21, 2026/);
+ }
+ assert.doesNotMatch(read('index.html'),/DNR_trails_temporarily_closed/);
+});
+test('snowmobile notices load separately from club reports and exclude other trail uses',async()=>{
+ const row={use:'Snowmobile',trail:'LP 76',county:'Cheboygan',status:'rerouted',comment:'<img src=x>'};
+ for(const [reports,expected] of [[{},/unavailable/],[{closures:[],reroutes:[]},/does not confirm open/],[{reroutes:[row]},/Partial DNR data.*LP 76/],[{closures:[{...row,use:'ORV',trail:'ORV only'}],reroutes:[row]},/DNR map checked.*LP 76.*Mapped reroute/]]){
+   const {ctx,el,run}=fake();
+   ctx.document.getElementById=id=>id==='harvest-current'?null:el(id);
+   ctx.fetch=async url=>({ok:url==='/api/reports?group=trails',json:async()=>({reports,checked:reviewTime})});
+   run(read('winter.js')); await new Promise(resolve=>setImmediate(resolve));
+   const html=el('sled-notices').innerHTML||el('sled-notices').textContent;
+   assert.match(html,expected);
+   assert.doesNotMatch(html,/ORV only|<img src=x>/);
+ }
+ assert.match(read('snowmobiling.html'),/id="sled-notices"/);
+});

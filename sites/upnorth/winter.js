@@ -151,8 +151,26 @@
     if($('winter-highlights'))$('winter-highlights').innerHTML='<div class="winter-heading"><h2>On the slopes</h2><a href="/ski.html">All ski areas →</a></div><div class="winter-grid">'+Object.keys(hills).slice(0,3).map(tile).join('')+'</div>';
 
   }
+  async function refreshNotices(){
+    const box=$('sled-notices');
+    if(!box)return;
+    try{
+      const res=await fetch('/api/reports?group=trails',{signal:AbortSignal.timeout(11000)});
+      if(!res.ok)throw Error();
+      const {reports,checked:stamp}=await res.json();
+      const layers=[reports?.closures,reports?.reroutes].filter(Array.isArray);
+      if(!layers.length)throw Error();
+      const rows=layers.flat().filter(r=>r.use==='Snowmobile').sort((a,b)=>(a.status==='caution')-(b.status==='caution'));
+      const when=new Date(stamp).toLocaleString('en-US',{timeZone:'America/Detroit',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'});
+      box.innerHTML='<p class="stamp">'+(layers.length===2?'DNR map checked ':'Partial DNR data · checked ')+esc(when)+'</p>'+
+        (rows.map(r=>'<p><b>'+esc(r.trail)+' · '+esc(r.county)+' County · '+(r.status==='closed'?'Mapped closure':r.status==='rerouted'?'Mapped reroute':r.status==='caution'?'Verify':'Notice')+'</b><br>'+esc(r.comment)+'</p>').join('')||'<p>No records returned. This does not confirm open trails.</p>');
+    }catch{
+      box.textContent='Live map data unavailable. Check the DNR map and the dated notices above.';
+    }
+  }
   async function refresh(){
     if(document.hidden||group==='ski'&&!$('area-select')&&!$('winter-highlights'))return;
+    if(group==='sled')refreshNotices();
     render();
     try{
       const r=await fetch('/api/reports?group='+group+(group==='sled'?'&v=2':''),{signal:AbortSignal.timeout(12000)});

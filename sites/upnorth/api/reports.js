@@ -1,6 +1,14 @@
 // Public operator reports. Only return recognized facts from dated source text.
 // Never infer terrain status from temperature, the presence of a trail name, or O/X columns.
+const NLP_COUNTIES = new Set([
+  'Emmet','Cheboygan','Presque Isle','Charlevoix','Antrim','Otsego','Montmorency',
+  'Alpena','Leelanau','Benzie','Grand Traverse','Kalkaska','Crawford','Oscoda',
+  'Alcona','Manistee','Wexford','Missaukee','Roscommon','Ogemaw','Iosco',
+  'Mason','Lake','Osceola','Clare','Gladwin',
+]);
+const dnrLayer=layer=>'https://gisagodnr.state.mi.us/arcgis/rest/services/DNR/DNRTrailsOPENDATA/FeatureServer/'+layer+'/query?where=Peninsula%3D%27Lower%20Peninsula%27&outFields=Peninsula,County,TrailNamePrimary,BikingName,HikingName,SkiingName,ORVRouteName,ATVTrailName,PublicComments,SnowmobileName,OpenClosedStatusSnowmobile,OpenClosedStatusNonmotor,OpenClosedStatusORV,last_edited_date&returnGeometry=false&f=json';
 const sources={
+  trails:{closures:dnrLayer(0),reroutes:dnrLayer(1)},
   ski:{
     "boyne": "https://globalconditionsfeed.azurewebsites.net/bm/printablereports",
     "highlands": "https://globalconditionsfeed.azurewebsites.net/th/printablereports",
@@ -40,7 +48,46 @@ function dateFrom(text,zone,now,allowYearless=false){
   if(!date||date>local||!Number.isFinite(Date.parse(date))||new Date(date).toISOString().slice(0,10)!==date)return null;
   return date;
 }
+// The state publishes separate features for segments and independent statuses per use.
+function trailNotices(json,now){
+  const data=JSON.parse(json);
+  if(data.error||data.exceededTransferLimit||!Array.isArray(data.features))throw Error('Incomplete trail layer');
+  const notices=new Map();
+  const today=new Date(now).toLocaleDateString('en-CA',{timeZone:'America/Detroit'});
+  const winter=Number(today.slice(0,4))-(today.slice(5,7)<'07'?1:0);
+  const name=(...fields)=>fields.map(x=>String(x??'').trim()).find(x=>x&&x!=='-1');
+  for(const {attributes:a} of data.features){
+    if(!a?.Peninsula||!a.County)throw Error('Missing trail location');
+    if(a.Peninsula!=='Lower Peninsula'||!NLP_COUNTIES.has(a.County))continue;
+    if(!name(a.TrailNamePrimary)||!['Snowmobile','ORV','Nonmotor'].every(k=>'OpenClosedStatus'+k in a))throw Error('Missing trail fields');
+    const note=(a.PublicComments||'').trim().replace(/\s+/g,' ');
+    const season=note.match(/\b(20\d\d)\s*[–/-]\s*(?:20)?\d\d\s+(?:snowmobile |winter )?season/i);
+    if(season&&Number(season[1])<winter)continue;
+    // Agency edits can postdate a storm or a reroute by months or years.
+    const yearOnly=note.match(/^(?:\d{1,2}\/)?(20\d\d):/)?.[1];
+    const issued=dateFrom(note.slice(0,24),'America/Detroit',now)||(yearOnly&&yearOnly+'-01-01');
+    const older=!season&&issued&&issued<winter+'-07-01';
+    const uses=[
+      ['Snowmobile',a.OpenClosedStatusSnowmobile,name(a.SnowmobileName,a.TrailNamePrimary)],
+      ['ORV',a.OpenClosedStatusORV,name(a.ORVRouteName,a.ATVTrailName,a.TrailNamePrimary)],
+      ['Nonmotorized',a.OpenClosedStatusNonmotor,name(a.HikingName,a.SkiingName,a.BikingName,a.TrailNamePrimary)]
+    ];
+    for(const [use,value,trail] of uses){
+      if(!name(value)||/^open$/i.test(name(value)))continue;
+      const type=/closed/i.test(value)?'closed':/reroute/i.test(value)?'rerouted':'modified';
+      const status=older?'caution':type;
+      const comment=(older?'Older DNR '+(type==='closed'?'closure':type==='rerouted'?'reroute':'notice')+' · verify current restrictions. ':'')+(note||value);
+      const edit=Number.isFinite(a.last_edited_date)?a.last_edited_date:null;
+      const key=[use,trail,a.County,status,comment].join('|');
+      if(!notices.has(key)||edit>notices.get(key).edit){
+        notices.set(key,{trail,county:a.County,use,status,comment,edit});
+      }
+    }
+  }
+  return [...notices.values()].sort((a,b)=>(a.status==='caution')-(b.status==='caution')||b.edit-a.edit);
+}
 function parse(id,html,now=Date.now()){
+  if(id==='closures'||id==='reroutes')return trailNotices(html,now);
   const t=plain(html).replace(/&#0?34;|&rdquo;|&#8243;|&Prime;/gi,'"').replace(/&rsquo;/g,"'");
   const zone='America/Detroit';
   if(id==='harvest'){

@@ -57,6 +57,8 @@
     article { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
     article h2, aside h2 { font-size: 1.25rem; }
     .notices { margin: 16px 0 26px; border-left: 4px solid #e2ad61; }
+    .notices summary { cursor: pointer; color: #a6dfff; font-weight: 650; }
+    .notices details { border-top: 1px solid var(--border); margin-top: 16px; padding-top: 12px; }
     .notices p { margin: 7px 0; }
     .closed-badge { display: inline-block; padding: 2px 7px; margin-right: 5px; border-radius: 5px; background: #902d36; color: white; font-size: .82rem; letter-spacing: .05em; }
     .metrics { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; width: 100%; }
@@ -103,8 +105,12 @@
     <h2 id="closures">Closures and detours</h2>
     <p id="trail-3"><strong class="closed-badge">CLOSED</strong> <b>Trail 3 crossing · Manistee County.</b> The crossing at High Bridge Road near River Road in Dickson Township is barricaded until High Bridge Road reopens. Do not cross the barricade. <a href="https://www.fs.usda.gov/r09/huron-manistee/alerts/snowmobile-trail-3-dickson-twp-manistee-county-closed">Forest Service notice · Dec 14, 2026</a></p>
     <p><b>Trail 998 · Rogers City.</b> Presque Isle Sno-Trails reported a culvert washout Dec 2. Repair status is unconfirmed. Check current notices and posted signs before riding.</p>
+    <details><summary>Snowmobile closures and reroutes on the DNR map</summary>
+      <p>Notices apply to the mapped sections only. Some older restrictions remain on the map. Confirm routes with the club and follow posted signs.</p>
+      <div id="sled-notices">Use the state map below to check current restrictions.</div>
+    </details>
     <div class="links"><a href="https://www.michigan.gov/dnr/about/newsroom/closures">Michigan DNR closure notices</a>
-    <a href="https://www.michigan.gov/dnr/things-to-do/snowmobiling/where">State snowmobile trail map</a></div>
+    <a href="https://experience.arcgis.com/experience/40c9cb863310439180c2a9f3cbe51fd0">State snowmobile trail map</a></div>
   </aside>
   <h2>Compare riding areas</h2>
   <p>Snow depth is a town-level model estimate. Grooming reports describe the trail itself. Weather from <a href="https://open-meteo.com/">Open-Meteo</a> refreshes every 15 minutes. Local sources reviewed Dec 21, 2026. Report dates and source checks are separate. Check the club for any reroutes and the last grooming pass.</p>

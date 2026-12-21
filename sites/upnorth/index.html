@@ -856,8 +856,8 @@
           </div>
           <div class="card span3">
             <div class="card-head">
-              <div class="card-title">🥾 Trail &amp; Forest-Road Closures — Northern Lower Michigan</div>
-              <span class="badge bg-muted" id="trails-badge">DNR Live Notices</span>
+              <div class="card-title">🥾 Trail Closures &amp; Reroutes — Northern Lower Michigan</div>
+              <span class="badge bg-muted" id="trails-badge">Checking DNR…</span>
             </div>
             <div class="card-body" id="trails-body"></div>
           </div>
@@ -1110,10 +1110,7 @@ const BEACH_ALERT_EVENTS = new Set([
 ]);
 
 // ── Counties ──
-// Used to filter the DNR trail feed and the MDOT incident feed down to the
-// Northern Lower Peninsula. The DNR feed is queried with a bounding box, which
-// unavoidably clips a few Upper Peninsula and mid-Michigan counties, so the
-// county name is the authoritative filter.
+// The trail relay uses this same county list in api/reports.js.
 const NLP_COUNTIES = new Set([
   'Emmet','Cheboygan','Presque Isle','Charlevoix','Antrim','Otsego','Montmorency',
   'Alpena','Leelanau','Benzie','Grand Traverse','Kalkaska','Crawford','Oscoda',
@@ -1748,58 +1745,17 @@ async function fetchGasPrices(){
   }catch(e){ return {ok:false, error:e.message}; }
 }
 
-// ── DNR trail closures ──
-// Same ArcGIS layer the UP dashboard uses, queried with a Northern Lower
-// Peninsula bounding box. The box clips a few neighbouring counties, so results
-// are filtered again by county name.
+// ── DNR trail closures and reroutes ──
 async function fetchTrailClosures(){
   try{
-    const yr = new Date().getFullYear();
-    const bbox = encodeURIComponent('{"xmin":-87.0,"ymin":43.6,"xmax":-82.8,"ymax":46.15,"spatialReference":{"wkid":4326}}');
-    const url = 'https://services3.arcgis.com/Jdnp1TjADvSDxMAX/arcgis/rest/services/DNR_trails_temporarily_closed/FeatureServer/0/query'
-      + `?where=Year%3D${yr}&outFields=Comments%2CCounty%2CSnowmobile_Name%2CBike_Name%2CHiking_Name%2CEditDate`
-      + `&geometry=${bbox}&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&f=json`;
-    const res = await fetch(url,{signal:AbortSignal.timeout(8500)});
-    const d = await res.json();
-    if(!res.ok||!Array.isArray(d.features)||d.error)throw Error('DNR notices unavailable');
-    const seen = new Set(); const closures = [];
-    const month = new Date().getMonth();          // 0 = January
-    const isSnowSeason = month>=11 || month<=2;   // December–March
-
-    for (const f of (d.features||[])) {
-      const a = f.attributes;
-      const county = (a.County||'').trim();
-      if (!NLP_COUNTIES.has(county)) continue;    // bounding box overshoots — county is authoritative
-
-      const comment = (a.Comments||'').trim();
-      const edit    = a.EditDate ? new Date(a.EditDate) : null;
-      const ageDays = edit ? (Date.now()-edit.getTime())/864e5 : null;
-      const snowOnly = !!a.Snowmobile_Name && !a.Bike_Name && !a.Hiking_Name;
-      // Hide stale snowmobile-only notices outside snow season.
-      if (!isSnowSeason && snowOnly && ageDays!==null && ageDays>60) continue;
-
-      const raw = a.Snowmobile_Name || a.Bike_Name || a.Hiking_Name || '';
-      let trail = raw;
-      if (/^\d+$/.test(raw)) {
-        const m = comment.match(/Snowmobile Trail\s+([A-Z]{0,2}\s*\d+)/i) || comment.match(/\b(Trail\s+\d+)\b/i);
-        trail = m ? m[1].trim() : 'Trail #' + parseInt(raw,10);
-      }
-      const kind = a.Snowmobile_Name ? 'Snowmobile' : a.Bike_Name ? 'Bike' : a.Hiking_Name ? 'Hiking' : 'Trail';
-      const key = trail + '|' + county + '|' + comment.slice(0,40);
-      if (seen.has(key)) continue; seen.add(key);
-
-      const lower = comment.toLowerCase();
-      let status='modified';
-      if      (lower.match(/:\s*open/))       status='open';
-      else if (lower.includes('reroute'))     status='rerouted';
-      else if (lower.includes('closed')||lower.includes('closing')) status='closed';
-      else if (lower.includes('ungroomed')||lower.includes('caution')) status='caution';
-      else if (lower.includes('open'))        status='open';
-      closures.push({trail, kind, county, comment:comment.slice(0,220), status, edit});
-    }
-    closures.sort((x,y)=>(y.edit?.getTime()||0)-(x.edit?.getTime()||0));
-    return {ok:true, closures};
-  }catch(e){ return {ok:false, error:e.message}; }
+    const res=await fetch('/api/reports?group=trails',{signal:AbortSignal.timeout(11000)});
+    if(!res.ok)throw Error('Trail feed unavailable');
+    const {reports}=await res.json();
+    const layers=[reports?.closures,reports?.reroutes].filter(Array.isArray);
+    if(!layers.length)throw Error('Missing DNR layers');
+    const closures=layers.flat().sort((a,b)=>(a.status==='caution')-(b.status==='caution')).map(row=>({...row,edit:row.edit?new Date(row.edit):null}));
+    return {ok:true,partial:layers.length<2,closures};
+  }catch(e){return {ok:false,error:e.message};}
 }
 
 // ── Fall color model ──
@@ -2233,10 +2189,12 @@ function renderSnow(climate, weather){
 
 // ── Trails & forest roads ──
 function renderTrails(data){
-  const badge=document.getElementById('trails-badge'), body=document.getElementById('trails-body');
+  const badge=document.getElementById('trails-badge'),body=document.getElementById('trails-body');
   const linksHtml = `<div class="links-hdr">Trail, ORV &amp; Forest-Road Resources</div>
   <div class="links-grid">
-    <a href="/snowmobiling.html" target="_blank" rel="noopener" class="link-card"><div class="lc-icon">🛷</div><div class="lc-label">Snowmobile Trail Reports</div><div class="lc-sub">Regional grooming and closure reports</div></a>
+    <a href="https://www.michigan.gov/dnr/about/newsroom/closures" target="_blank" rel="noopener" class="link-card"><div class="lc-icon">🚧</div><div class="lc-label">DNR Closures</div><div class="lc-sub">Statewide closure notices</div></a>
+    <a href="https://experience.arcgis.com/experience/40c9cb863310439180c2a9f3cbe51fd0" target="_blank" rel="noopener" class="link-card"><div class="lc-icon">🗺️</div><div class="lc-label">DNR Snowmobile Map</div><div class="lc-sub">Check individual trail segments</div></a>
+    <a href="/snowmobiling.html#closures" target="_blank" rel="noopener" class="link-card"><div class="lc-icon">🛷</div><div class="lc-label">Snowmobile Trail Reports</div><div class="lc-sub">Regional grooming and closure reports</div></a>
     <a href="https://www.michigan.gov/dnr/things-to-do/orv-riding/where" target="_blank" rel="noopener" class="link-card"><div class="lc-icon">🛻</div><div class="lc-label">ORV Trails &amp; Routes</div><div class="lc-sub">Where to ride · MI DNR</div></a>
     <a href="https://www.fs.usda.gov/r09/huron-manistee/alerts" target="_blank" rel="noopener" class="link-card"><div class="lc-icon">🌲</div><div class="lc-label">Huron-Manistee Alerts</div><div class="lc-sub">Forest-road &amp; area closures · USFS</div></a>
     <a href="https://www.michigan.gov/dnr/places/state-trails" target="_blank" rel="noopener" class="link-card"><div class="lc-icon">🗺️</div><div class="lc-label">DNR Trail Maps</div><div class="lc-sub">Hiking, biking, ORV, snowmobile</div></a>
@@ -2246,31 +2204,25 @@ function renderTrails(data){
     <a href="https://northcountrytrail.org/the-trail/michigan/" target="_blank" rel="noopener" class="link-card"><div class="lc-icon">🧭</div><div class="lc-label">North Country Trail</div><div class="lc-sub">Michigan · Lower Peninsula section</div></a>
   </div>`;
 
-  if(!data?.ok){
-    badge.textContent='Unavailable'; badge.className='badge bg-muted';
-    body.innerHTML = `<div class="err-msg">${esc(data?.error||'DNR feed unavailable')}</div>` + linksHtml;
-    return;
-  }
-  const {closures} = data;
-  badge.textContent = closures.length ? `${closures.length} DNR notices` : 'None returned · check DNR';
-  badge.className = 'badge ' + (closures.some(c=>c.status==='closed')?'bg-red':closures.length?'bg-yellow':'bg-green');
-  const sLabel = {open:'Open',closed:'Closed',rerouted:'Rerouted',caution:'Caution',modified:'Updated'};
-
-  const cHtml = closures.length
-    ? `<div class="trail-closure-list">` + closures.map(c=>`
-        <div class="trail-closure-item">
-          <div class="tcl-status ${c.status}">${sLabel[c.status]||'Notice'}</div>
-          <div class="tcl-body">
-            <div class="tcl-name">${esc(c.kind)} · ${esc(c.trail)}</div>
-            <div class="tcl-county">${esc(c.county)} County · MI DNR${c.edit?` · Updated ${c.edit.toLocaleDateString([],{month:'short',day:'numeric'})}`:''}</div>
-            <div class="tcl-comment">${esc(c.comment)}</div>
-          </div>
-        </div>`).join('') + `</div>`
-    : `<div style="color:var(--muted);font-size:13px;margin-bottom:14px;">✅ No active DNR trail-closure notices for Northern Lower Michigan counties in ${new Date().getFullYear()}.</div>`;
-
-  body.innerHTML = cHtml
-    + `<div class="src-note">Live from the Michigan DNR's temporary trail-closure layer, filtered to the 26 Northern Lower Peninsula counties. National forest roads in the Huron-Manistee are managed separately by the Forest Service — check their alerts page below, especially during spring breakup and fire season.</div>`
-    + linksHtml;
+  const ok=data?.ok===true&&Array.isArray(data.closures);
+  const closures=ok?data.closures:[];
+  badge.textContent=!ok?'Live feed unavailable':data.partial?'Partial DNR data':closures.length?`${closures.length} DNR notice${closures.length===1?'':'s'}`:'No records returned';
+  badge.className='badge '+(closures.some(c=>c.status==='closed')?'bg-red':closures.length?'bg-yellow':'bg-muted');
+  const sLabel={open:'Open',closed:'Closed',rerouted:'Rerouted',caution:'Caution',modified:'Updated'};
+  const cHtml=!ok
+    ?`<div class="err-msg">Live feed unavailable. Check the DNR map and local reports below.</div>`
+    :closures.length
+    ?`<details><summary style="cursor:pointer;margin:12px 0">View DNR closures and reroutes by trail use</summary><p>Each notice covers a mapped segment. Check the dates and signs on the trail. A map edit can be newer than the original notice.</p><div class="trail-closure-list">`+closures.map(c=>`
+      <div class="trail-closure-item">
+        <div class="tcl-status ${esc(c.status)}">${sLabel[c.status]||'Notice'}</div>
+        <div class="tcl-body">
+          <div class="tcl-name">${esc(c.use)} · ${esc(c.trail)}</div>
+          <div class="tcl-county">${esc(c.county)} County · MI DNR${c.edit?` · Map edit ${c.edit.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'America/Detroit'})}`:''}</div>
+          <div class="tcl-comment">${esc(c.comment)}</div>
+        </div>
+      </div>`).join('')+`</div></details>`
+    :`<div style="color:var(--muted);font-size:13px;margin-bottom:14px;">No records returned by the live map. This does not confirm that trails are open.</div>`;
+  body.innerHTML=(data?.partial?'<p>One DNR layer is unavailable. Check the map for missing notices.</p>':'')+cHtml+`<div class="src-note">Michigan DNR map records for 26 Northern Lower Michigan counties. Check Forest Service alerts separately for Huron-Manistee roads and crossings.</div>`+linksHtml;
 }
 
 // ── Fall color ──
