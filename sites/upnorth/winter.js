@@ -66,15 +66,25 @@
     if(old&&old.date===r.date&&old.headline===r.headline)return {...old,...r};
     return r;
   }
+  const boyneClosure='2026-12-23';
   function schedule(id,t){
     if(t<'2026-12-21')return '';
-    if(id==='boyne'&&t<='2027-01-02')return t<'2026-12-23'?'9 a.m.–8 p.m.':t==='2026-12-23'?'Closed for skiing':t<'2026-12-26'?'9 a.m.–4:30 p.m.':'9 a.m.–9 p.m.';
+    if(id==='boyne'&&t<='2027-01-02')return t<boyneClosure?'9 a.m.–8 p.m.':t===boyneClosure?'':t<'2026-12-26'?'9 a.m.–4:30 p.m.':'9 a.m.–9 p.m.';
     if(id==='crystal'&&t<='2026-12-24'||id==='nubs'&&t==='2026-12-21')return '9 a.m.–4:30 p.m.';
     return '';
   }
   function status(id,full=false){
     const r=get(id),t=today(),hours=schedule(id,t),bits=[];
-    if(r&&age(r.date)>=0&&age(r.date)<=1){
+    const boyneNotice=id==='boyne'&&t>='2026-12-21'&&t<=boyneClosure;
+    if(boyneNotice){
+      const when=t===boyneClosure?'Closed today · Wed, Dec 23':'Upcoming closure · Wed, Dec 23';
+      bits.push('<span class="winter-alert">'+when+'<small>No skiing or riding on Dec 23. Scheduled to resume Thu, Dec 24 at 9 a.m. ET.</small></span>');
+      if(full)bits.push('<a href="https://globalconditionsfeed.azurewebsites.net/bm/printablereports">Boyne Mountain snow report →</a>');
+    }
+    // Keep yesterday’s terrain counts off the closure and reopening screens.
+    if(boyneNotice&&t===boyneClosure)return bits.join('');
+    const priorClosure=id==='boyne'&&r?.date===boyneClosure;
+    if(r&&!priorClosure&&age(r.date)>=0&&age(r.date)<=1){
       bits.push('<small>Resort report · '+date(r.date)+'</small><strong>'+esc(r.headline)+'</strong>');
       if(r.base)bits.push('<span>Resort base · '+esc(r.base)+'</span>');
       if(full&&r.trails)bits.push('<span>'+esc(r.trails)+'</span>');
@@ -84,7 +94,7 @@
       bits.push('<small>'+(r?'Last report · '+date(r.date):'Operator information')+'</small><strong>Check current operations</strong>');
       if(r?.making&&age(r.date)<=7)bits.push('<span>Earlier snowmaking · '+esc(r.making)+'</span>');
     }
-    if(hours)bits.push('<span>Scheduled · '+date(t)+' · '+hours+(hours.startsWith('Closed')?'':' ET')+'</span>');
+    if(hours)bits.push('<span>Scheduled · '+date(t)+' · '+hours+' ET</span>');
     if(t>='2026-12-21'&&t<'2026-12-26'&&['caberfae','treetops','otsego'].includes(id)&&(!r||r.date<='2026-12-21')){
       bits.push('<span>Opening target · Dec 26 · confirm with resort</span>');
       if(id==='treetops')bits.push('<span>Snowmaking focus · Birch Run, The Chute and Loafer (checked Dec 21)</span>');

@@ -179,3 +179,57 @@ test('regional fallback uses only the named club date',()=>{
  assert.equal(parse('presqueRegional',regional,now).date,'2026-12-02');
  assert.ok(!parse('presqueRegional','Wellston Snowmobile Club Club December 20, 2026',now));
 });
+
+test('Boyne closure follows Detroit midnight across homepage, directory and resort panel',async()=>{
+ const {ctx,run,el}=fake();
+ const ids=['area-select','card-boyne','resort-report','report-boyne','winter-highlights','report-crystal'];
+ ctx.document.getElementById=k=>ids.includes(k)?el(k):null;
+ el('card-boyne').querySelector=()=>({textContent:'Boyne Mountain',href:'https://www.boynemountain.com'});
+ el('area-select').value='boyne';
+ let now='2026-12-23T04:59:00Z';
+ ctx.Date=class extends Date {constructor(...args){super(...(args.length?args:[now]))}};
+ ctx.fetch=async()=>({ok:true,json:async()=>({checked:now,reports:{boyne:{date:'2026-12-22',headline:'3 runs open'}}})});
+ run(read('winter.js'));
+ await new Promise(resolve=>setImmediate(resolve));
+ const surfaces=()=>['resort-report','report-boyne','winter-highlights'].map(k=>el(k).innerHTML);
+ for(const html of surfaces()){
+   assert.match(html,/Upcoming closure · Wed, Dec 23/);
+   assert.match(html,/3 runs open/);
+ }
+ assert.doesNotMatch(el('report-crystal').innerHTML,/closure/);
+ now='2026-12-23T05:00:00Z';el('area-select').change();
+ for(const html of surfaces()){
+   assert.match(html,/Closed today/);assert.doesNotMatch(html,/3 runs open/);
+   assert.match(html,/Thu, Dec 24 at 9 a.m./);
+ }
+ now='2026-12-24T05:00:00Z';el('area-select').change();
+ for(const html of surfaces()){
+   assert.doesNotMatch(html,/winter-alert|Closed today|3 runs open/);
+   assert.match(html,/Scheduled · Dec 24, 2026/);
+ }
+});
+test('South Fox ranges and island status follow the county and deer filter',()=>{
+ const {run,el}=load('hunting');
+ const county=el('county-select'),grid=el('season-grid');
+ county.value='Leelanau';
+ for(const [day,archery,firearm] of [['09-30',false,false],['10-01',true,false],['10-28',true,false],['10-29',false,true],['11-26',false,true],['11-27',false,false],['12-21',false,false]]){
+   for(const [key,open] of Object.entries({archery,firearm}))
+     assert.ok(run("islandNote('"+key+"','2026-"+day+"')").includes(open?'In season':'Closed'));
+ }
+ run("renderSeasons('2026-12-21');setSeasonFilter('deer')");
+ assert.match(grid.innerHTML,/Archery deer · Mainland<span[^>]+>In season/);
+ assert.equal((grid.innerHTML.match(/South Fox Island \(DMU 245\) · Closed/g)||[]).length,3);
+ assert.match(grid.innerHTML,/Oct 1 – Oct 28/);
+ assert.match(grid.innerHTML,/Oct 29 – Nov 26/);
+ run("setSeasonFilter('small')");assert.doesNotMatch(grid.innerHTML,/sn-island/);
+ county.value='Otsego';run("setSeasonFilter('all')");
+ assert.doesNotMatch(grid.innerHTML,/sn-island|· Mainland/);
+});
+test('Trail 3 crossing closure survives changing club bulletins',()=>{
+ const page=read('snowmobiling.html');
+ assert.match(page,/id="trail-3".*CLOSED.*Trail 3 crossing.*High Bridge Road near River Road.*fs.usda.gov/);
+ const card=page.split('data-report="wellston"')[1].split('</article>')[0];
+ assert.match(card,/closed-badge">CLOSED.*href="#trail-3"/);
+ assert.doesNotMatch(card,/class="report-note".*closed-badge/);
+ assert.match(page,/Trail 998.*Repair status is unconfirmed/);
+});

@@ -203,6 +203,9 @@
     .sn-dates { font-size: 11.5px; color: var(--muted); margin-top: 2px; font-variant-numeric: tabular-nums; }
     .sn-hours { font-size: 11.5px; color: #b8c4d0; margin-top: 4px; }
     .sn-note { font-size: 11px; color: var(--muted); margin-top: 4px; line-height: 1.45; }
+    .sn-island { margin-top: 8px; border-top: 1px solid var(--border); padding-top: 7px; font-size: 12px; line-height: 1.5; }
+    .sn-island b { color: var(--yellow); }
+    .sn-island a { color: #8dd3ff; text-decoration: underline; }
     .sn-tag { font-size: 9px; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; padding: 2px 7px; border-radius: 9px; margin-left: 6px; vertical-align: 2px; white-space: nowrap; }
     .sn-tag.open { background: rgba(34,197,94,.12); color: var(--green); border: 1px solid rgba(34,197,94,.35); }
     .sn-tag.soon { background: rgba(234,179,8,.1);  color: var(--yellow); border: 1px solid rgba(234,179,8,.32); }
@@ -830,7 +833,7 @@ const FUR_SRC  = 'https://www.michigan.gov/dnr/managing-resources/laws/regulatio
 const CAL_SRC  = 'https://www.michigan.gov/dnr/things-to-do/hunting/hunting-season-calendar';
 
 const SEASONS = [
-  { name:'Archery deer', icon:'🏹', hours:'general', src:DEER_SRC,
+  { name:'Archery deer', icon:'🏹', hours:'general', src:DEER_SRC, southFox:'archery',
     ranges:[['2026-10-01','2026-11-14'],['2026-12-01','2027-01-01']],
     note:'Crossbows are legal throughout both archery segments in the Lower Peninsula.' },
   { name:'Liberty Hunt', icon:'🎗️', hours:'general', src:DEER_SRC,
@@ -842,10 +845,10 @@ const SEASONS = [
   { name:'Independence Hunt', icon:'♿', hours:'general', src:DEER_SRC,
     ranges:[['2026-10-15','2026-10-18']],
     note:'Hunters with qualifying disabilities. One deer, antlered or antlerless. Baiting is permitted for qualifying hunters Oct. 10–18.' },
-  { name:'Regular firearm deer', icon:'🦌', hours:'general', src:DEER_SRC,
+  { name:'Regular firearm deer', icon:'🦌', hours:'general', src:DEER_SRC, southFox:'firearm',
     ranges:[['2026-11-15','2026-11-30']],
     note:'The limited firearms deer zone was eliminated — check local discharge restrictions and special areas.' },
-  { name:'December firearm (LP DMUs)', icon:'💨', hours:'general', src:DEER_SRC,
+  { name:'December firearm (LP DMUs)', icon:'💨', hours:'general', src:DEER_SRC, southFox:'firearm',
     ranges:[['2026-12-04','2026-12-06']],
     note:'Lower Peninsula DMUs. Runs the same three days as the UP muzzleloader season.' },
   { name:'Late antlerless firearm', icon:'🎯', hours:'general', src:DEER_SRC,
@@ -1288,6 +1291,18 @@ function renderAlerts(data) {
 // ═══ RENDER: seasons ═══
 let seasonFilter = 'all';
 let latestSeasonDate = null;
+// DNR special island seasons replace the mainland windows in DMU 245.
+const SOUTH_FOX = {
+  archery: ['2026-10-01','2026-10-28'],
+  firearm: ['2026-10-29','2026-11-26']
+};
+function islandNote(method, day) {
+  const range = SOUTH_FOX[method];
+  const state = isOpenOn([range], day) ? 'In season' : 'Closed';
+  return `<div class="sn-island"><b>South Fox Island (DMU 245) · ${state}</b>
+    <div>2026 ${method} season · ${fmtRange(...range)}</div>
+    <a href="${DEER_SRC}">DNR island rules →</a></div>`;
+}
 function seasonCategory(s) {
   if (s.src === DEER_SRC) return 'deer';
   if (s.src === BEAR_SRC) return 'bear';
@@ -1306,6 +1321,7 @@ function renderSeasons(todayISO) {
     document.getElementById('season-grid').innerHTML='<p>2026–27 guide archived. <a href="https://www.michigan.gov/dnr/things-to-do/hunting/hunting-season-calendar">Check the new DNR season calendar →</a></p>';
     return;
   }
+  const leelanau = document.getElementById('county-select').value === 'Leelanau';
   const enriched = SEASONS.map(s => {
     const open = isOpenOn(s.ranges, todayISO);
     const next = open ? null : nextOpening(s.ranges, todayISO);
@@ -1322,6 +1338,7 @@ function renderSeasons(todayISO) {
   document.getElementById('season-grid').innerHTML = enriched.filter(s => seasonFilter === 'all' || seasonCategory(s) === seasonFilter).map(s => {
     const soon = !s.open && s.days != null && s.days <= 30;
     const cls  = s.open ? 'open' : soon ? 'soon' : 'shut';
+    const island = leelanau && s.southFox;
     const tag  = s.open ? '<span class="sn-tag open">In season</span>'
                : soon   ? '<span class="sn-tag soon">' + s.days + ' day' + (s.days === 1 ? '' : 's') + '</span>'
                : '<span class="sn-tag shut">Closed</span>';
@@ -1329,8 +1346,9 @@ function renderSeasons(todayISO) {
       <div class="sn-card ${cls}">
         <div class="sn-icon">${s.icon}</div>
         <div>
-          <div class="sn-name">${s.name}${tag}</div>
+          <div class="sn-name">${s.name}${island ? ' · Mainland' : ''}${tag}</div>
           <div class="sn-dates">${s.ranges.map(r => fmtRange(r[0], r[1])).join(' · ')}</div>
+          ${island ? islandNote(s.southFox, todayISO) : ''}
           <div class="sn-hours">Hours: ${esc(HOURS[s.hours].label)}</div>
           ${s.note ? `<div class="sn-note">${s.note}</div>` : ''}
         </div>

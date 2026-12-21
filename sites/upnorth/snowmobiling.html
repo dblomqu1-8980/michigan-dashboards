@@ -58,6 +58,7 @@
     article h2, aside h2 { font-size: 1.25rem; }
     .notices { margin: 16px 0 26px; border-left: 4px solid #e2ad61; }
     .notices p { margin: 7px 0; }
+    .closed-badge { display: inline-block; padding: 2px 7px; margin-right: 5px; border-radius: 5px; background: #902d36; color: white; font-size: .82rem; letter-spacing: .05em; }
     .metrics { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; width: 100%; }
     .metrics div { border-top: 1px solid var(--border); padding-top: 8px; }
     .metrics dt, .weather-time { color: #afbecd; font-size: .84rem; }
@@ -100,7 +101,7 @@
   <h1>Snowmobile trail reports</h1>
   <aside class="notices" aria-labelledby="closures">
     <h2 id="closures">Closures and detours</h2>
-    <p><b>Trail 3 · Manistee County.</b> A Dec 19 report identified a barricade at High Bridge Road near River Road. Check the <a href="https://www.outerspatial.com/communities/usfs/alerts/6025">Forest Service notice</a> for the affected crossing.</p>
+    <p id="trail-3"><strong class="closed-badge">CLOSED</strong> <b>Trail 3 crossing · Manistee County.</b> The crossing at High Bridge Road near River Road in Dickson Township is barricaded until High Bridge Road reopens. Do not cross the barricade. <a href="https://www.fs.usda.gov/r09/huron-manistee/alerts/snowmobile-trail-3-dickson-twp-manistee-county-closed">Forest Service notice · Dec 14, 2026</a></p>
     <p><b>Trail 998 · Rogers City.</b> Presque Isle Sno-Trails reported a culvert washout Dec 2. Repair status is unconfirmed. Check current notices and posted signs before riding.</p>
     <div class="links"><a href="https://www.michigan.gov/dnr/about/newsroom/closures">Michigan DNR closure notices</a>
     <a href="https://www.michigan.gov/dnr/things-to-do/snowmobiling/where">State snowmobile trail map</a></div>
@@ -152,6 +153,7 @@
     </article>
     <article data-report="wellston" data-lat="44.22" data-lon="-85.96">
       <h2>Wellston / Manistee County</h2>
+      <p><strong class="closed-badge">CLOSED</strong> <a href="#trail-3">Trail 3 crossing at High Bridge Road</a> near River Road.</p>
       <dl class="metrics">
         <div><dt>Estimated snow depth</dt><dd data-depth>—</dd></div>
         <div><dt>Tomorrow’s snowfall</dt><dd data-forecast>—</dd></div>
@@ -159,7 +161,7 @@
       <p class="weather-time">Wellston · <span data-weather-time>Weather requires a connection and JavaScript.</span></p>
       <h3>Local trail report</h3>
       <p class="stamp"><time data-age datetime="2026-12-20">Dec 20, 2026</time><span></span></p>
-      <p class="report-note">The club flagged a Forest Service closure notice. Check the Trail 3 crossing at High Bridge Road before you ride.</p>
+      <p class="report-note">The club shared the Forest Service alert after reporting the Trail 3 barricade on Dec 19.</p>
       <p class="groom-note">Last grooming pass · unconfirmed</p>
       <p class="report-check weather-time"></p>
       <div class="sources"><a href="https://www.midwestsledconnection.com/trail-reports/wellston-snowmobile-club/">Wellston Snowmobile Club via MSC →</a><a href="https://www.fs.usda.gov/r09/huron-manistee/alerts">Forest notices →</a></div>
