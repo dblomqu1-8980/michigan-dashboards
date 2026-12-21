@@ -138,3 +138,95 @@ test('buoy readings are dated and older observations are withheld',async()=>{
  assert.equal((await lake()).wave_height_ft,undefined);
  assert.match((await lake()).note,/Last buoy reading/);
 });
+
+test('DNR records keep trail uses separate, remove duplicates and reject old seasons',()=>{
+ const {parse}=require(path.join(dir,'api/reports.js'));
+ const now=Date.parse('2026-12-21T17:00Z');
+ const row={Peninsula:'Upper Peninsula',County:'Mackinac',TrailNamePrimary:'UP 483',SnowmobileName:'UP 483',OpenClosedStatusSnowmobile:'Temporarily Closed Due To Water On Trail',OpenClosedStatusORV:'-1',PublicComments:'12/14/2026: closed for the 2026-2027 season',last_edited_date:now};
+ const feed=(...rows)=>JSON.stringify({features:rows.map(attributes=>({attributes}))});
+ const old={...row,PublicComments:'12/09/2025: Reroute for logging.'};
+ assert.equal(parse('reroutes',feed(old),now)[0].status,'caution');
+ const mixed={...row,OpenClosedStatusSnowmobile:'Open',OpenClosedStatusORV:'Temporarily Closed',PublicComments:'ORV closure'};
+ const data=feed(row,row,mixed,{...row,Peninsula:'Lower Peninsula'},{...row,PublicComments:'2025-2026 snowmobile season'});
+ const result=parse('closures',data,now);
+ assert.deepEqual(result.map(x=>[x.use,x.status]),[['Snowmobile','closed'],['ORV','closed']]);
+ assert.equal(parse('closures',data,Date.parse('2027-01-02T06:00Z')).length,2);
+ assert.equal(parse('closures',data,Date.parse('2027-12-02T06:00Z')).length,1);
+ assert.equal(parse('reroutes',feed({...row,OpenClosedStatusSnowmobile:'Temporarily Open Reroute'}),now)[0].status,'rerouted');
+ for(const json of [{error:{code:499}},{features:[],exceededTransferLimit:true},{features:[{}]}])assert.throws(()=>parse('closures',JSON.stringify(json),now));
+});
+test('DNR panel handles missing layers and treats notice content as text',async()=>{
+ const {ctx,el,run}=load('index');
+ const notice={trail:'UP 483',use:'Snowmobile',county:'Mackinac',status:'closed',comment:'<img src=x>'};
+ for(const [reports,expected] of [[{},'Live feed unavailable'],[{closures:[notice]},'Partial DNR data'],[{closures:[notice],reroutes:[]},'1 UP notice']]){
+  ctx.fetch=async()=>({ok:true,json:async()=>({reports})});
+  await run('fetchTrailClosures().then(renderTrails)');
+  assert.equal(el('trails-badge').textContent,expected);
+  assert.doesNotMatch(el('trails-body').innerHTML,/<img src=x>/);
+  if(reports.closures)assert.match(el('trails-body').innerHTML,/UP 483/);
+ }
+ for(const page of ['index.html','snowmobiling.html']){
+  assert.match(read(page),/Trail 109/);assert.match(read(page),/UP 483/);
+ }
+ assert.match(read('snowmobiling.html'),/UP 3, UP 150 and UP 107/);
+});
+test('season cards cover the Chippewa and Keweenaw exceptions without changing other counties',()=>{
+ const {run,el}=load('hunting'),county=el('county-select'),grid=el('season-grid');
+ county.value='Chippewa';
+ run("setSeasonFilter('bear');renderSeasons('2026-10-21')");
+ assert.match(grid.innerHTML,/Drummond Island · In season/);
+ run("renderSeasons('2026-10-22')");
+ assert.match(grid.innerHTML,/Mainland<span[^>]+>In season/);
+ assert.match(grid.innerHTML,/Drummond Island · Closed/);
+ run("setSeasonFilter('deer');renderSeasons('2026-12-21')");
+ assert.match(grid.innerHTML,/DMU 117/); assert.match(grid.innerHTML,/one antlered deer/);
+ assert.match(grid.innerHTML,/senior universal antlerless license/);
+ county.value='Keweenaw';run("renderSeasons('2026-12-21')");
+ assert.match(grid.innerHTML,/Isle Royale · Closed/);
+ county.value='Iron';run("renderSeasons('2026-12-21')");
+ assert.doesNotMatch(grid.innerHTML,/unit-note|Drummond|Isle Royale/);
+ for(const c of run('COUNTIES')){
+  county.value=c.name;
+  run("renderSeasons('2027-01-02')");
+  assert.match(grid.innerHTML,/Archery deer[^<]*<span[^>]+>Closed/);
+  const rules=run("rulesFor(COUNTIES.find(c=>c.name==="+JSON.stringify(c.name)+"))");
+  assert.match(rules[0].txt,/DMU 022 includes southern Iron/);
+ }
+});
+test('holiday notices switch at local midnight and never convert snowmaking or projections to open runs',()=>{
+ const {ctx,el,run}=fake();
+ const ids=['winter-highlights','ski-body','area-select','resort-report','report-swedetown'];
+ ctx.document.hidden=true;
+ ctx.document.getElementById=k=>ids.includes(k)||k.startsWith('card-')?el(k):null;
+ let now='2026-12-21T16:00:00Z';
+ ctx.Date=class extends Date{constructor(...args){super(...(args.length?args:[now]))}};
+ const sel=el('area-select');
+ for(const a of load('ski').run('AREAS'))el('card-'+a.id).querySelector=()=>({textContent:a.name,href:a.url});
+ sel.value='marquette';run(read('winter.js'));
+ const card=id=>{sel.value=id;sel.change();return el('resort-report').innerHTML};
+ assert.match(card('marquette'),/Closed Dec 25/);assert.match(card('marquette'),/Snowfield Chairlift/);
+ assert.match(card('swedetown'),/bare spots/);
+ assert.match(card('snowriver'),/Both mountains/);
+ assert.match(card('pine'),/target · Dec 24/);assert.doesNotMatch(card('pine'),/runs open/);
+ assert.match(card('bohemia'),/target · Dec 26/);assert.doesNotMatch(card('bohemia'),/Snowmaking reported/);
+ assert.match(card('ripley'),/Closed for skiing/);
+ assert.match(card('zion'),/Opening unconfirmed/);
+ now='2026-12-22T06:01Z';
+ assert.match(card('snowriver'),/Jackson Creek Summit only/);assert.doesNotMatch(card('snowriver'),/6 of 53/);
+ now='2026-12-25T05:30Z';
+ assert.match(card('marquette'),/Closed for skiing/);assert.match(card('norway'),/10 a.m.–4 p.m. CT/);
+ now='2026-12-25T06:00Z';
+ assert.match(card('norway'),/Closed for skiing/);assert.match(card('zion'),/Closed for skiing/);
+ assert.doesNotMatch(card('swedetown'),/bare spots/);
+ now='2026-12-26T16:00Z';
+ assert.doesNotMatch(card('marquette'),/Closed Dec 25|Snowfield/);
+ assert.match(card('ripley'),/9 a.m.–5 p.m. ET/);
+ assert.match(card('bohemia'),/Opening target · Dec 26, weather permitting/);
+ assert.doesNotMatch(card('bohemia'),/runs open|lifts open/);
+ now='2026-12-27T05:00Z';
+ for(const k of ['bohemia','pine'])assert.doesNotMatch(card(k),/Opening target/);
+});
+test('Ski Brule recognizes the current snowmaking wording separately from open trails',()=>{
+ const report=require(path.join(dir,'api/reports.js')).parse('brule','UPDATE: December 20, 2026 | 6 of 17 trails open: Log Jam, Bunny, serviced by lifts. Teams continue making snow on Rapids and Big Bear.',Date.parse('2026-12-21T16:00Z'));
+ assert.match(report.headline,/6 of 17/);assert.match(report.trails,/Log Jam/);assert.equal(report.making,'Rapids and Big Bear');
+});

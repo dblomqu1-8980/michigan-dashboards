@@ -921,7 +921,7 @@
     <div id="winter-highlights"></div>
     <a href="snowmobiling.html" class="trip-card sled-promo">
       <h2 id="sled-heading">Snowmobiling this weekend</h2>
-      <p>Check the Keweenaw club’s winter closure list and compare reports from Munising and Big Bay.</p>
+      <p>Winter 2026–27 · Trail 109 from Twin Lakes to Alston and UP 483 in Mackinac County are closed. Check the UP 8 detour and Keweenaw restrictions.</p>
       <strong>Compare trail reports →</strong>
     </a>
   </div>
@@ -1133,10 +1133,11 @@
           <div class="card span3">
             <div class="card-head">
               <div class="card-title">🥾 UP Trail Conditions &amp; Resources — All Seasons</div>
-              <span class="badge bg-muted" id="trails-badge">DNR Live Notices</span>
+              <span class="badge bg-muted" id="trails-badge">Checking DNR notices…</span>
             </div>
             <div class="card-body">
               <p><a href="https://www.michigan.gov/dnr/about/newsroom/closures">Official Michigan DNR closure notices</a></p>
+              <p data-winter><a href="snowmobiling.html#closures">Winter 2026–27 · Trail 109 and UP 483 closures, Agate Trestle detour and Keweenaw alerts →</a></p>
               <div id="trails-body"></div>
             </div>
           </div>
@@ -2328,74 +2329,41 @@ function renderGasPrices(data){
 
 async function fetchTrailClosures(){
   try{
-    const yr=new Date().getFullYear();
-    const bbox=encodeURIComponent('{"xmin":-90.4,"ymin":45.7,"xmax":-82.4,"ymax":47.5,"spatialReference":{"wkid":4326}}');
-    const url='https://services3.arcgis.com/Jdnp1TjADvSDxMAX/arcgis/rest/services/DNR_trails_temporarily_closed/FeatureServer/0/query'
-      +`?where=Year%3D${yr}&outFields=Comments%2CCounty%2CSnowmobile_Name%2CBike_Name%2CHiking_Name%2CEditDate`
-      +`&geometry=${bbox}&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&f=json`;
-    const res=await fetch(url,{signal:AbortSignal.timeout(10000)});
-    if(!res.ok)throw new Error('Trail feed HTTP '+res.status);
-    const d=await res.json();
-    if(d?.error||!Array.isArray(d?.features))throw new Error('Invalid DNR trail feed response');
-    const seen=new Set(); const closures=[];
-    const month=new Date().getMonth();            // 0=Jan
-    const isSnowSeason=month>=11||month<=2;       // Dec–Mar
-    for(const f of d.features){
-      const a=f?.attributes;
-      if(!a||typeof a!=='object'||Array.isArray(a))throw new Error('Invalid DNR trail notice');
-      const comment=(a.Comments||'').trim();
-      // Hide stale snowmobile-only notices outside snow season (>60 days since DNR last edit)
-      const edit=a.EditDate?new Date(a.EditDate):null;
-      const ageDays=edit?(Date.now()-edit.getTime())/864e5:null;
-      const snowOnly=!!a.Snowmobile_Name&&!a.Bike_Name&&!a.Hiking_Name;
-      if(!isSnowSeason&&snowOnly&&ageDays!==null&&ageDays>60)continue;
-      const raw=a.Snowmobile_Name||a.Bike_Name||a.Hiking_Name||'';
-      let trail=raw;
-      if(/^\d+$/.test(raw)){
-        const m=comment.match(/Snowmobile Trail (UP\s*\d+)/i)||comment.match(/(UP\s*\d+)/i);
-        trail=m?m[1].trim():'Trail #'+raw;
-      }
-      const key=trail+'|'+a.County;
-      if(seen.has(key))continue; seen.add(key);
-      const lower=comment.toLowerCase();
-      let status='modified';
-      if(lower.match(/:\s*open/))          status='open';
-      else if(lower.includes('reroute'))   status='rerouted';
-      else if(lower.includes('closed')||lower.includes('closing')) status='closed';
-      else if(lower.includes('ungroomed')||lower.includes('caution')) status='caution';
-      else if(lower.includes('open'))      status='open';
-      closures.push({trail,county:a.County||'',comment:comment.slice(0,200),status,edit});
-    }
-    closures.sort((x,y)=>(y.edit?.getTime()||0)-(x.edit?.getTime()||0));
-    return{ok:true,closures};
-  }catch(e){return{ok:false,error:e.message};}
+    const res=await fetch('/api/reports?group=trails',{signal:AbortSignal.timeout(11000)});
+    if(!res.ok)throw Error('Trail feed unavailable');
+    const {reports}=await res.json();
+    const layers=[reports?.closures,reports?.reroutes].filter(Array.isArray);
+    if(!layers.length)throw Error('Missing DNR layers');
+    const closures=layers.flat().map(row=>({...row,edit:row.edit?new Date(row.edit):null}));
+    return {ok:true,partial:layers.length<2,closures};
+  }catch(e){return {ok:false,error:e.message};}
 }
 
 function renderTrails(data){
   const badge=document.getElementById('trails-badge'),body=document.getElementById('trails-body');
   const ok=data?.ok===true&&Array.isArray(data.closures);
   const closures=ok?data.closures:[];
-  badge.textContent=!ok?'Live feed unavailable':closures.length?`${closures.length} UP notices`:'No records returned';
+  badge.textContent=!ok?'Live feed unavailable':data.partial?'Partial DNR data':closures.length?`${closures.length} UP notice${closures.length===1?'':'s'}`:'No records returned';
   badge.className='badge '+(closures.some(c=>c.status==='closed')?'bg-red':closures.length?'bg-yellow':'bg-muted');
   const sLabel={open:'Open',closed:'Closed',rerouted:'Rerouted',caution:'Caution',modified:'Updated'};
   const cHtml=!ok
-    ?`<div class="err-msg">Live feed unavailable. Check the official DNR notices before heading out.</div>`
+    ?`<div class="err-msg">Live feed unavailable. Check the DNR map and local reports below.</div>`
     :closures.length
-    ?`<div class="trail-closure-list">`+closures.map(c=>`
+    ?`<details><summary style="cursor:pointer;margin:12px 0">View DNR closures and reroutes by trail use</summary><p>Each notice covers a mapped segment. Check the dates and signs on the trail. A map edit can be newer than the original notice.</p><div class="trail-closure-list">`+closures.map(c=>`
       <div class="trail-closure-item">
         <div class="tcl-status ${c.status}">${sLabel[c.status]||'Notice'}</div>
         <div class="tcl-body">
-          <div class="tcl-name">${esc(c.trail)}</div>
-          <div class="tcl-county">${esc(c.county)} County · MI DNR${c.edit?` · Updated ${c.edit.toLocaleDateString([],{month:'short',day:'numeric'})}`:''}</div>
+          <div class="tcl-name">${esc(c.use)} · ${esc(c.trail)}</div>
+          <div class="tcl-county">${esc(c.county)} County · MI DNR${c.edit?` · Map edit ${c.edit.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'America/Detroit'})}`:''}</div>
           <div class="tcl-comment">${esc(c.comment)}</div>
         </div>
-      </div>`).join('')+`</div>`
+      </div>`).join('')+`</div></details>`
     :`<div style="color:var(--muted);font-size:13px;margin-bottom:14px;">No records returned by the live map. This does not confirm that trails are open.</div>`;
-  body.innerHTML=cHtml+`<div class="trail-links-hdr">UP Trail Resources</div>
+  body.innerHTML=(data?.partial?'<p>One DNR layer is unavailable. Check the map for missing notices.</p>':'')+cHtml+`<div class="trail-links-hdr">UP Trail Resources</div>
   <div class="trail-links-grid">
     <a href="trails.html" class="trail-link-card" style="border-color:var(--accent);"><div class="tlc-icon">🚵</div><div class="tlc-label">UP MTB Guide</div><div class="tlc-sub">Live rideability · 8 trail systems</div></a>
     <a href="https://www.michigan.gov/dnr/places/state-trails" target="_blank" class="trail-link-card"><div class="tlc-icon">🏔️</div><div class="tlc-label">DNR Trail Maps</div><div class="tlc-sub">Snowmobile, ORV, hiking</div></a>
-    <a href="https://www.michigan.gov/dnr/things-to-do/snowmobiling/trail-reports" target="_blank" class="trail-link-card"><div class="tlc-icon">🛷</div><div class="tlc-label">Snowmobile Reports</div><div class="tlc-sub">Trail conditions · MI DNR</div></a>
+    <a href="https://experience.arcgis.com/experience/40c9cb863310439180c2a9f3cbe51fd0" target="_blank" rel="noopener" class="trail-link-card"><div class="tlc-icon">🛷</div><div class="tlc-label">DNR Snowmobile Map</div><div class="tlc-sub">Closures and designated trails</div></a>
     <a href="https://www.alltrails.com/lists/upper-peninsula-michigan" target="_blank" class="trail-link-card"><div class="tlc-icon">🥾</div><div class="tlc-label">AllTrails UP</div><div class="tlc-sub">Hiking &amp; trail maps</div></a>
     <a href="https://www.trailforks.com/region/upper-peninsula/" target="_blank" class="trail-link-card"><div class="tlc-icon">🚵</div><div class="tlc-label">Trailforks</div><div class="tlc-sub">Mountain biking UP</div></a>
     <a href="https://www.onxmaps.com/offroad/app" target="_blank" rel="sponsored noopener" class="trail-link-card"><div class="tlc-icon">🛻</div><div class="tlc-label">onX Offroad</div><div class="tlc-sub">ORV maps &amp; open/closed trails</div></a>

@@ -202,6 +202,9 @@
     .sn-hours { font-size: 11.5px; color: #b8c4d0; margin-top: 4px; }
     .sn-hours b { color: var(--text); font-variant-numeric: tabular-nums; }
     .sn-note { font-size: 11px; color: var(--muted); margin-top: 4px; line-height: 1.45; }
+    .unit-note { border-top: 1px solid var(--border); margin-top: 8px; padding-top: 7px; font-size: 12px; line-height: 1.5; }
+    .unit-note b { color: var(--yellow); }
+    .unit-note a { color: #8dd3ff; text-decoration: underline; }
     .sn-tag { font-size: 9px; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; padding: 2px 7px; border-radius: 9px; margin-left: 6px; vertical-align: 2px; white-space: nowrap; }
     .sn-tag.open { background: rgba(34,197,94,.12); color: var(--green); border: 1px solid rgba(34,197,94,.35); }
     .sn-tag.soon { background: rgba(234,179,8,.1);  color: var(--yellow); border: 1px solid rgba(234,179,8,.32); }
@@ -562,7 +565,7 @@
 
     <div class="model-note">
       <b>2026 · Michigan reported harvest</b>
-      <div id="harvest-current" aria-live="polite" style="margin:6px 0">281,328 statewide · preliminary snapshot · Dec 21, 2026, 8:50 a.m. ET</div>
+      <div id="harvest-current" aria-live="polite" style="margin:6px 0">281,606 statewide · preliminary snapshot · Dec 21, 2026, 10:43 a.m. ET</div>
       Reports can lag. <a href="https://www.mdnr-elicense.com/HarvestReportSummary" target="_blank" rel="noopener">Check the DNR’s latest totals →</a>
     </div>
     <p class="section-lead"><b>2025 Upper Peninsula</b> · 19,034 reported deer across 15 counties, down 5.9% from 20,223 in 2024.</p>
@@ -720,7 +723,7 @@
 
     <div class="faq-item">
       <div class="faq-q">Can I use a crossbow during UP late archery?</div>
-      <div class="faq-a">This changed for 2026. Crossbows have always been legal in the UP during early archery (Oct. 1 – Nov. 14) and during firearm season. During late archery (Dec. 1 – Jan. 1) they were previously limited to hunters holding a disability bow permit — and as of Sept. 12, 2026 resident senior hunters with a valid senior deer, senior deer combo or senior universal antlerless license may also use one.</div>
+      <div class="faq-a">During late archery (Dec 1–Jan 1) and the U.P. muzzleloader season (Dec 4–6), crossbows and modified bows require a qualifying disability permit or a Michigan resident senior deer, senior deer combo or senior universal antlerless license. License and unit restrictions still apply. <a href="https://www.michigan.gov/dnr/managing-resources/laws/regulations/deer">2026 DNR equipment rules →</a></div>
     </div>
 
     <div class="faq-item">
@@ -812,7 +815,7 @@ const HOURS = {
 };
 
 // ═══ 2026–27 SEASONS — UPPER PENINSULA ═══
-// Dates from the DNR hunting season calendar, re-read 2026-11-02.
+// Dates from the DNR hunting season calendar, reviewed 2026-12-21.
 // Lower-Peninsula-only seasons (December firearm, Late Antlerless) are
 // deliberately absent — they do not apply up here.
 const DEER_SRC  = 'https://www.michigan.gov/dnr/managing-resources/laws/regulations/deer';
@@ -823,10 +826,12 @@ const TURK_SRC  = 'https://www.michigan.gov/dnr/managing-resources/laws/regulati
 const FUR_SRC   = 'https://www.michigan.gov/dnr/managing-resources/laws/regulations/fur-harvester';
 const CAL_SRC   = 'https://www.michigan.gov/dnr/things-to-do/hunting/hunting-season-calendar';
 
+const lateBowRule='Crossbows and modified bows during late archery and muzzleloader season require a qualifying disability permit or a Michigan resident senior deer, senior deer combo or senior universal antlerless license. Unit restrictions still apply.';
+const drummondBear=[['2026-09-09','2026-10-21']];
 const SEASONS = [
   { name:'Archery deer', icon:'🏹', hours:'general', src:DEER_SRC,
     ranges:[['2026-10-01','2026-11-14'],['2026-12-01','2027-01-01']],
-    note:'Crossbows legal in the early segment. In late archery they need a disability bow permit — or, new for 2026, a resident senior license.' },
+    note:'Crossbows are legal during early archery. '+lateBowRule },
   { name:'Liberty Hunt', icon:'🎗️', hours:'general', src:DEER_SRC,
     ranges:[['2026-09-12','2026-09-13']],
     note:'Youth and hunters with qualifying disabilities. Antler point restrictions do not apply.' },
@@ -835,13 +840,13 @@ const SEASONS = [
     note:'Hunters with qualifying disabilities. One deer, antlered or antlerless.' },
   { name:'Regular firearm deer', icon:'🦌', hours:'general', src:DEER_SRC,
     ranges:[['2026-11-15','2026-11-30']],
-    note:'All legal firearms. Crossbows are legal during firearm season in the UP.' },
+    note:'Crossbows are permitted during regular firearm season. The U.P. has no early or late antlerless firearm season.' },
   { name:'Muzzleloader deer (UP DMUs)', icon:'💨', hours:'general', src:DEER_SRC,
     ranges:[['2026-12-04','2026-12-06']],
-    note:"Dec. 4–6, matching the DNR's 2026 season calendar and deer digest. After Dec. 6 only archery remains open in the UP." },
+    note:'After Dec 6, the remaining U.P. deer season is archery through Jan 1. '+lateBowRule },
   { name:'Bear', icon:'🐻', hours:'general', src:BEAR_SRC,
     ranges:[['2026-09-09','2026-10-26']],
-    note:'UP BMUs — Amasa, Baraga, Bergland, Carney, Drummond Island, Gwinn and Newberry. Hunt period 1 opens Sept. 9, period 2 Sept. 14, period 3 Sept. 25. Licensed by quota drawing.' },
+    note:'Check your licensed unit and period. Period 1 runs Sept 9–Oct 21. Periods 2 and 3 start Sept 14 and Sept 25 and end Oct 26. Drummond Island has only period 1.' },
   { name:'Ruffed grouse', icon:'🐦', hours:'general', src:SG_SRC,
     ranges:[['2026-09-15','2026-11-14'],['2026-12-01','2027-01-01']],
     note:'Bag limit 5 daily, 10 in possession in Zone 1.' },
@@ -890,7 +895,7 @@ function rulesFor(county) {
   const partial = county.antlerless === 'partial';
   return [
     { lbl:'Deer Management Unit', val:'UP DMUs split counties',
-      txt:'Upper Peninsula DMU boundaries do not follow county lines — DMU 122, for example, takes in parts of Menominee, Dickinson and Iron counties. Find the unit for your actual ground on the '
+      txt:'DMU 122 covers southern Dickinson and part of west-central Menominee County. DMU 022 includes southern Iron and central Dickinson. Check the boundaries for your location on the '
         + '<a href="https://www.michigan.gov/dnr/things-to-do/hunting/deer" target="_blank" rel="noopener">DNR interactive DMU map</a>.'
         + (county.name === 'Keweenaw' ? ' Isle Royale, part of Keweenaw County, is closed to hunting and trapping.' : '') },
 
@@ -909,10 +914,10 @@ function rulesFor(county) {
         + '<a href="' + DEER_SRC + '" target="_blank" rel="noopener">APR chart →</a>' },
 
     { lbl:'Bag limit — antlered', val:'Two statewide',
-      txt:'Michigan’s statewide limit is two antlered deer, with one exception: DMU 117 is capped at one.' },
+      txt:'Michigan allows up to two antlered deer statewide with the appropriate license. Drummond Island (DMU 117) has a one-antlered-deer limit.' },
 
-    { lbl:'Weapons', val:'All legal firearms',
-      txt:'Crossbows are legal in the UP during the early archery segment (Oct. 1 – Nov. 14) and during firearm season. During late archery (Dec. 1 – Jan. 1) they require a disability bow permit — or, effective Sept. 12, 2026, a resident senior deer, senior combo or senior universal antlerless license.' },
+    { lbl:'Deer equipment', val:'Check the season and license',
+      txt:'Crossbows are legal in early archery and regular firearm season. '+lateBowRule },
 
     { lbl:'Harvest reporting', val:'Mandatory — 72 hours', flag:true,
       txt:'Report within 72 hours of harvest, or before you transfer possession to anyone (processor, taxidermist, friend), whichever comes first. Keep the confirmation number as proof. Failing to report is a civil infraction with a fine up to $150, and you cannot submit a head for disease testing until the harvest is reported. '
@@ -1296,12 +1301,21 @@ function setSeasonFilter(value) {
   document.querySelectorAll('[data-season-filter]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.seasonFilter === value)));
   if (latestSeasonDate) renderSeasons(latestSeasonDate);
 }
+function islandNotice(county,s,day) {
+  let message='';
+  if(county==='Keweenaw')message='<b>Isle Royale · Closed</b><br>Hunting and trapping are prohibited on the island.';
+  if(county==='Chippewa'&&s.src===DEER_SRC)message='<b>Drummond Island · DMU 117</b><br>Limit of one antlered deer. Universal antlerless licenses are not valid here.';
+  if(county==='Chippewa'&&s.src===BEAR_SRC)message='<b>Drummond Island · '+(isOpenOn(drummondBear,day)?'In season':'Closed')+'</b><br>Hunt 0019 only · '+fmtRange(...drummondBear[0]);
+  const link=county==='Keweenaw'?DEER_SRC:s.src;
+  return message?'<div class="unit-note">'+message+' <a href="'+link+'">DNR rules →</a></div>':'';
+}
 function renderSeasons(todayISO) {
   latestSeasonDate = todayISO;
   if(todayISO>'2027-03-31'){
     document.getElementById('season-grid').innerHTML='<p>2026–27 guide archived. <a href="https://www.michigan.gov/dnr/things-to-do/hunting/hunting-season-calendar">Check the new DNR season calendar →</a></p>';
     return;
   }
+  const county=document.getElementById('county-select').value;
   const enriched = SEASONS.map(s => {
     const open = isOpenOn(s.ranges, todayISO);
     const next = open ? null : nextOpening(s.ranges, todayISO);
@@ -1328,8 +1342,9 @@ function renderSeasons(todayISO) {
       <div class="sn-card ${cls}">
         <div class="sn-icon">${s.icon}</div>
         <div>
-          <div class="sn-name">${s.name}${tag}</div>
+          <div class="sn-name">${s.name}${county==='Keweenaw'||(county==='Chippewa'&&s.src===BEAR_SRC)?' · Mainland':''}${tag}</div>
           <div class="sn-dates">${s.ranges.map(r => fmtRange(r[0], r[1])).join(' · ')}</div>
+          ${islandNotice(county,s,todayISO)}
           <div class="sn-hours">Hours: ${esc(rule.label)}</div>
           ${s.note ? `<div class="sn-note">${s.note}</div>` : ''}
         </div>

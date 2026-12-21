@@ -57,7 +57,10 @@
     article { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
     article h2, aside h2 { font-size: 1.25rem; }
     .notices { margin: 16px 0 26px; border-left: 4px solid #e2ad61; }
-    .notices p { margin: 7px 0; }
+    .notices p { margin: 12px 0; }
+    .closed-badge { display: inline-block; padding: 2px 7px; margin-right: 5px; border-radius: 5px; background: #902d36; color: white; font-size: .82rem; letter-spacing: .05em; }
+    .notices summary { cursor: pointer; color: #a6dfff; font-weight: 650; }
+    .notices details { border-top: 1px solid var(--border); margin-top: 16px; padding-top: 12px; }
     .metrics { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; width: 100%; }
     .metrics div { border-top: 1px solid var(--border); padding-top: 8px; }
     .metrics dt, .weather-time { color: #afbecd; font-size: .84rem; }
@@ -100,10 +103,17 @@
   <h1>Snowmobile trail reports</h1>
   <aside class="notices" aria-labelledby="closures">
     <h2 id="closures">Closures and detours</h2>
-    <p><strong>Western U.P., winter 2026–27.</strong> Snowmobile trail UP8 is closed at the Agate Trestle between Bruce Crossing and Kenton. The snowmobile detour uses portions of UP3, UP150 and UP107. <a href="https://www.michigan.gov/dnr/about/newsroom/releases/2026/10/20/snowmobile-trail-over-agate-falls-in-ontonagon-county-to-be-closed-this-winter">Michigan DNR notice, October 20, 2026</a>.</p>
-    <p><strong>Keweenaw, winter 2026–27.</strong> The club announced season-long closures on trails 120, 121, 124 and 132W. <strong>Trail 122 was temporarily closed for logging</strong> in the December 14 club notice. The Portage Lake Lift Bridge was also closed to sleds pending suitable canal conditions. Wait for posted reopening and check the latest club update before riding. <a href="https://www.keweenawsnowmobileclub.com/trail-conditions/">Check the club’s latest notice</a>.</p>
+    <p id="trail-109"><strong class="closed-badge">CLOSED</strong> <b>Trail 109 · Twin Lakes to Alston.</b> The landowner withdrew access for winter 2026–27. No replacement route confirmed. Stay on marked trails. <a href="https://www.midwestsledconnection.com/trail-reports/up-thunder-riders-of-watersmeet/">Club bulletin · Dec 17, 2026</a></p>
+    <p><strong class="closed-badge">CLOSED</strong> <b>UP 483 · Mackinac County.</b> High water makes this trail unsafe for the 2026–27 season. <a href="https://experience.arcgis.com/experience/40c9cb863310439180c2a9f3cbe51fd0">DNR trail map · Dec 14 notice</a></p>
+    <p><strong class="closed-badge">CLOSED</strong> <b>UP 8 · Agate Trestle between Bruce Crossing and Kenton.</b> The winter 2026–27 snowmobile detour uses parts of UP 3, UP 150 and UP 107. <a href="https://www.michigan.gov/dnr/about/newsroom/releases/2026/10/20/snowmobile-trail-over-agate-falls-in-ontonagon-county-to-be-closed-this-winter">DNR notice · Oct 20, 2026</a></p>
+    <p id="keweenaw-restrictions"><strong class="closed-badge">CLOSED</strong> <b>Keweenaw · 120, 121, 124 and 132W</b> for winter 2026–27. <b>UP 122</b> is temporarily closed for logging with no reroute. The <b>Portage Lake Lift Bridge</b> is closed to sleds pending suitable canal conditions. Wait for posted reopening. <a href="https://www.keweenawsnowmobileclub.com/trail-conditions/">Keweenaw Snowmobile Club · Dec 14, 2026</a></p>
+    <p><b>UP 15 · Houghton and Baraga counties.</b> The DNR map still lists a bridge outage on part of this route. Check the marked sections before riding. <a href="https://www2.dnr.state.mi.us/Publications/pdfs/ForestsLandWater/SnowmobileTrailMaps/countymaps/snowmobile_houghton.pdf">Houghton County map (PDF)</a></p>
+    <details><summary>Snowmobile closures and reroutes on the DNR map</summary>
+      <p>Notices apply to the mapped sections only. Some older restrictions remain on the map. Confirm routes with the club and follow posted signs.</p>
+      <div id="sled-notices">Use the state map below to check current restrictions.</div>
+    </details>
     <div class="links"><a href="https://www.michigan.gov/dnr/about/newsroom/closures">Michigan DNR closure notices</a>
-    <a href="https://www.michigan.gov/dnr/things-to-do/snowmobiling/where">State snowmobile trail map</a></div>
+    <a href="https://experience.arcgis.com/experience/40c9cb863310439180c2a9f3cbe51fd0">State snowmobile trail map</a></div>
   </aside>
   <h2>Compare riding areas</h2>
   <p>Snow depth is a town-level model estimate. Grooming reports describe the trail itself. Weather from <a href="https://open-meteo.com/">Open-Meteo</a> refreshes every 15 minutes. Reports reviewed December 21, 2026. Report dates and grooming dates are separate. Older reports are for reference only.</p>
@@ -142,6 +152,7 @@
     </article>
     <article data-report="keweenaw" data-lat="47.12" data-lon="-88.57">
       <h2>Houghton / Keweenaw</h2>
+      <p><strong class="closed-badge">CLOSED</strong> <a href="#trail-109">109 between Twin Lakes and Alston</a> · <a href="#keweenaw-restrictions">Bridge and other trail restrictions</a></p>
       <dl class="metrics">
         <div><dt>Estimated snow depth</dt><dd data-depth>—</dd></div>
         <div><dt>Tomorrow’s snowfall</dt><dd data-forecast>—</dd></div>

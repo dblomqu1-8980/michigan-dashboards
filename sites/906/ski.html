@@ -680,7 +680,7 @@ const AREAS = [
   { id:'swedetown', type:'nordic', name:'Swedetown Trails',        town:'Calumet · Houghton', lat:47.2325, lon:-88.4517,
     km:'~35 km', lit:'5 km lit',
     desc:'Club-groomed across 1,900 acres of rolling Keweenaw woodland, with a lit loop for night skiing and a chalet at the trailhead.',
-    url:'https://www.skinnyski.com/trails/traildetail.asp?Id=154' },
+    url:'https://www.nordic-pulse.com/ski-areas/US/MI/Swedetown-Ski-Trails' },
   { id:'blueberry', type:'nordic', name:'Blueberry Ridge Pathway', town:'Marquette · Marquette', lat:46.4906, lon:-87.4536,
     km:'~21 km', lit:'2.7 km lit',
     desc:'The Marquette area’s main groomed pathway, regularly tracked for classic with a skate lane, and a lit loop for after work.',
@@ -876,7 +876,7 @@ function areaCard(a) {
     + '<div class="area-town">' + esc(a.town) + '</div>'
     + (chips.length ? '<div class="area-stats">' + chips.join('') + '</div>' : '')
     + '<div class="area-desc">' + esc(a.desc) + '</div>'
-    + (a.type==='downhill'?'<div class="winter-note" id="report-'+esc(a.id)+'"></div>':'')
+    + '<div class="winter-note" id="report-'+esc(a.id)+'"></div>'
     + '<a class="area-link" href="' + esc(a.url) + '" target="_blank" rel="noopener">Operator / trail information →</a>'
     + '</div>';
 }

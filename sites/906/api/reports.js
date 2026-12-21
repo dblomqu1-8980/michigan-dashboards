@@ -1,6 +1,8 @@
 // Public operator reports. Only return recognized facts from dated source text.
 // Never infer terrain status from temperature, the presence of a trail name, or O/X columns.
+const dnrLayer=layer=>'https://gisagodnr.state.mi.us/arcgis/rest/services/DNR/DNRTrailsOPENDATA/FeatureServer/'+layer+'/query?where=Peninsula%3D%27Upper%20Peninsula%27&outFields=Peninsula,County,TrailNamePrimary,PublicComments,SnowmobileName,OpenClosedStatusSnowmobile,OpenClosedStatusNonmotor,OpenClosedStatusORV,last_edited_date&returnGeometry=false&f=json';
 const sources={
+  trails:{closures:dnrLayer(0),reroutes:dnrLayer(1)},
   ski:{
     marquette:'https://docs.google.com/document/d/e/2PACX-1vQgiIhTD_ew4puiJMS2IwOVcLm0DX_4Ybm0vTf-E-aowzsp0IKwWmqdnx0oik9egAqyNqrWLi1vSqpT/pub?embedded=true',
     work:'https://docs.google.com/spreadsheets/d/e/2PACX-1vTcJKCcvpVs9K063qzYzVyyWrVAypWfzaxy4rHmAerz9IbSbo5au7X2yfa9uDxY5o7aYTlsRZzLN-iU/pubhtml?chrome=false&gid=0&headers=false&single=true&widget=false',
@@ -35,7 +37,37 @@ function dateFrom(text,zone,now,allowYearless=false){
   if(!date||date>local||!Number.isFinite(Date.parse(date))||new Date(date).toISOString().slice(0,10)!==date)return null;
   return date;
 }
+// A single segment may be open to sleds and closed to ORVs. Never infer
+// permissions from words like "open" in an unstructured comment.
+function trailNotices(json,now){
+  const data=JSON.parse(json);
+  if(data.error||data.exceededTransferLimit||!Array.isArray(data.features))throw Error('Incomplete trail layer');
+  const notices=new Map();
+  const today=new Date(now).toLocaleDateString('en-CA',{timeZone:'America/Detroit'});
+  const winter=Number(today.slice(0,4))-(today.slice(5,7)<'07'?1:0);
+  for(const {attributes:a} of data.features){
+    if(!a?.Peninsula||!a.TrailNamePrimary||!('OpenClosedStatusSnowmobile' in a))throw Error('Invalid trail fields');
+    if(a.Peninsula!=='Upper Peninsula')continue;
+    const comment=(a.PublicComments||'').trim();
+    const season=comment.match(/\b(20\d\d)[–/-](?:20)?\d\d\s+(?:snowmobile )?season/i);
+    if(season&&Number(season[1])<winter)continue;
+    for(const [use,value] of [['Snowmobile',a.OpenClosedStatusSnowmobile],['ORV',a.OpenClosedStatusORV],['Nonmotorized',a.OpenClosedStatusNonmotor]]){
+      if(!value||value==='-1'||value==='Open')continue;
+      const prior=use==='Snowmobile'&&!season&&/^\d+\/\d+\/20\d\d/.test(comment)&&
+        dateFrom(comment.slice(0,10),'America/Detroit',now)<winter+'-07-01';
+      const status=prior?'caution':/closed/i.test(value)?'closed':/reroute/i.test(value)?'rerouted':'modified';
+      const trail=use==='Snowmobile'&&a.SnowmobileName&&a.SnowmobileName!=='-1'?a.SnowmobileName:a.TrailNamePrimary;
+      const edit=Number.isFinite(a.last_edited_date)?a.last_edited_date:null;
+      const key=[use,trail,a.County,status,comment].join('|');
+      if(!notices.has(key)||edit>notices.get(key).edit){
+        notices.set(key,{trail,county:a.County||'',use,status,comment:prior?'Older DNR record · verify current restrictions. '+comment:comment||value,edit});
+      }
+    }
+  }
+  return [...notices.values()].sort((a,b)=>b.edit-a.edit);
+}
 function parse(id,html,now=Date.now()){
+  if(id==='closures'||id==='reroutes')return trailNotices(html,now);
   const t=plain(html);
   const zone=['brule','snowriver'].includes(id)?'America/Chicago':'America/Detroit';
   if(id==='harvest'){
@@ -70,7 +102,7 @@ function parse(id,html,now=Date.now()){
     const count=report.match(/(\d{1,2})\s+(?:of|\/)\s+17\s+(?:trails?|runs?)\s+open\b/i);
     if(!date||!count||+count[1]>17)return;
     const trails=report.match(/trails open:\s*([a-zA-Z ,&'’-]{3,170}?)(?:,\s*serviced|[.!])/i)?.[1];
-    const making=report.match(/snowmaking continues on ([a-zA-Z ,&'’-]{3,130})\./i)?.[1];
+    const making=report.match(/(?:snowmaking continues|continue making snow) on ([a-zA-Z ,&'’-]{3,130})\./i)?.[1];
     return {date,headline:count[1]+' of 17 trails reported open',trails,making};
   }
   if(id==='snowriver'){
