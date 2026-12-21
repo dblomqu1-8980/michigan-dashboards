@@ -69,7 +69,7 @@
     @media(max-width: 800px) { header { position: static; flex-wrap: wrap; gap: 10px; } .hdr-nav { justify-content: flex-start; } }
   </style>
   <script defer src="/sled-weather.js"></script>
-</head>
+<script defer src="/winter.js"></script></head>
 <body>
 <header>
   <a class="logo" href="/" style="text-decoration:none;color:inherit;">
@@ -100,40 +100,83 @@
   <h1>Snowmobile trail reports</h1>
   <aside class="notices" aria-labelledby="closures">
     <h2 id="closures">Closures and detours</h2>
-    <p>As of November 25, the local reports reviewed for Gaylord and Cadillac did not confirm route-by-route closure status. Check your route on the state map before unloading.</p>
+    <p><b>Trail 3 · Manistee County.</b> A Dec 19 report identified a barricade at High Bridge Road near River Road. Check the <a href="https://www.outerspatial.com/communities/usfs/alerts/6025">Forest Service notice</a> for the affected crossing.</p>
+    <p><b>Trail 998 · Rogers City.</b> Presque Isle Sno-Trails reported a culvert washout Dec 2. Repair status is unconfirmed. Check current notices and posted signs before riding.</p>
     <div class="links"><a href="https://www.michigan.gov/dnr/about/newsroom/closures">Michigan DNR closure notices</a>
     <a href="https://www.michigan.gov/dnr/things-to-do/snowmobiling/where">State snowmobile trail map</a></div>
   </aside>
   <h2>Compare riding areas</h2>
-  <p>Snow depth is a town-level model estimate. Grooming reports describe the trail itself. Weather from <a href="https://open-meteo.com/">Open-Meteo</a> refreshes every 15 minutes. Local reports reviewed November 25, 2026.</p>
+  <p>Snow depth is a town-level model estimate. Grooming reports describe the trail itself. Weather from <a href="https://open-meteo.com/">Open-Meteo</a> refreshes every 15 minutes. Local sources reviewed Dec 21, 2026. Report dates and source checks are separate. Check the club for any reroutes and the last grooming pass.</p>
   <section class="reports" aria-label="Regional reports">
-    <article data-lat="45.03" data-lon="-84.67">
+    <article data-report="gaylord" data-lat="45.03" data-lon="-84.67">
       <h2>Gaylord / Otsego County</h2>
       <dl class="metrics">
         <div><dt>Estimated snow depth</dt><dd data-depth>—</dd></div>
         <div><dt>Tomorrow’s snowfall</dt><dd data-forecast>—</dd></div>
       </dl>
       <p class="weather-time">Gaylord · <span data-weather-time>Weather requires a connection and JavaScript.</span></p>
-      <h3>Grooming update</h3>
-      <p class="stamp">Preseason bulletin · <time data-age datetime="2026-10-30">Oct 30, 2026</time><span></span></p>
-      <p>The bureau’s preseason bulletin gives no grooming date.</p>
-      <div class="sources"><a href="https://www.gaylordmichigan.net/pick-your-season/winter/snowmobile/">Gaylord Area Tourism Bureau →</a>
-        <a href="https://www.thewatersinn.com/trailcam/">Gaylord Trail 7 camera →</a>
-      </div>
+      <h3>Local trail report</h3>
+      <p class="stamp"><time data-age datetime="2026-12-18">Dec 18, 2026</time><span></span></p>
+      <p class="report-note">The bureau reported fresh snow but insufficient coverage for riding.</p>
+      <p class="groom-note">Last grooming pass · unconfirmed</p>
+      <p class="report-check weather-time"></p>
+      <div class="sources"><a href="https://www.gaylordmichigan.net/pick-your-season/winter/snowmobile/">Gaylord Area Tourism Bureau →</a><a href="https://sledview.com/">Gaylord Trail 7 camera →</a></div>
     </article>
-    <article data-lat="44.25" data-lon="-85.40">
+    <article data-report="cadillac" data-lat="44.25" data-lon="-85.40">
       <h2>Cadillac / Wexford County</h2>
       <dl class="metrics">
         <div><dt>Estimated snow depth</dt><dd data-depth>—</dd></div>
         <div><dt>Tomorrow’s snowfall</dt><dd data-forecast>—</dd></div>
       </dl>
       <p class="weather-time">Cadillac · <span data-weather-time>Weather requires a connection and JavaScript.</span></p>
-      <h3>Grooming update</h3>
-      <p class="stamp">Source checked · <time data-age datetime="2026-11-25">Nov 25, 2026</time><span></span></p>
-      <p>No dated grooming update was visible on Pete’s Trail Report.</p>
-      <div class="sources"><a href="https://coyotecrossingresort.com/trail-report/">Pete’s Trail Report →</a>
-        <a href="https://coyotecrossingresort.com/trail-report/#:~:text=View%20Live%20Web%20Cam">Coyote Crossing resort camera (source page) →</a>
-      </div>
+      <h3>Local trail report</h3>
+      <p class="stamp"><time>Undated</time><span></span></p>
+      <p class="report-note">No dated grooming bulletin was available on the Dec 21 review. Check the latest local update and camera.</p>
+      <p class="groom-note">Last grooming pass · unconfirmed</p>
+      <p class="report-check weather-time"></p>
+      <div class="sources"><a href="https://coyotecrossingresort.com/trail-report/">Pete’s Trail Report →</a><a href="https://coyotecrossingresort.com/trail-report/#:~:text=View%20Live%20Web%20Cam">Coyote Crossing camera →</a></div>
+    </article>
+    <article data-report="frederic" data-lat="44.78" data-lon="-84.75">
+      <h2>Frederic / Crawford County</h2>
+      <dl class="metrics">
+        <div><dt>Estimated snow depth</dt><dd data-depth>—</dd></div>
+        <div><dt>Tomorrow’s snowfall</dt><dd data-forecast>—</dd></div>
+      </dl>
+      <p class="weather-time">Frederic · <span data-weather-time>Weather requires a connection and JavaScript.</span></p>
+      <h3>Local trail report</h3>
+      <p class="stamp"><time data-age datetime="2026-12-18">Dec 18, 2026</time><span></span></p>
+      <p class="report-note">Sledheads observed about 1–2 inches of wet snow on unfrozen ground.</p>
+      <p class="groom-note">Last grooming pass · unconfirmed</p>
+      <p class="report-check weather-time"></p>
+      <div class="sources"><a href="https://www.trailreport.net/blog/?author=58">Sledheads of Frederic via Michigan Trail Report →</a></div>
+    </article>
+    <article data-report="wellston" data-lat="44.22" data-lon="-85.96">
+      <h2>Wellston / Manistee County</h2>
+      <dl class="metrics">
+        <div><dt>Estimated snow depth</dt><dd data-depth>—</dd></div>
+        <div><dt>Tomorrow’s snowfall</dt><dd data-forecast>—</dd></div>
+      </dl>
+      <p class="weather-time">Wellston · <span data-weather-time>Weather requires a connection and JavaScript.</span></p>
+      <h3>Local trail report</h3>
+      <p class="stamp"><time data-age datetime="2026-12-19">Dec 19, 2026</time><span></span></p>
+      <p class="report-note">Trail 3 crossing closed at High Bridge Road. See closure details above.</p>
+      <p class="groom-note">Last grooming pass · unconfirmed</p>
+      <p class="report-check weather-time"></p>
+      <div class="sources"><a href="https://www.midwestsledconnection.com/trail-reports/wellston-snowmobile-club/">Wellston Snowmobile Club via MSC →</a><a href="https://www.fs.usda.gov/r09/huron-manistee/alerts">Forest notices →</a></div>
+    </article>
+    <article data-report="presque" data-lat="45.42" data-lon="-83.82">
+      <h2>Rogers City / Presque Isle County</h2>
+      <dl class="metrics">
+        <div><dt>Estimated snow depth</dt><dd data-depth>—</dd></div>
+        <div><dt>Tomorrow’s snowfall</dt><dd data-forecast>—</dd></div>
+      </dl>
+      <p class="weather-time">Rogers City · <span data-weather-time>Weather requires a connection and JavaScript.</span></p>
+      <h3>Local trail report</h3>
+      <p class="stamp"><time data-age datetime="2026-12-02">Dec 2, 2026</time><span></span></p>
+      <p class="report-note">Trail 998 washout reported on the approach to Rogers City. Verify repairs with the club.</p>
+      <p class="groom-note">Last grooming pass · unconfirmed</p>
+      <p class="report-check weather-time"></p>
+      <div class="sources"><a href="https://midwestsledconnection.com/trail-reports/presque-isle-sno-trails/">Presque Isle Sno-Trails via MSC →</a></div>
     </article>
   </section>
   <aside>

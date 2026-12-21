@@ -1,0 +1,158 @@
+/* Run with node --test tests/upnorth-winter.test.cjs. No network or installed packages required. */
+const test=require('node:test'), assert=require('node:assert/strict'), vm=require('node:vm'),fs=require('node:fs'),path=require('node:path');
+const dir=path.resolve(__dirname,'../sites/upnorth');
+const read=file=>fs.readFileSync(path.join(dir,file),'utf8');
+const scripts=page=>[...read(page+'.html').matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/gi)].filter(m=>!m[1].includes('src='));
+function fake(){
+ const nodes={},element=()=>({style:{},classList:{add(){},remove(){},toggle(){}},children:[],appendChild(child){this.children.push(child)},dataset:{},setAttribute(){},addEventListener(k,f){this[k]=f}});
+ const document={getElementById:id=>nodes[id]??=element(),createElement:element,createElementNS:element,querySelectorAll:()=>[],addEventListener(){}};
+ const ctx={document,console,URL,URLSearchParams,AbortSignal,location:{search:'',href:'https://upnorthdashboard.com/'},window:{dispatchEvent(){},addEventListener(){}},setInterval(){},clearInterval(){},fetch:async()=>{throw Error('Offline')},localStorage:{getItem(){}},navigator:{}};
+ vm.createContext(ctx);
+ return {ctx,run:js=>vm.runInContext(js,ctx),el:document.getElementById};
+}
+function load(page){
+ const box=fake(), js=scripts(page).filter(m=>!m[1].includes('ld+json')).map(m=>m[2]).join('\n');
+ box.run(js.split(page==='index'?'initAdminMode();':'(function init()')[0]);
+ return box;
+}
+test('page scripts, structured data and assets parse',()=>{
+ for(const name of fs.readdirSync(dir).filter(f=>/^(index|ski|trails|waterfalls|snowmobiling|hunting|privacy|aurora|fall)\.html$/.test(f))){
+  for(const [,attrs,body] of scripts(name.slice(0,-5)))if(attrs.includes('ld+json'))JSON.parse(body);else new vm.Script(body,{filename:name});
+ }
+ for(const f of ['winter.js','winter-season.js','sled-weather.js','weather-source.js','harvest-map.js','goose-buddy/hero.js','api/reports.js','api/nws.js'])new vm.Script(read(f),{filename:f});
+});
+test('unavailable feeds, valid zero and partial routes',async()=>{
+ const {run,el,ctx}=load('index');
+ run("renderRoutes(deriveRoutes({stations:[]}));renderAlerts({error:'offline'});renderBridge({ok:false})");
+ assert.match(el('sbv-roads').textContent,/0\/10/);assert.doesNotMatch(el('traffic-body').innerHTML,/Score 0/);
+ for(const id of ['sbv-alerts','sbv-bridge'])assert.equal(el(id).textContent,'Unknown');
+ run('renderAlerts({nlpAlerts:[],marineAlerts:[],emergencyAlerts:[]})');assert.equal(el('sbv-alerts').textContent,'None');
+ run("renderRoutes(deriveRoutes({stations:[{station:'KPLN',ok:true,temp_f:15,description:'Heavy snow',visibility_mi:0.2}]}))");
+ assert.match(el('sbv-roads').textContent,/difficult/);
+ run("renderRoutes(deriveRoutes({stations:NWS_STATIONS.map(s=>({...s,ok:true,visibility_mi:10,temp_f:65,wind_mph:3,description:'Sunny'}))}))");
+ assert.equal(el('sbv-roads').textContent,'Lower weather risk');
+ for(const [status,level] of [['no status','unknown'],['High Wind Warning','caution'],['Closed','danger'],['All Clear','clear']]){
+  ctx.fetch=async()=>({ok:true,json:async()=>[{content:{rendered:'Status: '+status+' Monday, Dec 21'}}]});
+  assert.equal((await run('fetchBridge([])')).level,level);
+ }
+});
+test('NWS rejects malformed or stale data and handles relay',async()=>{
+ const {ctx,run}=fake();run(read('weather-source.js'));
+ let calls=0;ctx.fetch=async()=>({ok:true,json:async()=>({properties:{timestamp:++calls===1?'2020-01-01':new Date().toISOString(),temperature:{value:0}}})});
+ assert.equal((await ctx.window.upWeather('KTVC')).temperature.value,0);assert.equal(calls,2);
+ await assert.rejects(ctx.window.upWeather('MI'));
+});
+test('season boundaries and hours groups',()=>{
+ const {run,el}=load('hunting');
+ assert.equal(run("SEASONS.some(s=>s.name==='Early antlerless firearm')"),true);
+ for(const [day,open] of [['2026-11-15',false],['2026-12-01',true],['2027-01-01',true],['2027-01-02',false]]){
+  assert.equal(run("isOpenOn(SEASONS[0].ranges,'"+day+"')"),open);
+ }
+ run("renderHoursTable({todayISO:'2026-12-21',tz:'America/Detroit',sunrise:null,sunset:null});renderSeasons('2026-12-21')");
+ assert.doesNotMatch(el('hours-tbl').innerHTML,/In season/);
+ assert.match(el('season-grid').innerHTML,/Archery deer<span[^>]+>In season/);
+ assert.match(el('season-grid').innerHTML,/Crow<span[^>]+>Closed/);
+ assert.equal(run("COUNTIES.length"),26);
+});
+test('all county selections, 2025 DNR Table 7',()=>{
+ const {el,run}=fake();
+ el('county-select').value='Otsego';run(read('harvest-map.js'));
+ const data=run('HARVEST_2025');
+ assert.equal(data.length,83);assert.equal(new Set(data.map(x=>x.id)).size,83);
+ assert.equal(el('harvest-state-total').textContent,'281,572');
+ assert.equal(el('harvest-county-total').textContent,'1,187');
+ assert.equal(data.reduce((n,x)=>n+x.prior,0),287666);
+ for(const x of data){
+   assert.equal(x.antlered+x.antlerless,x.total);const s=el('harvest-county-select');s.value=x.name;s.change();
+   assert.equal(el('harvest-county-total').textContent,x.total.toLocaleString('en-US'));
+   assert.match(el('harvest-change').textContent,/2024/);
+ }
+});
+test('all 17 area cards and zero natural snow',()=>{
+ const {el,run}=load('ski');
+ assert.equal(run('AREAS.length'),17);
+ run("renderDirectories();renderSnow(DOWNHILL[0],{current:{time:'2026-12-21T10:00',snow_depth:0},daily:{time:['2026-12-21']}})");
+ assert.match(el('snow-status').textContent,/natural/);assert.equal(el('st-fc').textContent,'—');
+ assert.match(el('downhill-grid').innerHTML,/boynemountain.com/);
+});
+test('unrecognized API groups and locations cannot trigger external fetch',async()=>{
+ for(const api of ['reports','nws']){
+  const handler=require(path.join(dir,'api',api+'.js'));
+  const response={status(n){this.code=n;return this},json(){}};
+  await handler({query:{key:'unknown',group:'unknown'}},response);
+  assert.equal(response.code,400);
+ }
+});
+
+
+test('Northern Lower Michigan reports, zero runs, grooming, future dates and changed layouts',()=>{
+ const {parse}=require(path.join(dir,'api/reports.js')),now=Date.parse('2026-12-21T17:00Z');
+ const data={
+ boyne:'Snow Report for Monday, December 21, 2026 <span>2</span> TRAILS OF 65 2 LIFTS OF 12 20\'\'',
+ highlands:'Snow Report for Sunday, December 20 2026 1 TRAILS OF 55 1 LIFTS OF 8 17\'\'',
+ crystal:'Mountain Report December 21, 2026 Base Depth 0-15" Trails Open 1 /59 Lifts Open 1 /8 Cross-Country Closed',
+ nubs:'Date: 12/21/26 Base Depth: up to 18" Lifts Open: 2 Number of Runs Open: 4 Snowmaking: At every opportunity',
+ caberfae:'Today’s Date: DECEMBER 21, 2026 LIFTS OPEN – 0/5 SLOPES OPEN – 0/27 Snow Base – 0″ Surface – Snowmaking in Progress',
+ shanty:'December 18, 2026 What a week our snowmaking team had 60 hours of snowmaking',
+ hanson:'Winter Operations Update: December 20, 2026 working hard to get our downhill ski slopes ready',
+ xchq:'Cross Country Ski Report: Friday, December 18th, 2026',
+ gaylord:'Snowmobile Trail Report December 18, 2026 Trails aren’t quite ready',
+ wellston:'Recent trail reports December 19, 2026',
+ presque:'Recent trail reports December 2, 2026',
+ frederic:'Friday December 18th, 2026 - 12:26 pm FREDERIC - GAYLORD AREA UPDATE',
+ cadillac:'Trail Report December 12th, 2026',
+ harvest:'2026 Report Total 281,328 12/21/2026 08:50 AM'
+ };
+ for(const [id,raw] of Object.entries(data)){
+   assert.ok(parse(id,raw,now)?.date,id);
+   assert.ok(!parse(id,'<h1>No update</h1>',now),id);
+   assert.ok(!parse(id,raw,Date.parse('2026-11-01T18:30Z'))?.date,id);
+ }
+ assert.match(parse('caberfae',data.caberfae,now).headline,/^0 of 27/);
+ assert.ok(parse('crystal',data.crystal,now).xcClosed);
+ assert.ok(!parse('crystal',data.crystal.replace('1 /59','63 /59'),now));
+ assert.ok(parse('cadillac','Pete’s Trail Report',now).undated);
+ assert.equal(parse('harvest',data.harvest,now).total,281328);
+});
+test('all terrain selectors, separation of base and opening, expired dates',()=>{
+ const {ctx,run,el}=fake();
+ const areas=load('ski').run('AREAS');
+ const ids=new Set(['area-select','resort-report','winter-highlights',...areas.map(a=>'card-'+a.id)]);
+ ctx.document.getElementById=k=>ids.has(k)?el(k):null;ctx.document.hidden=true;
+ for(const a of areas)el('card-'+a.id).querySelector=()=>({textContent:a.name,href:a.url});
+ ctx.Date=class extends Date {constructor(...args){super(...(args.length?args:['2026-12-21T16:00Z']))}};
+ const sel=el('area-select');sel.value='boyne';run(read('winter.js'));
+ assert.match(el('winter-highlights').innerHTML,/Boyne Mountain/);
+ for(const a of areas){
+  sel.value=a.id;sel.change();
+  const html=el('resort-report').innerHTML;
+  assert.ok(html.includes(a.name.replaceAll('&','&amp;')));assert.ok(html.includes(a.url));
+  if(a.id==='crystalxc')assert.match(html,/Nordic trails reported closed/);
+  if(a.id==='treetops')assert.match(html,/Birch Run/);
+  if(a.id==='caberfae')assert.match(html,/0 of 27/);
+ }
+ ctx.Date=class extends Date {constructor(...args){super(...(args.length?args:['2026-12-30T16:00Z']))}};
+ sel.value='boyne';sel.change();assert.doesNotMatch(el('resort-report').innerHTML,/2 of 65|20 in/);
+});
+test('incomplete weather, marine readings and ferry schedules',async()=>{
+ const {run,el,ctx}=load('index');
+ ctx.upWeather=async k=>{if(k==='GL')throw Error();return {features:[]}};
+ await run('fetchAlerts().then(renderAlerts)');assert.equal(el('sbv-alerts').textContent,'Unknown');
+ assert.match(el('alerts-body').innerHTML,/marine/);
+ assert.equal(run('recent(new Date(Date.now()-14400000).toISOString())'),false);
+ assert.equal(run('recent(new Date(Date.now()-5000).toISOString())'),true);
+ assert.equal(run("buildFerries().some(f=>f.status==='Sailing')"),false);
+ run('renderSnow({points:[{ok:true,snow_7d:3},{ok:true,snow_7d:4}]},{stations:[]})');
+ assert.match(el('snow-badge').textContent,/4″/);
+ run('renderSnow({points:[]},{stations:[]})');assert.match(el('snow-badge').textContent,/unavailable/);
+});
+test('all 26 county selections and local antlerless dates',()=>{
+ const {run}=load('hunting');
+ const counties=run('COUNTIES');
+ const map=fake();map.run(read('harvest-map.js'));
+ const data=map.run('HARVEST_2025').filter(r=>counties.some(c=>r.name===c.name));
+ assert.equal(data.length,26);assert.equal(data.reduce((sum,x)=>sum+x.total,0),63549);assert.equal(data.reduce((sum,x)=>sum+x.prior,0),71135);
+ for(const c of counties)run("renderRules(COUNTIES.find(c=>c.name==="+JSON.stringify(c.name)+"))");
+ for(const [day,expected] of [['2026-12-06',false],['2026-12-07',true],['2027-01-01',true],['2027-01-02',false]])
+   assert.equal(run("isOpenOn(SEASONS.find(s=>s.name==='Late antlerless firearm').ranges,'"+day+"')"),expected);
+});

@@ -5,15 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
   <!-- ═══ SEO ═══ -->
-  <title>Northern Michigan Skiing — Live Snow Depth, Resorts &amp; Nordic Trails | Up North Dashboard</title>
-  <meta name="description" content="Live snow depth, new snowfall and winter weather alerts for every downhill resort and groomed Nordic trail system in northern Lower Michigan — Boyne Mountain, The Highlands, Nub's Nob, Crystal Mountain, Caberfae Peaks, the VASA Pathway, Forbush Corner and more." />
+  <title>Northern Michigan Skiing — Resort Reports, Snowmaking &amp; Nordic Trails | Up North Dashboard</title>
+  <meta name="description" content="Dated resort reports, snowmaking and modeled snow depth for downhill and Nordic areas in northern Lower Michigan — Boyne Mountain, The Highlands, Nub's Nob, Crystal Mountain, Caberfae Peaks, the VASA Pathway, Forbush Corner and more." />
   <meta name="keywords" content="northern Michigan skiing, Boyne Mountain snow report, Nub's Nob conditions, Crystal Mountain Michigan, Caberfae Peaks, The Highlands Harbor Springs, Shanty Creek, Treetops Gaylord, VASA Pathway, Forbush Corner, cross country skiing northern Michigan, Traverse City skiing, Gaylord snow" />
   <meta name="author" content="Up North Dashboard" />
   <link rel="canonical" href="https://upnorthdashboard.com/ski.html" />
 
   <!-- OpenGraph / Twitter -->
-  <meta property="og:title" content="Northern Michigan Skiing — Live Snow, Downhill &amp; Nordic" />
-  <meta property="og:description" content="Pick a northern Michigan ski area and get live snow depth, new snowfall, the wind chill on the lift, and winter storm alerts — plus every groomed Nordic system Up North." />
+  <meta property="og:title" content="Northern Michigan Skiing — Snowmaking, Downhill &amp; Nordic" />
+  <meta property="og:description" content="Pick a northern Michigan ski area and get modeled snow depth, new snowfall, the wind chill on the lift, and winter storm alerts — plus every groomed Nordic system Up North." />
   <meta property="og:type" content="article" />
   <meta property="og:url" content="https://upnorthdashboard.com/ski.html" />
   <meta property="og:image" content="https://upnorthdashboard.com/Assets/og-banner.jpg" />
@@ -265,7 +265,8 @@
   <script defer src="/_vercel/insights/script.js"></script>
 <script defer src="/ga4.js"></script>
   <script defer src="/winter-season.js"></script>
-</head>
+  <script src="/weather-source.js"></script>
+<link rel="stylesheet" href="/winter.css"><script defer src="/winter.js"></script></head>
 <body>
 
 <header>
@@ -299,14 +300,12 @@
 <section class="hero">
   <div class="hero-content">
     <div class="hero-eyebrow">Northern Lower Michigan · Downhill &amp; Nordic</div>
-    <h1 class="hero-title">Skiing Up North — live snow, hill by hill</h1>
+    <h1 class="hero-title">Skiing Up North — resort reports and snowmaking</h1>
     <p class="hero-subtitle">
-      Michigan's biggest resorts and its deepest Nordic grooming sit within an hour of each other
-      here. Pick an area and get live snow depth, new snowfall, the wind chill you'll actually
-      feel on the lift, and any winter storm warnings in force right now.
+      Check reported runs, lifts and snowmaking before you drive. Compare the resort’s base with the natural snow estimate and forecast for the hill or trailhead.
     </p>
     <div class="hero-meta">
-      <span>❄️ Live snow depth &amp; snowfall</span>
+      <span>❄️ Modeled snow depth &amp; snowfall</span>
       <span>⛷️ 10 downhill resorts</span>
       <span>🎿 7 groomed Nordic systems</span>
     </div>
@@ -326,12 +325,13 @@
     </div>
   </div>
 
+  <section id="resort-report" class="winter-panel" aria-live="polite"></section>
   <div class="model-note" id="season-note">
     <b>Checking the season…</b>
   </div>
 
   <!-- ═══ TODAY ═══ -->
-  <div class="section-eyebrow">Snow Right Now</div>
+  <div class="section-eyebrow">Natural snow estimate</div>
   <h2 class="section-title" id="today-title">Conditions on the hill</h2>
   <p class="section-lead" id="today-lead">Loading live snow and weather…</p>
 
@@ -345,14 +345,14 @@
     </div>
     <div class="snow-times">
       <div class="st-cell">
-        <div class="st-lbl">New — last 24h</div>
+        <div class="st-lbl">Today · full day</div>
         <div class="st-val" id="st-24h">—</div>
-        <div class="st-note">Snowfall total</div>
+        <div class="st-note">Modeled incl. forecast</div>
       </div>
       <div class="st-cell">
-        <div class="st-lbl">New — last 48h</div>
+        <div class="st-lbl">Yesterday + today</div>
         <div class="st-val" id="st-48h">—</div>
-        <div class="st-note">Snowfall total</div>
+        <div class="st-note">Modeled incl. forecast</div>
       </div>
       <div class="st-cell">
         <div class="st-lbl">Next 3 days</div>
@@ -486,10 +486,10 @@
         <div class="lc-label">Michigan DNR — Cross-country skiing</div>
         <div class="lc-sub">Find state park ski trails and groomed pathways</div>
       </a>
-      <a href="https://www.michigan.gov/dnr/things-to-do/snowmobiling/trail-reports" target="_blank" rel="noopener" class="link-card">
+      <a href="/snowmobiling.html" target="_blank" rel="noopener" class="link-card">
         <div class="lc-icon">🛷</div>
-        <div class="lc-label">DNR Snow &amp; Trail Reports</div>
-        <div class="lc-sub">Statewide grooming and snow depth reports</div>
+        <div class="lc-label">Up North Snowmobile Reports</div>
+        <div class="lc-sub">Regional snow, grooming and closures</div>
       </a>
       <a href="https://www.weather.gov/apx/" target="_blank" rel="noopener" class="link-card">
         <div class="lc-icon">🌨️</div>
@@ -602,7 +602,7 @@
 
 <footer>
   Up North Dashboard · Northern Lower Michigan · <a href="/">Main Dashboard</a> · <a href="hunting.html">Hunting</a> · <a href="fall.html">Fall Colors</a> · <a href="aurora.html">Aurora</a> · <a href="https://906dashboard.com/ski.html">UP Skiing</a> · <a href="https://blomblog.com/stories/">Guides</a> · <a href="privacy.html">Privacy &amp; Disclosure</a><br>
-  <span style="font-size:10px;opacity:.6;margin-top:6px;display:inline-block;">Resort lists and trail distances verified against operator and Pure Michigan sources on Sep 7, 2026 · Snow depth and snowfall are modelled Open-Meteo values, not resort-reported groomed-run depths · Always check the official conditions page before you drive · ©2026</span>
+  <span style="font-size:10px;opacity:.6;margin-top:6px;display:inline-block;">Downhill report links reviewed Dec 21, 2026 · Snow depth and snowfall are modelled Open-Meteo values, not resort-reported groomed-run depths · Always check the official conditions page before you drive · ©2026</span>
 </footer>
 
 <script>
@@ -613,62 +613,56 @@
 //    · api.open-meteo.com      — snow depth, snowfall, temps, wind
 //    · api.weather.gov         — active winter watches/warnings
 //
-//  Same reasoning as the homepage SKI_AREAS list: northern Michigan resorts
-//  publish snow reports in wildly different formats and only in season, so
-//  scraping them cannot be tested in summer and breaks on every reskin.
-//  Modelled snow depth is testable year-round and degrades honestly; the
-//  official report is one click away on every card.
-// ═══════════════════════════════════════════════════════════════
-
+//  Dated resort reports and modeled weather have independent sources.
 // ── Areas ──
 // lat/lon are the ski area itself, not the town, so snow depth reflects the
 // hill rather than the valley it is named after.
 const AREAS = [
   // ── Downhill ──
   { id:'boyne',     type:'downhill', name:'Boyne Mountain',      town:'Boyne Falls · Charlevoix', lat:45.1636, lon:-84.9308,
-    vert:'500 ft', trails:'60 trails', lifts:'12 lifts', acres:'415 acres',
+    vert:'500 ft', trails:'65 trails', lifts:'12 lifts', acres:'415 acres',
     desc:'The largest lift network in the region, with the most developed slopeside village in Michigan. Night skiing, terrain parks and a full resort base.',
-    url:'https://www.boynemountain.com/' },
+    url:'https://www.boynemountain.com/mountain-report' },
   { id:'highlands', type:'downhill', name:'The Highlands',       town:'Harbor Springs · Emmet', lat:45.4767, lon:-84.9297,
-    vert:'525 ft', trails:'55 trails', acres:'385 acres',
+    vert:'525 ft', trails:'55 trails', acres:'435 acres',
     desc:'Formerly Boyne Highlands. Holds the longest run in Michigan — the 1.25-mile North Peak Pass — plus three terrain parks and a large Nordic network.',
-    url:'https://www.highlandsharborsprings.com/' },
+    url:'https://www.highlandsharborsprings.com/mountain-report' },
   { id:'nubs',      type:'downhill', name:"Nub's Nob",           town:'Harbor Springs · Emmet', lat:45.4831, lon:-84.9111,
     vert:'427 ft', trails:'53 trails', acres:'248 acres',
     desc:'Independent, family-run and repeatedly voted the best snow and grooming in the Midwest. Directly across the road from The Highlands.',
-    url:'https://www.nubsnob.com/' },
+    url:'https://www.nubsnob.com/conditions-tables/' },
   { id:'crystal',   type:'downhill', name:'Crystal Mountain',    town:'Thompsonville · Benzie', lat:44.5197, lon:-85.9822,
-    vert:'375 ft', trails:'58 trails', lit:'27 lit runs',
+    vert:'375 ft', trails:'59 trails', lit:'27 lit runs',
     desc:'Family-owned year-round resort above the Betsie Valley with four terrain parks, extensive night skiing and its own Nordic center.',
     url:'https://www.crystalmountain.com/ski/cams-conditions/mountain-report' },
   { id:'shanty',    type:'downhill', name:'Shanty Creek',        town:'Bellaire · Antrim', lat:44.9092, lon:-85.1936,
     trails:'53 runs',
     desc:'Two hills under one resort — Schuss Mountain for the steeper terrain and Summit Mountain for the views over Lake Bellaire. Nordic trails on site.',
-    url:'https://www.shantycreek.com/' },
+    url:'https://www.shantycreek.com/ski/conditions-cams/' },
   { id:'caberfae',  type:'downhill', name:'Caberfae Peaks',      town:'Cadillac · Wexford', lat:44.2589, lon:-85.7392,
-    vert:'485 ft', trails:'34 runs',
+    vert:'485 ft', trails:'27 slopes',
     desc:'The biggest lift-served vertical drop in the Lower Peninsula, plus a wide-open lift-accessed backcountry area. One of Michigan’s oldest ski areas.',
     url:'https://caberfaepeaks.com/snow-report/' },
   { id:'otsego',    type:'downhill', name:'Otsego Resort',       town:'Gaylord · Otsego', lat:45.0439, lon:-84.6606,
     trails:'31 runs',
     desc:'Sits on the Gaylord plateau in the heart of the snowbelt, with short lift lines and a long history of training competitive riders.',
-    url:'https://www.otsegoresort.com/' },
+    url:'https://otsegoclub.com/mountain-information/' },
   { id:'treetops',  type:'downhill', name:'Treetops Resort',     town:'Gaylord · Otsego', lat:45.0733, lon:-84.5828,
     trails:'23 runs',
     desc:'Runs dropping into the Pigeon River valley with some of the best terrain views in the Lower Peninsula, plus a groomed Nordic network.',
-    url:'https://www.treetops.com/' },
+    url:'https://www.treetops.com/live/' },
   { id:'hanson',    type:'downhill', name:'Hanson Hills',        town:'Grayling · Crawford', lat:44.6489, lon:-84.7481,
     desc:'Community-run hill with downhill, tubing and one of the state’s best Nordic systems on the same property. Excellent value and rarely crowded.',
     url:'https://hansonhills.org/' },
   { id:'mcsauba',   type:'downhill', name:'Mt. McSauba',         town:'Charlevoix · Charlevoix', lat:45.3253, lon:-85.2597,
     desc:'City-run hill right above Lake Michigan in Charlevoix — small, cheap, lit for night skiing, with a terrain park and Nordic trails alongside.',
-    url:'https://www.cityofcharlevoix.org/' },
+    url:'https://charlevoixmi.gov/331/Mt-McSauba' },
 
   // ── Nordic ──
   { id:'vasa',      type:'nordic', name:'VASA Pathway',          town:'Williamsburg · Grand Traverse', lat:44.7431, lon:-85.4703,
     km:'3 / 5 / 10 / 25 km loops', groom:'TART groomed',
     desc:'The best-known Nordic trail in Michigan and home of the North American VASA race. A skate lane plus two classic tracks when conditions allow. Free to ski.',
-    url:'https://www.traversetrails.org/trail/vasa-pathway/' },
+    url:'https://traversetrails.org/trails/vasa-pathway/' },
   { id:'forbush',   type:'nordic', name:'Forbush Corner',        town:'Frederic · Crawford', lat:44.7561, lon:-84.6689,
     km:'~37 km',
     desc:'A national reputation for grooming, on high snowbelt ground north of Grayling. The 7 km Roller Coaster loop is genuinely technical with hairpin climbs.',
@@ -683,13 +677,13 @@ const AREAS = [
     url:'https://www.crosscountryski.com/' },
   { id:'corsair',   type:'nordic', name:'Corsair Trails',        town:'Tawas City · Iosco', lat:44.4269, lon:-83.8461,
     desc:'A long-standing groomed network in the Huron National Forest along the AuSable, on the quieter Lake Huron side of the region.',
-    url:'https://www.corsairtrails.org/' },
+    url:'https://www.tawasbay.com/o/tbtcb/page/corsair-trail' },
   { id:'hartwick',  type:'nordic', name:'Hartwick Pines State Park', town:'Grayling · Crawford', lat:44.7444, lon:-84.6511,
     desc:'Groomed pathways winding through one of Michigan’s last stands of old-growth white pine. Recreation Passport required on the vehicle.',
-    url:'https://www.michigan.gov/dnr/places/state-parks/hartwick-pines' },
+    url:'https://www.michigan.gov/recsearch/parks/hartwick' },
   { id:'crystalxc', type:'nordic', name:'Crystal Mountain Nordic', town:'Thompsonville · Benzie', lat:44.5197, lon:-85.9822,
     desc:'The resort’s own groomed Nordic center, tracked for skate and classic with rentals and lessons on site — a good pairing with a downhill day.',
-    url:'https://www.crystalmountain.com/ski/cross-country' },
+    url:'https://www.crystalmountain.com/ski/our-mountain/cross-country' },
 ];
 
 const DOWNHILL = AREAS.filter(a => a.type === 'downhill');
@@ -730,16 +724,17 @@ function seasonState() {
   return 'off';                                 // May–Oct
 }
 
-function renderSeasonNote() {
+function renderSeasonNote(a) {
   const note = el('season-note');
   const s = seasonState();
   const copy = {
-    early:  ['warn', 'Early season.', 'Resorts are firing snowmaking guns but most have not opened yet. Nordic grooming needs natural snow and starts later. Check operating days before you drive.'],
-    peak:   ['',     'Peak season.',  'Every area below should be spinning lifts or grooming track. Snow depth and new snowfall update live as you change areas.'],
-    late:   ['',     'Late season.',  'March skis well on the Gaylord plateau, but shoreline hills go soft in the afternoon. Watch the freeze/thaw numbers below.'],
-    spring: ['warn', 'Spring skiing.', 'Most resorts have closed or are running a shortened weekend schedule. Check the official report before making the drive.'],
-    off:    ['warn', 'Out of season.', 'Northern Michigan ski areas are closed. Snow numbers below are live model values and will read zero — the resort directory, Nordic listings and planning notes stay useful year-round.'],
+    early:  ['warn', 'Early season.', 'Opening dates vary by area and snow coverage. Check operating days before you drive.'],
+    peak:   ['',     'Peak season.',  'Check the dated operator report above. Nearby snow cover can differ from groomed and machine-made bases.'],
+    late:   ['',     'Late season.',  'Check the daily report for spring hours and soft snow. Watch the freeze/thaw numbers below.'],
+    spring: ['warn', 'Spring skiing.', 'Check current schedules. Spring operations vary by resort.'],
+    off:    ['warn', 'Out of season.', 'Check individual schedules. Snow numbers below are modeled values — the area directory, Nordic listings and planning notes stay useful year-round.'],
   }[s];
+  if(s!=='off' && a.type==='nordic')copy[2]='Check the trail operator’s grooming report for the last pass and track conditions.';
   note.className = 'model-note' + (copy[0] ? ' ' + copy[0] : '');
   note.innerHTML = '<b>' + esc(copy[1]) + '</b> ' + copy[2];
 }
@@ -753,16 +748,13 @@ async function fetchWeather(a) {
     + '&daily=snowfall_sum,temperature_2m_max,temperature_2m_min,precipitation_sum'
     + '&past_days=2&forecast_days=4'
     + '&temperature_unit=fahrenheit&wind_speed_unit=mph&precipitation_unit=inch&timezone=auto';
-  const r = await fetch(url);
+  const r = await fetch(url,{signal:AbortSignal.timeout(11000)});
   if (!r.ok) throw new Error('Open-Meteo HTTP ' + r.status);
   return r.json();
 }
 
 async function fetchAlerts(a) {
-  const url = 'https://api.weather.gov/alerts/active?point=' + a.lat + ',' + a.lon;
-  const r = await fetch(url, { headers: { 'Accept': 'application/geo+json' } });
-  if (!r.ok) throw new Error('NWS HTTP ' + r.status);
-  return r.json();
+  return upWeather(a.lat+','+a.lon);
 }
 
 // ═══ RENDER ═══
@@ -773,40 +765,20 @@ function renderSnow(a, wx) {
   const snows = daily.snowfall_sum || [];
 
   // past_days=2 puts today at index 2 when the model returns the full window.
-  const todayIdx = Math.min(2, dates.length - 1);
+  const todayIdx = dates.indexOf(cur.time?.slice(0,10));
   const depthIn  = mToIn(cur.snow_depth);
   const s24 = snows[todayIdx] != null ? snows[todayIdx] : null;
   const s48 = (snows[todayIdx] != null && snows[todayIdx-1] != null)
     ? snows[todayIdx] + snows[todayIdx-1] : null;
-  const fc3 = snows.slice(todayIdx + 1, todayIdx + 4)
-    .filter(v => v != null).reduce((t, v) => t + v, 0);
-
-  const status = el('snow-status'), count = el('snow-count'), sub = el('snow-sub');
-
-  if (depthIn == null) {
-    status.className = 'snow-status'; status.textContent = 'Snow depth unavailable';
-    count.textContent = '—';
-    sub.textContent = 'The model did not return a snow depth for this location. Check the area’s official report.';
-  } else if (depthIn < 1) {
-    status.className = 'snow-status none'; status.textContent = 'No natural snowpack';
-    count.textContent = r1(depthIn) + '"';
-    sub.textContent = seasonState() === 'off'
-      ? 'Expected — it is out of season. This figure goes live again as the snowpack builds in late autumn.'
-      : 'Bare ground at this elevation. Most resorts here make snow, so runs may still be open on manufactured cover — check the official report.';
-  } else if (depthIn < 12) {
-    status.className = 'snow-status thin'; status.textContent = 'Thin cover';
-    count.textContent = r1(depthIn) + '"';
-    sub.textContent = 'Enough for groomed runs on top of snowmaking, thin for Nordic track-setting. Watch for early-season hazards off-piste.';
-  } else {
-    status.className = 'snow-status good'; status.textContent = 'Good base';
-    count.textContent = Math.round(depthIn) + '"';
-    sub.textContent = 'A settled base at this depth supports full grooming, including classic track-setting, and holds through a thaw.';
-  }
-
+  const next=snows.slice(todayIdx+1,todayIdx+4);
+  const fc3=todayIdx>=0 && next.length===3 && next.every(Number.isFinite)?next.reduce((a,b)=>a+b,0):null;
+  el('snow-status').className='snow-status';
+  el('snow-status').textContent='Modeled natural depth';
+  el('snow-count').textContent=Number.isFinite(depthIn)?r1(depthIn)+'"':'—';
+  el('snow-sub').textContent=a.type==='downhill'?'Natural cover near the hill. The resort measures its own ski base and reports which runs are open.':'Natural cover near the trailhead. Check the operator’s latest grooming report.';
   el('st-24h').textContent = s24 != null ? r1(s24) + '"' : '—';
   el('st-48h').textContent = s48 != null ? r1(s48) + '"' : '—';
-  el('st-fc').textContent  = fc3 ? r1(fc3) + '"' : '0"';
-
+  el('st-fc').textContent = fc3!=null ? r1(fc3)+'"' : '—';
   const hi = (daily.temperature_2m_max || [])[todayIdx];
   const lo = (daily.temperature_2m_min || [])[todayIdx];
   if (hi != null && lo != null) {
@@ -817,9 +789,7 @@ function renderSnow(a, wx) {
   }
 
   el('today-title').textContent = 'Conditions at ' + a.name;
-  el('today-lead').textContent  = a.type === 'downhill'
-    ? 'Live snow and weather at the hill. Lift status and groomed-run counts come from the resort’s own report — linked on its card below.'
-    : 'Live snow and weather at the trailhead. Grooming status comes from the operator’s own report — linked on its card below.';
+  el('today-lead').textContent='Modeled weather and snowfall for this location. Today includes forecast snow through midnight.';
 }
 
 function renderConditions(a, wx) {
@@ -855,9 +825,9 @@ function renderForecast(wx) {
     const d = new Date(dates[i] + 'T12:00:00');
     const label = i === start ? 'Today'
       : d.toLocaleDateString('en-US', { weekday: 'short' });
-    const sn = snows[i] != null ? r1(snows[i]) : 0;
+    const sn = snows[i] != null ? r1(snows[i]) + '"' : '—';
     out += '<div class="fc-cell"><div class="fc-day">' + esc(label) + '</div>'
-      + '<div class="fc-snow">' + sn + '"</div>'
+      + '<div class="fc-snow">' + sn + '</div>'
       + '<div class="fc-temps">'
       + (his[i] != null ? Math.round(his[i]) + '° / ' + Math.round(los[i]) + '°' : '—')
       + '</div></div>';
@@ -894,7 +864,8 @@ function areaCard(a) {
     + '<div class="area-town">' + esc(a.town) + '</div>'
     + (chips.length ? '<div class="area-stats">' + chips.join('') + '</div>' : '')
     + '<div class="area-desc">' + esc(a.desc) + '</div>'
-    + '<a class="area-link" href="' + esc(a.url) + '" target="_blank" rel="noopener">Official conditions →</a>'
+    + (a.type==='downhill'?'<div class="winter-note" id="report-'+esc(a.id)+'"></div>':'')
+    + '<a class="area-link" href="' + esc(a.url) + '" target="_blank" rel="noopener">Operator / trail information →</a>'
     + '</div>';
 }
 
@@ -922,6 +893,11 @@ let currentId = null;
 
 async function load(a) {
   currentId = a.id;
+  renderSeasonNote(a);
+  for(const id of ['st-24h','st-48h','st-fc','st-ft','st-ft-note','snow-count','snow-sub','cond-grid','fc-grid','alert-strip'])el(id).textContent='—';
+  el('snow-status').textContent='Checking natural snow…';
+  el('today-title').textContent='Conditions at '+a.name;
+  el('today-lead').textContent='Open-Meteo weather estimates for this location.';
   renderPickerNote(a);
   highlightCard(a);
   try { localStorage.setItem('ski_area_upnorth', a.id); } catch (e) {}
@@ -938,13 +914,13 @@ async function load(a) {
     el('snow-status').className = 'snow-status';
     el('snow-status').textContent = 'Live data unavailable';
     el('snow-count').textContent = '—';
-    el('snow-sub').textContent = 'Could not reach Open-Meteo. The resort directory below still works, and every card links to its official report.';
+    el('snow-sub').textContent = 'Could not reach Open-Meteo. The area directory below still works, and every card links to its official report.';
     el('cond-grid').innerHTML = '<div class="cond-cell"><div class="cond-note skel">Weather feed unavailable.</div></div>';
     el('fc-grid').innerHTML = '<div class="fc-cell"><div class="fc-temps skel">Forecast unavailable.</div></div>';
   }
 
   if (alRes.status === 'fulfilled') renderAlerts(alRes.value);
-  else el('alert-strip').innerHTML = '';
+  else el('alert-strip').innerHTML = '<div class="model-note">Alerts unavailable · <a href="https://www.weather.gov/apx/">Check NWS Gaylord →</a></div>';
 }
 
 function buildPicker() {
@@ -969,17 +945,17 @@ function buildPicker() {
     const hit = AREAS.find(a => a.id === saved);
     if (hit) start = hit;
   } catch (e) {}
+  start=AREAS.find(a=>a.id===new URLSearchParams(location.search).get('area'))||start;
   sel.value = start.id;
 
   sel.addEventListener('change', () => {
     const a = AREAS.find(x => x.id === sel.value);
-    if (a) load(a);
+    if (a) {load(a);const url=new URL(location.href);url.searchParams.set('area',a.id);history.replaceState(null,'',url);}
   });
   return start;
 }
 
 (function init() {
-  renderSeasonNote();
   renderDirectories();
   const start = buildPicker();
   load(start);

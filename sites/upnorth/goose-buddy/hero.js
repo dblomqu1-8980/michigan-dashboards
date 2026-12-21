@@ -100,9 +100,9 @@
     image.alt='Friendly porch goose wearing '+style.alt;
     setText('goose-quote','“'+style.speech+'”');setText('goose-temp',String(w.temperature));setText('goose-unit','°F');
     setText('goose-description',w.description);
-    setText('goose-status',w.kind==='observation'?'● LATEST OBSERVATION':'● HOURLY FORECAST');
+    setText('goose-status',w.kind==='observation'?'● LATEST OBSERVATION':w.kind==='model'?'● MODELED WEATHER':'● HOURLY FORECAST');
     const when=new Intl.DateTimeFormat('en-US',{timeZone:city.zone,hour:'numeric',minute:'2-digit'}).format(new Date(w.time));
-    setText('goose-source',w.kind==='observation'?'NWS '+w.station+' · '+when+(w.conditionForecast?' · forecast sky':''):'NWS forecast · '+when);
+    setText('goose-source',w.kind==='observation'?'NWS '+w.station+' · '+when+(w.conditionForecast?' · forecast sky':''):w.kind==='model'?'Open-Meteo estimate · '+when:'NWS forecast · '+when);
   }
   async function json(url){
     const parsed=new URL(url);if(parsed.protocol!=='https:'||parsed.hostname!=='api.weather.gov')throw new Error('Untrusted weather endpoint');
@@ -132,7 +132,19 @@
       if(temp===null||!hour?.startTime||!Number.isFinite(Date.parse(hour.startTime)))throw new Error('No forecast');
       if(current?.kind==='observation'&&current.description==='Current conditions'&&hour.shortForecast)show({...current,description:hour.shortForecast,conditionForecast:true});
       else if(current?.kind!=='observation'||!fresh(current))show({kind:'forecast',temperature:temp,description:hour.shortForecast||'Hourly forecast',windMph:parseInt(hour.windSpeed||'0',10)||0,time:hour.startTime});
-    }catch(e){if(token===sequence&&cityKey===key&&!fresh(current)){current=null;showUnavailable();}}
+    }catch(e){
+      if(token!==sequence||cityKey!==key||fresh(current))return;
+      try {
+        const url='https://api.open-meteo.com/v1/forecast?latitude='+city.lat+'&longitude='+city.lon+
+          '&current=temperature_2m,weather_code,wind_speed_10m&temperature_unit=fahrenheit&wind_speed_unit=mph&timeformat=unixtime';
+        const r=await fetch(url,{signal:AbortSignal.timeout(6500)});
+        if(!r.ok)throw Error();
+        const {current:w}=await r.json(),code=w?.weather_code;
+        if(!Number.isFinite(w?.temperature_2m)||!Number.isFinite(w.time)||Math.abs(Date.now()-w.time*1000)>7200000)throw Error();
+        const description=!Number.isFinite(code)?'Sky unavailable':code===0?'Clear':code<4?'Cloudy':code<50?'Fog':code>=95?'Thunderstorms':(code>=71&&code<=77)||code>=85?'Snow':code===66||code===67?'Freezing rain':'Rain';
+        if(token===sequence&&cityKey===key&&!fresh(current))show({kind:'model',temperature:Math.round(w.temperature_2m),windMph:w.wind_speed_10m,description,time:new Date(w.time*1000).toISOString()});
+      } catch {if(token===sequence&&cityKey===key&&!fresh(current)){current=null;showUnavailable();}}
+    }
     finally{if(inFlightToken===token)inFlightToken=null;}
   }
   function selectCity(){

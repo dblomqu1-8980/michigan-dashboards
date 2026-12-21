@@ -1,0 +1,160 @@
+// Reviewed notes remain explicitly dated if the operator feed is unavailable.
+(() => {
+  const $=id=>document.getElementById(id);
+  const hills={
+  "boyne": [
+    "Boyne Mountain",
+    "www.boynemountain.com/mountain-report"
+  ],
+  "nubs": [
+    "Nub's Nob",
+    "www.nubsnob.com/conditions-tables/"
+  ],
+  "crystal": [
+    "Crystal Mountain",
+    "www.crystalmountain.com/ski/cams-conditions/mountain-report"
+  ],
+  "highlands": [
+    "The Highlands",
+    "www.highlandsharborsprings.com/mountain-report"
+  ],
+  "caberfae": [
+    "Caberfae Peaks",
+    "caberfaepeaks.com/snow-report/"
+  ],
+  "shanty": [
+    "Shanty Creek",
+    "www.shantycreek.com/ski/conditions-cams/"
+  ],
+  "treetops": [
+    "Treetops Resort",
+    "www.treetops.com/live/"
+  ],
+  "otsego": [
+    "Otsego Resort",
+    "otsegoclub.com/mountain-information/"
+  ],
+  "hanson": [
+    "Hanson Hills",
+    "hansonhills.org/"
+  ],
+  "mcsauba": [
+    "Mt. McSauba",
+    "charlevoixmi.gov/331/Mt-McSauba"
+  ]
+};
+  const reviewed={
+    boyne:{date:'2026-12-21',headline:'2 of 65 runs · 2 of 12 lifts open',base:'20 in',trails:'Boyneland and Victor · groomed'},
+    highlands:{date:'2026-12-20',headline:'1 of 55 runs · 1 of 8 lifts open',base:'17 in',trails:'Heather · Heather Express'},
+    crystal:{date:'2026-12-21',headline:'1 of 59 runs · 1 of 8 lifts open',base:'0–15 in',trails:'Cheers To Lou (intermediate) · Buck Quad',xcClosed:true},
+    nubs:{date:'2026-12-21',headline:'4 runs · 2 lifts open',base:'up to 18 in',trails:'Sno Pro, Smooth Sailing, Easy Mile and Big Time · Green and Purple chairs',making:'Whenever temperatures allow'},
+    caberfae:{date:'2026-12-21',headline:'0 of 27 runs · 0 of 5 lifts open',base:'0 in',making:'In progress'},
+    shanty:{date:'2026-12-18',headline:'Schuss Mountain preparing to open',making:'About 60 hours logged that week'},
+    hanson:{date:'2026-12-20',headline:'Downhill opening pending',trails:'Dec 21 opening announcement covers tubing only'},
+    forbush:{date:'2026-12-18',headline:'First section opened on machine-made snow · additional grooming planned'},
+    xchq:{date:'2026-12-18',headline:'Ungroomed · thin in places'}
+  };
+  const today=()=>new Date().toLocaleDateString('en-CA',{timeZone:'America/Detroit'});
+  const date=d=>new Date(d+'T12:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
+  const age=d=>(Date.parse(today())-Date.parse(d))/86400000;
+  const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+  const group=$('harvest-current')?'deer':$('closures')?'sled':'ski';
+  let live={},checked='';
+  function get(id){
+    const r=live[id], old=reviewed[id];
+    if(!r||old&&old.date>r.date)return old;
+    if(old&&old.date===r.date&&old.headline===r.headline)return {...old,...r};
+    return r;
+  }
+  function schedule(id,t){
+    if(t<'2026-12-21')return '';
+    if(id==='boyne'&&t<='2027-01-02')return t<'2026-12-23'?'9 a.m.–8 p.m.':t==='2026-12-23'?'Closed for skiing':t<'2026-12-26'?'9 a.m.–4:30 p.m.':'9 a.m.–9 p.m.';
+    if(id==='crystal'&&t<='2026-12-24'||id==='nubs'&&t==='2026-12-21')return '9 a.m.–4:30 p.m.';
+    return '';
+  }
+  function status(id,full=false){
+    const r=get(id),t=today(),hours=schedule(id,t),bits=[];
+    if(r&&age(r.date)>=0&&age(r.date)<=1){
+      bits.push('<small>Resort report · '+date(r.date)+'</small><strong>'+esc(r.headline)+'</strong>');
+      if(r.base)bits.push('<span>Resort base · '+esc(r.base)+'</span>');
+      if(full&&r.trails)bits.push('<span>'+esc(r.trails)+'</span>');
+      if(r.making)bits.push('<span><b>Snowmaking</b> · '+esc(r.making)+'</span>');
+      else if(full)bits.push('<span>Snowmaking activity unconfirmed</span>');
+    } else {
+      bits.push('<small>'+(r?'Last report · '+date(r.date):'Operator information')+'</small><strong>Check current operations</strong>');
+      if(r?.making&&age(r.date)<=7)bits.push('<span>Earlier snowmaking · '+esc(r.making)+'</span>');
+    }
+    if(hours)bits.push('<span>Scheduled · '+date(t)+' · '+hours+(hours.startsWith('Closed')?'':' ET')+'</span>');
+    if(t>='2026-12-21'&&t<'2026-12-26'&&['caberfae','treetops','otsego'].includes(id)&&(!r||r.date<='2026-12-21')){
+      bits.push('<span>Opening target · Dec 26 · confirm with resort</span>');
+      if(id==='treetops')bits.push('<span>Snowmaking focus · Birch Run, The Chute and Loafer (checked Dec 21)</span>');
+    }
+    if(full){
+      if(checked&&live[id]&&r?.date===live[id].date)bits.push('<small>Source checked '+checked+'</small>');
+      bits.push('<small>Snowmaking and scheduled hours do not confirm open runs. Check the operator before driving.</small>');
+      bits.push('<a href="https://'+hills[id][1]+'" target="_blank" rel="noopener">Resort conditions &amp; hours →</a>');
+    }
+    return bits.join('');
+  }
+  function nordic(id,href){
+    const r=get(id==='crystalxc'?'crystal':id);
+    const note=r&&age(r.date)<=7&&(['xchq','forbush'].includes(id)||r.xcClosed)?date(r.date)+' · '+(['xchq','forbush'].includes(id)?esc(r.headline):'Nordic trails reported closed'):'Grooming date unconfirmed';
+    return '<small>Nordic trail report</small><strong>'+note+'</strong><span>Confirm the latest trail grooming and classic tracks before heading out.</span><a href="'+esc(href)+'">Trail information →</a>';
+  }
+  function sled(){
+    for(const card of document.querySelectorAll('[data-report]')){
+      const id=card.dataset.report,r=live[id],time=card.querySelector('time'),check=card.querySelector('.report-check');
+      const prior=time.dateTime;
+      check.textContent='';
+      if(!r||prior&&(!r.date||r.date<prior))continue;
+      check.textContent='Source checked '+checked;
+      if(!r.date||r.date===prior)continue;
+      time.dateTime=r.date; time.textContent=date(r.date);time.setAttribute('data-age','');
+      time.nextElementSibling.textContent=age(r.date)?' · '+age(r.date)+'d ago':' · today';
+      card.querySelector('.report-note').textContent=r.headline+'. See the linked report for details.';
+      card.querySelector('.groom-note').textContent='Last grooming pass · unconfirmed';
+    }
+  }
+  function render(){
+    if(group==='deer'){
+      const r=live.harvest;
+      if(r&&r.date>='2026-12-21'&&Number.isInteger(r.total)){
+        $('harvest-current').textContent=r.total.toLocaleString('en-US')+' statewide · preliminary · '+date(r.date)+' at '+r.time+' ET';
+      }
+      return;
+    }
+    if(group==='sled')return sled();
+    if($('area-select')){
+      const id=$('area-select').value, hill=hills[id];
+      const card=$('card-'+id);
+      if(!card)return;
+      const title=card.querySelector('.area-name').textContent;
+      const href=card.querySelector('.area-link').href;
+      $('resort-report').innerHTML='<h2>'+esc(title)+'</h2>'+(hill?status(id,true):nordic(id,href));
+      for(const key of Object.keys(hills)){
+        const slot=$('report-'+key);
+        if(slot)slot.innerHTML=status(key);
+      }
+    }
+    const tile=id=>'<a class="winter-tile" href="/ski.html?area='+id+'"><b>'+hills[id][0]+' ↗</b>'+status(id)+'</a>';
+    if($('winter-highlights'))$('winter-highlights').innerHTML='<div class="winter-heading"><h2>On the slopes</h2><a href="/ski.html">All ski areas →</a></div><div class="winter-grid">'+Object.keys(hills).slice(0,3).map(tile).join('')+'</div>';
+
+  }
+  async function refresh(){
+    if(document.hidden||group==='ski'&&!$('area-select')&&!$('winter-highlights'))return;
+    render();
+    try{
+      const r=await fetch('/api/reports?group='+group,{signal:AbortSignal.timeout(10000)});
+      if(!r.ok)throw Error();
+      const data=await r.json();
+      live=data.reports||{};
+      checked=new Date(data.checked).toLocaleString('en-US',{timeZone:'America/Detroit',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'});
+      render();
+    }catch{ /* Reviewed notes retain their original report dates. */ }
+  }
+  $('area-select')?.addEventListener('change',render);
+  render();
+  if(!document.hidden)refresh();
+  setInterval(refresh,15*60*1000);
+  document.addEventListener('visibilitychange',refresh);
+})();

@@ -1,0 +1,14 @@
+.winter-heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:16px 0 10px}
+.winter-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;margin-bottom:14px}
+.winter-tile,.winter-note,.winter-panel{display:flex;flex-direction:column;align-items:flex-start;gap:6px;color:#e5edf6;font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+.winter-tile,.winter-panel{background:linear-gradient(120deg,#102638,#111d2a);border:1px solid #2c536a;padding:16px;border-radius:13px;text-decoration:none}
+.winter-panel{margin:12px 0 18px;padding:clamp(16px,3vw,24px);border-left:4px solid #6dd5c2}
+.winter-panel h2{font-size:clamp(20px,4vw,26px);line-height:1.2}
+.winter-tile>b,.winter-panel a,.winter-heading a{color:#8dd3ff;font-weight:650}
+.winter-tile:hover,.winter-tile:focus-visible{border-color:#8dd3ff}
+.winter-tile small,.winter-panel small,.winter-note small{font-size:12px;color:#b0c6d7}
+.winter-panel strong,.winter-tile strong,.winter-note strong{color:#94e0d0}
+.winter-panel strong{font-size:18px}
+.winter-note{border-top:1px solid #324555;padding-top:9px;margin:8px 0;font-size:13px}
+.winter-note:empty{display:none}
+@media(max-width:620px){.winter-grid{grid-template-columns:1fr}.picker>*{min-width:0}.picker select{max-width:100%}}

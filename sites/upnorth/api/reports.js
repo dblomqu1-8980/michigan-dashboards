@@ -1,0 +1,129 @@
+// Public operator reports. Only return recognized facts from dated source text.
+// Never infer terrain status from temperature, the presence of a trail name, or O/X columns.
+const sources={
+  ski:{
+    "boyne": "https://globalconditionsfeed.azurewebsites.net/bm/printablereports",
+    "highlands": "https://globalconditionsfeed.azurewebsites.net/th/printablereports",
+    "nubs": "https://www.nubsnob.com/conditions-tables/",
+    "crystal": "https://www.crystalmountain.com/ski/cams-conditions/mountain-report",
+    "caberfae": "https://caberfaepeaks.com/snow-report/",
+    "shanty": "https://www.shantycreek.com/ski/conditions-cams/",
+    "hanson": "https://hansonhills.org/",
+    "xchq": "https://www.crosscountryski.com/"
+},
+  sled:{
+    "gaylord": "https://www.gaylordmichigan.net/pick-your-season/winter/snowmobile/",
+    "frederic": "https://www.trailreport.net/blog/?author=58",
+    "wellston": "https://www.midwestsledconnection.com/trail-reports/wellston-snowmobile-club/",
+    "presque": "https://midwestsledconnection.com/trail-reports/presque-isle-sno-trails/",
+    "cadillac": "https://coyotecrossingresort.com/trail-report/"
+},
+  deer:{harvest:'https://www.mdnr-elicense.com/HarvestReportSummary'}
+};
+function plain(html){
+  return html.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi,' ')
+    .replace(/<[^>]*>/g,' ').replace(/&(?:nbsp|#160);/gi,' ')
+    .replace(/&(?:quot|#8221|Prime);/g,'"').replace(/&(?:ndash|#8211);/g,'–')
+    .replace(/&amp;/g,'&').replace(/&#(?:39|8217);/g,"'").normalize('NFKC').replace(/\s+/g,' ').trim();
+}
+function dateFrom(text,zone,now,allowYearless=false){
+  const local=new Date(now).toLocaleDateString('en-CA',{timeZone:zone});
+  const m=text.match(/\b(\d\d?)\/(\d\d?)\/(20\d\d|\d\d)\b/);
+  const d=text.match(/\b(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d\d?)\b(?:,?\s*(20\d\d))?/i);
+  let date;
+  if(m) date=(m[3].length===2?'20':'')+m[3]+'-'+m[1].padStart(2,'0')+'-'+m[2].padStart(2,'0');
+  else if(d&&(d[3]||allowYearless)){
+    const month=new Date(d[1]+' 1, 2000 UTC').getUTCMonth()+1;
+    date=(d[3]||local.slice(0,4))+'-'+String(month).padStart(2,'0')+'-'+d[2].padStart(2,'0');
+    if(!d[3] && date!==local)return null;
+  }
+  if(!date||date>local||!Number.isFinite(Date.parse(date))||new Date(date).toISOString().slice(0,10)!==date)return null;
+  return date;
+}
+function parse(id,html,now=Date.now()){
+  const t=plain(html).replace(/&#0?34;|&rdquo;|&#8243;|&Prime;/gi,'"').replace(/&rsquo;/g,"'");
+  const zone='America/Detroit';
+  if(id==='harvest'){
+    const m=t.match(/2026 Report Total\s+([\d,]{5,7})\s+(\d{1,2}\/\d{1,2}\/202[67])\s+(\d{1,2}:\d\d\s*[AP]M)/i);
+    if(!m)return;
+    const date=dateFrom(m[2],zone,now), total=Number(m[1].replaceAll(',',''));
+    if(date && total>=10000 && total<1000000)return {date,total,time:m[3]};
+    return;
+  }
+  const day=(pattern)=>dateFrom(t.match(pattern)?.[1]?.replace(/(\d)(?:st|nd|rd|th)\b/ig,'$1')||'',zone,now);
+  const open=(date,n,m,l,h,base,extra={})=>{
+    if(!date||!n||!l||+n>+m||+l>+h||+m>120||+h>35||+m<1||+h<1)return;
+    return {date,headline:n+' of '+m+' runs · '+l+' of '+h+' lifts open',base,...extra};
+  };
+  if(id==='boyne'||id==='highlands'){
+    const date=day(/Snow Report for (?:[a-z]+,?\s+)?([a-z]+ \d{1,2},? 20\d\d)/i);
+    const m=t.match(/(\d{1,3})\s*TRAILS OF\s*(\d+)\s*(\d{1,2})\s*LIFTS OF\s*(\d+)\s+(\d{1,3})(?:''|"|′′|″)/i);
+    if(m)return open(date,m[1],m[2],m[3],m[4],m[5]+' in');
+  }
+  if(id==='nubs'){
+    const date=day(/Date:\s*(\d+\/\d+\/\d{2,4})/i);
+    const lifts=t.match(/Lifts Open:\s*(\d+)/i)?.[1],n=t.match(/Number of Runs Open:\s*(\d+)/i)?.[1];
+    const base=t.match(/Base Depth:\s*((?:up to )?\d{1,3}(?:\s*[-–]\s*\d{1,3})?)[″"”]/i)?.[1];
+    if(date&&+n<=65&&+lifts<=15)return {date,headline:n+' runs · '+lifts+' lifts open',base:base&&base+' in',
+      making:/Snowmaking:\s*At every opportunity/i.test(t)?'Whenever temperatures allow':undefined};
+  }
+  if(id==='crystal'){
+    const date=day(/Mountain Report\s+([a-z]+ \d{1,2},? 20\d\d)/i);
+    const m=t.match(/Trails Open\s*(\d+)\s*\/\s*(\d+)\s*Lifts Open\s*(\d+)\s*\/\s*(\d+)/i);
+    const base=t.match(/Base Depth\s*(\d{1,3}(?:\s*[-–]\s*\d{1,3})?)["″”]/i)?.[1];
+    if(m)return open(date,m[1],m[2],m[3],m[4],base&&base+' in',{xcClosed:/Cross[- ]Country\s+Closed\b/i.test(t)});
+  }
+  if(id==='caberfae'){
+    const date=day(/Today['’]s Date:\s*([a-z]+ \d{1,2},? 20\d\d)/i);
+    const m=t.match(/LIFTS OPEN\s*[-–:]\s*(\d+)\s*\/\s*(\d+)\s*SLOPES OPEN\s*[-–:]\s*(\d+)\s*\/\s*(\d+)/i);
+    const base=t.match(/SNOW BASE\s*[-–:]\s*(\d{1,3}(?:\s*[-–]\s*\d{1,3})?)/i)?.[1];
+    if(m)return open(date,m[3],m[4],m[1],m[2],base&&base+' in',{making:/SURFACE\s*[-–:]\s*Snowmaking in Progress/i.test(t)?'In progress':undefined});
+  }
+  if(id==='shanty'){
+    const date=day(/\b([A-Za-z]+ \d{1,2}, 20\d\d)\s+What a week our snowmaking/i);
+    if(date&&/60 hours of snowmaking/i.test(t))return {date,headline:'Schuss Mountain preparing to open',making:'About 60 hours logged that week'};
+  }
+  if(id==='hanson'){
+    const date=day(/Winter Operations Update:\s*([a-z]+ \d{1,2},? 20\d\d)/i);
+    if(date&&/working hard to get our downhill ski slopes ready/i.test(t))return {date,headline:'Downhill opening pending'};
+  }
+  if(id==='xchq'){
+    const date=day(/Cross Country Ski Report:\s*[a-z]+,\s*([a-z]+ \d{1,2}(?:st|nd|rd|th)?,? 20\d\d)/i);
+    if(date)return {date,headline:/ski around in the un-groomed/i.test(t)?'Ungroomed · thin in places':'New trail bulletin · check tracks and grooming'};
+  }
+  if(id==='gaylord'){
+    const date=day(/Snowmobile Trail Report\s*([a-z]+ \d{1,2},? 20\d\d)/i);
+    if(date)return {date,headline:/trails aren['’]t quite ready/i.test(t)?'Trails not ready for riding':'Updated bureau bulletin · check local conditions'};
+  }
+  if(id==='wellston'||id==='presque'){
+    const date=day(/Recent trail reports\s*([a-z]+ \d{1,2},? 20\d\d)/i);
+    if(date)return {date,headline:'New club bulletin · review current restrictions'};
+  }
+  if(id==='frederic'){
+    const date=day(/([a-z]+ \d{1,2}(?:st|nd|rd|th)?,? 20\d\d)\s*-\s*[\d:]+ [ap]m\s*FREDERIC(?:\s*-\s*GAYLORD)? AREA UPDATE/i);
+    if(date)return {date,headline:'New local report · check trail conditions'};
+  }
+  if(id==='cadillac'){
+    const date=day(/(?:Trail Report|Last Groomed|Updated)\s*[:–-]?\s*([a-z]+ \d{1,2}(?:st|nd|rd|th)?,? 20\d\d)/i);
+    if(date)return {date,headline:'New local report · check grooming details'};
+    if(/Pete['’]s\s+Trail Report/i.test(t))return {undated:true};
+  }
+}
+async function handler(req,res){
+  const group=req.query.group;
+  if(typeof group!=='string'||!Object.hasOwn(sources,group))return res.status(400).json({error:'Unknown report group'});
+  const reports={},unavailable=[];
+  await Promise.all(Object.entries(sources[group]).map(async ([id,url])=>{
+    try {
+      const r=await fetch(url,{signal:AbortSignal.timeout(7000),headers:{'User-Agent':'UpNorthDashboard/1.0 (+https://upnorthdashboard.com)'}});
+      if(!r.ok)throw Error();
+      const report=parse(id,await r.text());
+      if(!report)throw Error();
+      reports[id]=report;
+    }catch{unavailable.push(id);}
+  }));
+  res.setHeader('Cache-Control','public, max-age=120, s-maxage=900');
+  return res.status(200).json({checked:new Date().toISOString(),reports,unavailable});
+}
+module.exports=handler;
+module.exports.parse=parse;
