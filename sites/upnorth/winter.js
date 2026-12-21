@@ -108,7 +108,7 @@
       const prior=time.dateTime;
       check.textContent='';
       if(!r||prior&&(!r.date||r.date<prior))continue;
-      check.textContent='Source checked '+checked;
+      check.textContent=(r.regional?'Regional source checked ':'Source checked ')+checked;
       if(!r.date||r.date===prior)continue;
       time.dateTime=r.date; time.textContent=date(r.date);time.setAttribute('data-age','');
       time.nextElementSibling.textContent=age(r.date)?' · '+age(r.date)+'d ago':' · today';
@@ -145,7 +145,7 @@
     if(document.hidden||group==='ski'&&!$('area-select')&&!$('winter-highlights'))return;
     render();
     try{
-      const r=await fetch('/api/reports?group='+group,{signal:AbortSignal.timeout(10000)});
+      const r=await fetch('/api/reports?group='+group+(group==='sled'?'&v=2':''),{signal:AbortSignal.timeout(12000)});
       if(!r.ok)throw Error();
       const data=await r.json();
       live=data.reports||{};

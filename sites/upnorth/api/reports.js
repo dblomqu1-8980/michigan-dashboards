@@ -96,7 +96,8 @@ function parse(id,html,now=Date.now()){
     if(date)return {date,headline:/trails aren['’]t quite ready/i.test(t)?'Trails not ready for riding':'Updated bureau bulletin · check local conditions'};
   }
   if(id==='wellston'||id==='presque'){
-    const date=day(/(?:Recent|Latest) trail reports\s*([a-z]+ \d{1,2},? 20\d\d)/i);
+    const date=day(/(?:Recent|Latest) trail reports\s*([a-z]+ \d{1,2},? 20\d\d)/i)
+      ||day(/Last report [^·]{1,55}·\s*([a-z]+ \d{1,2},? 20\d\d)/i);
     if(!date)return;
     const latest=t.split(/(?:Recent|Latest) trail reports/i)[1]?.split(/See it in the app/i)[0]?.slice(0,450)||'';
     let headline='New club bulletin · review current restrictions';
@@ -104,6 +105,10 @@ function parse(id,html,now=Date.now()){
     else if(/trail 998/i.test(latest)&&/washed-out culvert/i.test(latest))headline='Culvert washout reported on Trail 998';
     else if(/trail 3\b/i.test(latest)&&/barricaded and closed/i.test(latest))headline='Trail 3 crossing reported closed';
     return {date,headline};
+  }
+  if(id==='presqueRegional'){
+    const date=day(/Presque Isle Sno-Trails\s*Club\s*([a-z]+ \d{1,2},? 20\d\d)/i);
+    if(date)return {date,headline:'Regional club bulletin · verify Trail 998 conditions',regional:true};
   }
   if(id==='frederic'){
     const date=day(/([a-z]+ \d{1,2}(?:st|nd|rd|th)?,? 20\d\d)\s*-\s*[\d:]+ [ap]m\s*FREDERIC(?:\s*-\s*GAYLORD)? AREA UPDATE/i);
@@ -128,6 +133,14 @@ async function handler(req,res){
       reports[id]=report;
     }catch{unavailable.push(id);}
   }));
+  // The club's listing can be missing while the same bulletin is present on the regional page.
+  if(group==='sled'&&!reports.presque){
+    try{
+      const regional=await fetch('https://midwestsledconnection.com/trail-conditions/michigan/northern-lower/',{signal:AbortSignal.timeout(2000),headers:{'User-Agent':'UpNorthDashboard/1.0 (+https://upnorthdashboard.com)'}});
+      const item=regional.ok&&parse('presqueRegional',await regional.text());
+      if(item){reports.presque=item;unavailable.splice(unavailable.indexOf('presque'),1);}
+    }catch{ /* Keep the last dated notice without a fresh check. */ }
+  }
   res.setHeader('Cache-Control','public, max-age=120, s-maxage=900');
   return res.status(200).json({checked:new Date().toISOString(),reports,unavailable});
 }

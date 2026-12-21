@@ -171,3 +171,11 @@ test('both club headings and mixed freezing days',()=>{
   assert.match(el('st-ft-note').textContent,expected);
  }
 });
+
+test('regional fallback uses only the named club date',()=>{
+ const {parse}=require(path.join(dir,'api/reports.js'));
+ const now=Date.parse('2026-12-21T16:00Z');
+ const regional='Wellston Snowmobile Club Club December 20, 2026 Presque Isle Sno-Trails Club December 2, 2026';
+ assert.equal(parse('presqueRegional',regional,now).date,'2026-12-02');
+ assert.ok(!parse('presqueRegional','Wellston Snowmobile Club Club December 20, 2026',now));
+});
