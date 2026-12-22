@@ -47,11 +47,11 @@
     boyne:{date:'2026-12-21',headline:'2 of 65 runs · 2 of 12 lifts open',base:'20 in',trails:'Boyneland and Victor · groomed'},
     highlands:{date:'2026-12-20',headline:'1 of 55 runs · 1 of 8 lifts open',base:'17 in',trails:'Heather · Heather Express'},
     crystal:{date:'2026-12-21',headline:'1 of 59 runs · 1 of 8 lifts open',base:'0–15 in',trails:'Cheers To Lou (intermediate) · Buck Quad',xcClosed:true},
-    nubs:{date:'2026-12-21',headline:'4 runs · 2 lifts open',base:'up to 18 in',trails:'Sno Pro, Smooth Sailing, Easy Mile and Big Time · Green and Purple chairs',making:'Whenever temperatures allow'},
+    nubs:{date:'2026-12-22',holidayClosure:'2026-12-25',headline:'4 runs · 2 lifts open',base:'up to 18 in',trails:'Sno Pro, Smooth Sailing, Easy Mile and Big Time · Green and Purple chairs',making:'Whenever temperatures allow'},
     caberfae:{date:'2026-12-21',headline:'0 of 27 runs · 0 of 5 lifts open',base:'0 in',making:'In progress'},
-    shanty:{date:'2026-12-18',headline:'Schuss Mountain preparing to open',making:'About 60 hours logged that week'},
+    shanty:{date:'2026-12-21',headline:'0 of 42 runs · 0 of 7 lifts open',making:'Continuing as temperatures allow',holidayClosure:'2026-12-25',openingTarget:'2026-12-27'},
     hanson:{date:'2026-12-20',headline:'Downhill opening pending',trails:'Dec 21 opening announcement covers tubing only'},
-    forbush:{date:'2026-12-18',headline:'First section opened on machine-made snow · additional grooming planned'},
+    forbush:{date:'2026-12-19',headline:'240 loop and Linda’s Link · one classic track'},
     xchq:{date:'2026-12-18',headline:'Ungroomed · thin in places'}
   };
   const today=()=>new Date().toLocaleDateString('en-CA',{timeZone:'America/Detroit'});
@@ -70,7 +70,7 @@
   function schedule(id,t){
     if(t<'2026-12-21')return '';
     if(id==='boyne'&&t<='2027-01-02')return t<boyneClosure?'9 a.m.–8 p.m.':t===boyneClosure?'':t<'2026-12-26'?'9 a.m.–4:30 p.m.':'9 a.m.–9 p.m.';
-    if(id==='crystal'&&t<='2026-12-24'||id==='nubs'&&t==='2026-12-21')return '9 a.m.–4:30 p.m.';
+    if(id==='crystal'&&t<='2026-12-24'||id==='nubs'&&t>='2026-12-21'&&t<='2026-12-22')return '9 a.m.–4:30 p.m.';
     return '';
   }
   function status(id,full=false){
@@ -81,9 +81,23 @@
       bits.push('<span class="winter-alert">'+when+'<small>No skiing or riding on Dec 23. Scheduled to resume Thu, Dec 24 at 9 a.m. ET.</small></span>');
       if(full)bits.push('<a href="https://globalconditionsfeed.azurewebsites.net/bm/printablereports">Boyne Mountain snow report →</a>');
     }
-    // Keep yesterday’s terrain counts off the closure and reopening screens.
-    if(boyneNotice&&t===boyneClosure)return bits.join('');
-    const priorClosure=id==='boyne'&&r?.date===boyneClosure;
+    const holiday=r?.holidayClosure, target=r?.openingTarget;
+    // Carry the last explicit holiday notice through its date, based on the reviewed announcement. Do not imply terrain from hours.
+    const knownHoliday=['nubs','shanty'].includes(id)&&t>='2026-12-22'&&t<='2026-12-25'?'2026-12-25':null;
+    const closure=holiday||knownHoliday;
+    if(closure&&t>=r?.date&&t<=closure){
+      const when=t===closure?'Closed today · Christmas Day':'Upcoming closure · Dec 25';
+      bits.push('<span class="winter-alert">'+when+'<small>Closed for snowmaking. See resort report.</small></span>');
+    }
+    const knownTarget=id==='shanty'&&(!r||r.date<='2026-12-21')?'2026-12-27':null;
+    const opening=target||knownTarget;
+    if(opening&&t>=r?.date&&t<=opening)bits.push('<span>Opening target · '+date(opening)+' · weather permitting; not confirmed</span>');
+    // Keep prior terrain counts off the closure and reopening screens.
+    if((boyneNotice&&t===boyneClosure)||closure&&t===closure){
+      if(full&&closure===t)bits.push('<a href="https://'+hills[id][1]+'">Resort conditions &amp; hours →</a>');
+      return bits.join('');
+    }
+    const priorClosure=id==='boyne'&&r?.date===boyneClosure||['nubs','shanty'].includes(id)&&t>'2026-12-25'&&r?.date==='2026-12-25';
     if(r&&!priorClosure&&age(r.date)>=0&&age(r.date)<=1){
       bits.push('<small>Resort report · '+date(r.date)+'</small><strong>'+esc(r.headline)+'</strong>');
       if(r.base)bits.push('<span>Resort base · '+esc(r.base)+'</span>');
@@ -109,8 +123,10 @@
   function nordic(id,href){
     const key=id==='crystalxc'?'crystal':id, r=get(key);
     const checkedNote=checked&&live[key]&&live[key].date===r?.date?'<small>Source checked '+checked+'</small>':'';
-    const note=r&&age(r.date)<=7&&(['xchq','forbush'].includes(id)||r.xcClosed)?date(r.date)+' · '+(['xchq','forbush'].includes(id)?esc(r.headline):'Nordic trails reported closed'):'Grooming date unconfirmed';
-    return '<small>Nordic trail report</small><strong>'+note+'</strong>'+checkedNote+'<span>Confirm the latest trail grooming and classic tracks before heading out.</span><a href="'+esc(href)+'">Trail information →</a>';
+    const t=today(), rain=id==='forbush'&&r?.date==='2026-12-19'&&t>='2026-12-19'&&t<='2026-12-26';
+    const note=rain&&t>='2026-12-23'?'Reopening not yet confirmed':r&&age(r.date)>=0&&age(r.date)<=7&&(['xchq','forbush'].includes(id)||r.xcClosed)?date(r.date)+' · '+(['xchq','forbush'].includes(id)?esc(r.headline):'Nordic trails reported closed'):'Grooming date unconfirmed';
+    const alert=rain?'<span class="winter-alert">'+(t<'2026-12-23'?'Planned rain closure · Wed, Dec 23.':t==='2026-12-23'?'Scheduled closed today · rain.':'Dec 23 rain closure was planned; check before traveling.')+' Reopening after rain not confirmed.</span><a href="https://www.skimichigan.org/?p=21464">Dec 19 club bulletin (republished) →</a>':'';
+    return '<small>Nordic trail report</small><strong>'+note+'</strong>'+alert+checkedNote+'<span>Confirm the latest trail grooming and classic tracks before heading out.</span><a href="'+esc(href)+'">Trail information →</a>';
   }
   function sled(){
     for(const card of document.querySelectorAll('[data-report]')){
@@ -142,6 +158,7 @@
       const title=card.querySelector('.area-name').textContent;
       const href=card.querySelector('.area-link').href;
       $('resort-report').innerHTML='<h2>'+esc(title)+'</h2>'+(hill?status(id,true):nordic(id,href));
+      if($('report-forbush'))$('report-forbush').innerHTML=nordic('forbush','https://forbushcorner.com/');
       for(const key of Object.keys(hills)){
         const slot=$('report-'+key);
         if(slot)slot.innerHTML=status(key);

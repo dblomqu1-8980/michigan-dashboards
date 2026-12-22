@@ -191,7 +191,7 @@ test('Boyne closure follows Detroit midnight across homepage, directory and reso
  ctx.fetch=async()=>({ok:true,json:async()=>({checked:now,reports:{boyne:{date:'2026-12-22',headline:'3 runs open'}}})});
  run(read('winter.js'));
  await new Promise(resolve=>setImmediate(resolve));
- const surfaces=()=>['resort-report','report-boyne','winter-highlights'].map(k=>el(k).innerHTML);
+ const surfaces=()=>[el('resort-report').innerHTML,el('report-boyne').innerHTML,el('winter-highlights').innerHTML.match(/<a class="winter-tile" href="\/ski\.html\?area=boyne">[\s\S]*?<\/a>/)[0]];
  for(const html of surfaces()){
    assert.match(html,/Upcoming closure · Wed, Dec 23/);
    assert.match(html,/3 runs open/);
@@ -300,4 +300,38 @@ test('snowmobile notices load separately from club reports and exclude other tra
    assert.doesNotMatch(html,/ORV only|<img src=x>/);
  }
  assert.match(read('snowmobiling.html'),/id="sled-notices"/);
+});
+
+test('Schuss counters, changed bulletin and explicit Christmas closure',()=>{
+ const {parse}=require(path.join(dir,'api/reports.js')), now=Date.parse('2026-12-22T17:00Z');
+ const source="<h2>Schuss Mountain</h2><h3>December 21, 2026</h3>Our team has been making snow every chance we get. We won't be open on Christmas Day. We're shooting for Sunday, December 27 to kick off the ski season. <p>Lifts 0 of 7</p><p>Trails 0 of 42</p>";
+ const r=parse('shanty',source,now);
+ assert.equal(r.date,'2026-12-21');assert.equal(r.headline,'0 of 42 runs · 0 of 7 lifts open');
+ assert.equal(r.holidayClosure,'2026-12-25');assert.equal(r.openingTarget,'2026-12-27');assert.match(r.making,/Continuing/);
+ assert.equal(parse('shanty',source.replace('0 of 42','43 of 42'),now),undefined);
+ assert.equal(parse('shanty',source.replace('December 21','December 23'),now),undefined);
+ assert.equal(parse('shanty',source.replace('Trails 0 of 42','Making Snow'),now),undefined);
+ const next=parse('shanty','Schuss Mountain December 22, 2026 Winter report. Lifts 1 of 7 Trails 2 of 42',now);
+ assert.equal(next.headline,'2 of 42 runs · 1 of 7 lifts open');assert.equal(next.openingTarget,undefined);
+ const nubs='Date: 12/22/26 Lifts Open: 2 Number of Runs Open: 4 Snowmaking: At every opportunity';
+ assert.equal(parse('nubs',nubs+' with the exception of Christmas Day so that we can make snow.',now).holidayClosure,'2026-12-25');
+ assert.equal(parse('nubs',nubs+' Christmas closure possible.',now).holidayClosure,undefined);
+});
+test('Christmas alerts and Forbush rain closure appear on cards and retire on rollover',()=>{
+ const {ctx,el,run}=fake(), ids=['area-select','card-nubs','card-shanty','card-forbush','report-nubs','report-shanty','report-forbush','resort-report','winter-highlights'];
+ ctx.document.getElementById=k=>ids.includes(k)?el(k):null;
+ for(const id of ['nubs','shanty','forbush'])el('card-'+id).querySelector=()=>({textContent:id,href:'https://example.com'});
+ let now='2026-12-22T16:00Z';ctx.Date=class extends Date{constructor(...args){super(...(args.length?args:[now]))}};
+ ctx.document.hidden=true;const sel=el('area-select');sel.value='nubs';run(read('winter.js'));
+ const card=id=>{sel.value=id;sel.change();return el('resort-report').innerHTML};
+ assert.match(card('nubs'),/4 runs · 2 lifts open/);assert.match(el('winter-highlights').innerHTML,/Upcoming closure · Dec 25/);
+ assert.match(card('shanty'),/0 of 42 runs · 0 of 7 lifts open/);assert.match(el('report-shanty').innerHTML,/Opening target · Dec 27, 2026/);
+ assert.match(card('forbush'),/240 loop/);assert.match(el('report-forbush').innerHTML,/Planned rain closure/);
+ assert.match(read('ski.html'),/a.type==='downhill'\|\|a.id==='forbush'/);
+ now='2026-12-23T05:00Z';assert.match(card('forbush'),/Scheduled closed today/);assert.doesNotMatch(card('forbush'),/240 loop/);
+ now='2026-12-24T16:00Z';assert.match(card('forbush'),/Reopening not yet confirmed/);
+ now='2026-12-25T05:00Z';
+ for(const id of ['nubs','shanty']){assert.match(card(id),/Closed today · Christmas Day/);assert.doesNotMatch(card(id),/runs.*open|lifts open/);}
+ now='2026-12-27T05:00Z';assert.match(card('shanty'),/weather permitting; not confirmed/);assert.doesNotMatch(card('nubs'),/Christmas Day/);
+ now='2026-12-28T05:00Z';assert.doesNotMatch(card('shanty'),/Opening target|Christmas Day/);assert.doesNotMatch(card('forbush'),/240 loop|rain closure/);
 });

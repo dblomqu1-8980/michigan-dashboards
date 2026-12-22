@@ -230,3 +230,17 @@ test('Ski Brule recognizes the current snowmaking wording separately from open t
  const report=require(path.join(dir,'api/reports.js')).parse('brule','UPDATE: December 20, 2026 | 6 of 17 trails open: Log Jam, Bunny, serviced by lifts. Teams continue making snow on Rapids and Big Bear.',Date.parse('2026-12-21T16:00Z'));
  assert.match(report.headline,/6 of 17/);assert.match(report.trails,/Log Jam/);assert.equal(report.making,'Rapids and Big Bear');
 });
+
+test('Ski Brule dated terrain forecast and grooming delay are distinct from open counts',()=>{
+ const {parse}=require(path.join(dir,'api/reports.js')), now=Date.parse('2026-12-22T17:00Z');
+ const raw='UPDATE: December 21, 2026 | Beginning Tuesday, December 22, enjoy 8 of 17 trails open: Log Jam, Bunny, Maple Syrup and Homestead, serviced by lifts. Maple Syrup and Homestead will open December 22! Both trails may open after 9 AM as crews finish grooming. Snowmaking continues on Rapids and Big Bear.';
+ const r=parse('brule',raw,now);assert.equal(r.headline,'8 of 17 trails listed for Dec 22');assert.match(r.openingNote,/after 9 a.m. CT/);assert.equal(r.making,'Rapids and Big Bear');
+ const {ctx,run,el}=fake();const ids=['winter-highlights','ski-body'];ctx.document.getElementById=k=>ids.includes(k)?el(k):null;ctx.document.hidden=true;
+ let stamp='2026-12-21T18:00Z';ctx.Date=class extends Date{constructor(...args){super(...(args.length?args:[stamp]))}};
+ run(read('winter.js'));assert.match(el('winter-highlights').innerHTML,/8 of 17 trails listed for Dec 22/);assert.match(el('ski-body').innerHTML,/Maple Syrup and Homestead may open after 9 a.m. CT/);
+ stamp='2026-12-23T06:01Z';run(read('winter.js'));assert.doesNotMatch(el('winter-highlights').innerHTML,/8 of 17|may open after 9/);
+});
+test('Iron County SLW bridge restriction is prominent and scoped to the bridge',()=>{
+ const page=read('snowmobiling.html');const section=page.match(/<p id="iron-slw">[\s\S]*?<\/p>/)[0];
+ assert.match(section,/Iron County · SLW Route bridge/);assert.match(section,/one-ton weight limit/);assert.match(section,/not be groomed/);assert.match(section,/objectIds=7970/);assert.match(section,/Dec 11, 2026/);assert.ok(page.indexOf(section)<page.indexOf('<details><summary>Snowmobile closures'));
+});

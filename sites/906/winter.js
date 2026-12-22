@@ -16,7 +16,7 @@
   const reviewed={
     marquette:{date:'2026-12-21',headline:'Snowfield Chairlift servicing Snowfield run',base:'24–36 in',trails:'Groomed machine-made snow with some natural snow'},
     work:{date:'2026-12-21',runs:['Lower Ridge','Ridge','New Ridge','Contour','Lwr Contour Plaza','Chute','Upper Snowfield','Nastar',"Logan’s Run",'Skull Run','Upper Rocket','Rocket','East Rocket','Cliffs Ridge']},
-    brule:{date:'2026-12-20',headline:'6 of 17 trails reported open',base:'36–60 in',trails:'Log Jam, Bunny, Bambi, Otterslide, Sunrise and North Forty. Snowshoe and North Forty chairs, Bambi rope tow.',making:'Timberdoodle, Hot Cider, Rapids and Big Bear'},
+    brule:{date:'2026-12-21',headline:'8 of 17 trails listed for Dec 22',base:'36–60 in',trails:'Log Jam, Bunny, Bambi, Otterslide, Sunrise, North Forty, Maple Syrup and Homestead. Snowshoe and North Forty chairs, Bambi rope tow.',making:'Rapids, Hot Cider, Spillway, Big Bear, Whitewater and Gentle Ben',openingNote:'Maple Syrup and Homestead may open after 9 a.m. CT after final grooming.'},
     snowriver:{date:'2026-12-21',headline:'6 of 53 primary trails listed',trails:'Open at Jackson Creek Summit · Superior and Jack’s Cutoff. Open at Black River Basin · Maiden Voyage and Sailor’s Delight.',making:'Privateer Park · more terrain as weather permits'},
     swedetown:{date:'2026-12-20',headline:'Skate lanes groomed on several loops. Watch for bare spots.',trails:'Includes Len’s, Tiger, Cedar, Tamarack, Birch, Powder House, Greenstone, Valley and multi-use trails. Classic tracks unconfirmed.'}
   };
@@ -68,6 +68,7 @@
     if(notice)bits.push('<span class="winter-alert">'+notice+'</span>');
     if(!closed&&present) {
       bits.push('<small>Resort report · '+date(r.date)+'</small><strong>'+esc(r.headline)+'</strong>');
+      if(r.openingNote)bits.push('<span class="winter-alert">'+esc(r.openingNote)+'</span>');
       if(r.base)bits.push('<span>Resort base · '+esc(r.base)+'</span>');
       if(full&&r.trails)bits.push('<span>'+esc(r.trails)+'</span>');
       if(r.making)bits.push('<span><b>Snowmaking</b> · '+esc(r.making)+'</span>');

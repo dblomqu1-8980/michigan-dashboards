@@ -864,7 +864,7 @@ function areaCard(a) {
     + '<div class="area-town">' + esc(a.town) + '</div>'
     + (chips.length ? '<div class="area-stats">' + chips.join('') + '</div>' : '')
     + '<div class="area-desc">' + esc(a.desc) + '</div>'
-    + (a.type==='downhill'?'<div class="winter-note" id="report-'+esc(a.id)+'"></div>':'')
+    + (a.type==='downhill'||a.id==='forbush'?'<div class="winter-note" id="report-'+esc(a.id)+'"></div>':'')
     + '<a class="area-link" href="' + esc(a.url) + '" target="_blank" rel="noopener">Operator / trail information →</a>'
     + '</div>';
 }

@@ -112,7 +112,8 @@ function parse(id,html,now=Date.now()){
     const lifts=t.match(/Lifts Open:\s*(\d+)/i)?.[1],n=t.match(/Number of Runs Open:\s*(\d+)/i)?.[1];
     const base=t.match(/Base Depth:\s*((?:up to )?\d{1,3}(?:\s*[-–]\s*\d{1,3})?)[″"”]/i)?.[1];
     if(date&&+n<=65&&+lifts<=15)return {date,headline:n+' runs · '+lifts+' lifts open',base:base&&base+' in',
-      making:/Snowmaking:\s*At every opportunity/i.test(t)?'Whenever temperatures allow':undefined};
+      making:/Snowmaking:\s*At every opportunity/i.test(t)?'Whenever temperatures allow':undefined,
+      ...(/with the exception of Christmas Day/i.test(t)&&date.slice(5,7)==='12'?{holidayClosure:date.slice(0,4)+'-12-25'}:{})};
   }
   if(id==='crystal'){
     const date=day(/Mountain Report\s+([a-z]+ \d{1,2},? 20\d\d)/i);
@@ -127,6 +128,18 @@ function parse(id,html,now=Date.now()){
     if(m)return open(date,m[3],m[4],m[1],m[2],base&&base+' in',{making:/SURFACE\s*[-–:]\s*Snowmaking in Progress/i.test(t)?'In progress':undefined});
   }
   if(id==='shanty'){
+    // Use the dated Schuss report and the aggregate terrain counters, not trail names.
+    const report=t.match(/Schuss Mountain\s+([A-Za-z]+ \d{1,2},? 20\d\d)\b([\s\S]*)/i);
+    if(report){
+      const date=dateFrom(report[1],zone,now);
+      const body=report[2], m=body.match(/\bLifts\s+(\d+)\s+of\s+(\d+)\s+Trails\s+(\d+)\s+of\s+(\d+)/i);
+      if(!date||!m)return;
+      const extra={};
+      if(/making snow every chance|around-the-clock snowmaking|\bMaking Snow\b/i.test(body))extra.making='Continuing as temperatures allow';
+      if(/won['’]t be open on Christmas Day/i.test(body)&&date.slice(5,7)==='12')extra.holidayClosure=date.slice(0,4)+'-12-25';
+      if(/shooting for Sunday, December 27 to kick off the ski season/i.test(body)&&date==='2026-12-21')extra.openingTarget='2026-12-27';
+      return open(date,m[3],m[4],m[1],m[2],undefined,extra);
+    }
     const date=day(/\b([A-Za-z]+ \d{1,2}, 20\d\d)\s+What a week our snowmaking/i);
     if(date&&/60 hours of snowmaking/i.test(t))return {date,headline:'Schuss Mountain preparing to open',making:'About 60 hours logged that week'};
   }

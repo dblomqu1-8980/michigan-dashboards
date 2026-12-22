@@ -103,7 +103,10 @@ function parse(id,html,now=Date.now()){
     if(!date||!count||+count[1]>17)return;
     const trails=report.match(/trails open:\s*([a-zA-Z ,&'’-]{3,170}?)(?:,\s*serviced|[.!])/i)?.[1];
     const making=report.match(/(?:snowmaking continues|continue making snow) on ([a-zA-Z ,&'’-]{3,130})\./i)?.[1];
-    return {date,headline:count[1]+' of 17 trails reported open',trails,making};
+    const planned=date==='2026-12-21'&&/Beginning Tuesday, December 22/i.test(report)&&/Maple Syrup and Homestead.*may open after 9 AM/i.test(report);
+    // The bulletin describes Dec 22 and not necessarily terrain at the time of reading.
+    const openingNote=planned?'Maple Syrup and Homestead may open after 9 a.m. CT after final grooming.':undefined;
+    return {date,headline:count[1]+' of 17 trails '+(planned?'listed for Dec 22':'reported open'),trails,making,...(planned?{openingNote}: {})};
   }
   if(id==='snowriver'){
     const day=t.match(/Snowriver\s*\|\s*([A-Za-z]+ \d{1,2}\b(?:, 20\d\d)?)/i);
