@@ -14,13 +14,14 @@
     zion:['Mount Zion','www.gogebic.edu/community/mtzion.html']
   };
   const reviewed={
-    marquette:{date:'2026-12-21',headline:'Snowfield Chairlift servicing Snowfield run',base:'24–36 in',trails:'Groomed machine-made snow with some natural snow'},
-    work:{date:'2026-12-21',runs:['Lower Ridge','Ridge','New Ridge','Contour','Lwr Contour Plaza','Chute','Upper Snowfield','Nastar',"Logan’s Run",'Skull Run','Upper Rocket','Rocket','East Rocket','Cliffs Ridge']},
-    brule:{date:'2026-12-21',headline:'8 of 17 trails listed for Dec 22',base:'36–60 in',trails:'Log Jam, Bunny, Bambi, Otterslide, Sunrise, North Forty, Maple Syrup and Homestead. Snowshoe and North Forty chairs, Bambi rope tow.',making:'Rapids, Hot Cider, Spillway, Big Bear, Whitewater and Gentle Ben',openingNote:'Maple Syrup and Homestead may open after 9 a.m. CT after final grooming.'},
-    snowriver:{date:'2026-12-21',headline:'6 of 53 primary trails listed',trails:'Open at Jackson Creek Summit · Superior and Jack’s Cutoff. Open at Black River Basin · Maiden Voyage and Sailor’s Delight.',making:'Privateer Park · more terrain as weather permits'},
-    swedetown:{date:'2026-12-20',headline:'Skate lanes groomed on several loops. Watch for bare spots.',trails:'Includes Len’s, Tiger, Cedar, Tamarack, Birch, Powder House, Greenstone, Valley and multi-use trails. Classic tracks unconfirmed.'}
+    marquette:{date:'2026-12-22',headline:'Snowfield Chairlift servicing Snowfield run',base:'24–36 in',trails:'Groomed machine-made snow with some natural snow',closedDates:['2026-12-23','2026-12-25']},
+    work:{date:'2026-12-23',runs:['Lower Ridge','Ridge','New Ridge','Contour','Lwr Contour Plaza','Chute','Upper Snowfield','Nastar',"Logan’s Run",'Skull Run','Upper Rocket','Rocket','East Rocket','Cliffs Ridge']},
+    brule:{date:'2026-12-21',boardDate:'2026-12-23',headline:'8 of 17 trails reported open',liftHeadline:'3 of 11 lifts listed open',base:'36–60 in',trails:'Maple Syrup, Homestead, Bambi, Bunny, Sunrise, Otterslide, Log Jam and North Forty. Snowshoe and North Forty chairs, Bambi rope tow.',making:'Rapids, Hot Cider, Spillway, Big Bear, Whitewater and Gentle Ben'},
+    snowriver:{date:'2026-12-22',headline:'4 of 53 primary trails listed',making:'Alpenglow and Borealis (around Christmas, weather permitting); Starboard, Portside and Privateer Park'},
+    powderhorn:{date:'2026-12-22',headline:'0 of 47 trails listed open',liftHeadline:'0 of 9 lifts listed open',openingTarget:'2026-12-26'},
+    swedetown:{date:'2026-12-21',headline:'Skate lanes groomed on several loops. Watch for bare spots.',trails:'Len’s, Tiger, Valley, Greenstone, Powder House, Cedar, Birch and Tamarack. Classic tracks unconfirmed.'}
   };
-  const mqHours={'2026-12-21':'1–8 p.m.','2026-12-22':'10 a.m.–8 p.m.','2026-12-23':'10 a.m.–8 p.m.','2026-12-24':'10 a.m.–3 p.m.','2026-12-25':'Closed','2026-12-26':'9 a.m.–9 p.m.','2026-12-27':'9 a.m.–5 p.m.'};
+  const mqHours={'2026-12-21':'1–8 p.m.','2026-12-22':'10 a.m.–8 p.m.','2026-12-23':'Closed','2026-12-24':'10 a.m.–3 p.m.','2026-12-25':'Closed','2026-12-26':'9 a.m.–9 p.m.','2026-12-27':'9 a.m.–5 p.m.'};
   const central=['snowriver','brule','norway','zion','pine','powderhorn','abr','wolverine'];
   const regional='https://www.uptravel.com/outdoors-recreation/winter-activities-sports/downhill-skiing-snowboarding/downhill-ski-report/';
   const hoursLinks={marquette:'https://www.marquettemountain.com/the-mountain/hours/',ripley:'https://www.mtu.edu/mont-ripley/contact/hours/',snowriver:'https://www.snowriver.com/mountain-info/hours-of-operation'};
@@ -33,52 +34,69 @@
   function get(id){
     const r=live[id], old=reviewed[id];
     if(!r||old&&old.date>r.date)return old;
-    if(old&&old.date===r.date&&old.headline===r.headline&&!r.runs)return {...old,...Object.fromEntries(Object.entries(r).filter(([k,v])=>v!=null&&!old[k]))};
+    if(old&&old.date===r.date&&old.boardDate&&!r.boardDate)return old;
+    if(old&&old.date===r.date&&old.headline===r.headline&&!r.runs){
+      const merged={...old,...Object.fromEntries(Object.entries(r).filter(([k,v])=>v!=null))};
+      if(r.boardDate&&r.boardDate!==old.boardDate&&!r.trails)delete merged.trails;
+      if(id==='snowriver'&&r.making==='Planned as conditions allow')merged.making=old.making;
+      return merged;
+    }
     return r;
   }
   function schedule(id,t){
-    if(id==='marquette'&&mqHours[t])return mqHours[t]==='Closed'?'Closed':mqHours[t]+' ET';
+    if(id==='marquette'&&mqHours[t]){
+      const r=get(id);
+      // A later, same-day operator report of terrain can supersede a reviewed closure.
+      if(t==='2026-12-23'&&r?.date===t&&!r.closedToday&&!r.closedDates?.includes(t)&&/servic|open/i.test(r.headline))return '';
+      return mqHours[t]==='Closed'?'Closed':mqHours[t]+' ET';
+    }
     if(id==='brule'&&t>='2026-12-18'&&t<='2027-01-03')return '9 a.m.–4 p.m. CT';
     if(id==='snowriver'&&t>='2026-12-21'&&t<='2027-01-04')return (t>'2026-12-21'&&t<'2026-12-25'?'Jackson Creek Summit only':'Both mountains')+' · 9 a.m.–4 p.m. CT';
-    if(id==='norway'&&t>='2026-12-21'&&t<='2027-01-03')return t==='2026-12-25'?'Closed':t<'2027-01-02'?'10 a.m.–4 p.m. CT':'9 a.m.–4 p.m. CT';
-    if(id==='zion'&&t>='2026-12-21'&&t<='2027-01-07')return t==='2026-12-25'||t>'2027-01-03'?'Closed':'Tentative · 9 a.m.–4 p.m. CT';
+    if(id==='norway'&&t>='2026-12-21'&&t<='2027-01-03')return ['2026-12-22','2026-12-23','2026-12-25'].includes(t)?'Closed':t<'2027-01-02'?'10 a.m.–4 p.m. CT':'9 a.m.–4 p.m. CT';
+    if(id==='zion'&&t>='2027-01-01'&&t<='2027-01-07'){
+      const day=new Date(t+'T12:00:00Z').getUTCDay();
+      return ['12–4 p.m. CT','Closed','2–8 p.m. CT','Closed','2–8 p.m. CT','2–8 p.m. CT','9 a.m.–4 p.m. CT'][day];
+    }
     if(id==='ripley'&&t>='2026-12-20'&&t<='2027-01-03')return t<'2026-12-26'?'Closed':'9 a.m.–5 p.m. ET';
     return '';
   }
   function holidayNote(id,t){
     if(t<'2026-12-21')return '';
-    if(id==='marquette'&&t<='2026-12-25')return (t<='2026-12-23'?'Dec 23 hours depend on weather. ':'')+(t<'2026-12-25'?'Dec 24 lifts stop at 3 p.m. ET. Closed Dec 25. ':'')+'Dec 26 lifts scheduled for 9 a.m. ET.';
+    if(id==='marquette'&&t<='2026-12-25')return (t<='2026-12-23'&&get(id)?.date<='2026-12-22'?'Dec 23 weather closure (Dec 22 operator bulletin). ':'')+(t<'2026-12-25'?'Dec 24 · scheduled 10 a.m.–3 p.m. ET, weather dependent. Closed Dec 25. ':'')+'Dec 26 lifts scheduled for 9 a.m. ET.';
     if(id==='snowriver'&&t<'2026-12-25')return 'Dec 22–24 · Only Jackson Creek Summit is scheduled. Black River Basin is scheduled to return Dec 25.';
     if(id==='ripley'&&t<'2026-12-26')return 'Closed through Dec 25. First scheduled lifts Dec 26 at 9 a.m. ET.';
-    if(id==='norway'&&t<'2026-12-25')return 'Closed Dec 25. Skiing scheduled to resume Dec 26 at 10 a.m. CT.';
-    if(id==='zion'&&t<'2026-12-25')return 'Opening unconfirmed. Holiday schedule lists Dec 25 as closed.';
-    if(id==='zion'&&t>='2026-12-26'&&t<'2027-01-04')return 'Scheduled closure Jan 4–7.';
-    if(id==='pine'&&t<='2026-12-24')return 'Opening target · Dec 24. Check the resort for confirmation.';
-    if(id==='bohemia'&&t<='2026-12-26')return 'Opening target · Dec 26, weather permitting. Check the resort for confirmation.';
+    if(id==='norway'&&t<='2026-12-25')return (t<='2026-12-23'?'Dec 22–23 · closed to protect the snow base. Dec 24 scheduled 10 a.m.–4 p.m. CT. ':'')+'Closed Dec 25. Skiing scheduled to resume Dec 26 at 10 a.m. CT.';
+    if(id==='zion'&&t<='2027-01-01')return 'Opening target · Jan 1, 2027 (tentative; college schedule). Tubing scheduled Jan 11. Opening unconfirmed.';
+    if(id==='zion'&&t>='2027-01-02'&&t<='2027-01-07')return 'College schedule lists Jan 4 and Jan 6 closed. Confirm actual opening and hours.';
+    if(id==='pine'&&t<='2026-12-26')return 'Opening target · Dec 26 (U.P. Travel report, checked Dec 23). Check the resort for confirmation.';
+    if(id==='bohemia'&&t<='2026-12-29')return 'Opening target · Dec 29, weather permitting (U.P. Travel report, checked Dec 23). Check the resort for confirmation.';
+    if(id==='powderhorn'&&t<='2026-12-26'&&get(id)?.openingTarget==='2026-12-26')return 'Opening scheduled · Dec 26 (Dec 22 groomers report). Terrain opening unconfirmed.';
     return '';
   }
   function status(id,full=false){
     const r=get(id), t=today(id), hours=schedule(id,t);
     const work=id==='marquette'?get('work'):null;
-    const present=r&&age(r.date,id)>=0&&age(r.date,id)<=1&&!(id==='snowriver'&&t==='2026-12-22'&&r.date<t);
+    const reportDate=r?.boardDate||r?.date;
+    const present=r&&age(reportDate,id)>=0&&age(reportDate,id)<=1&&!(id==='snowriver'&&t==='2026-12-22'&&r.date<t);
     const bits=[];
     const notice=holidayNote(id,t);
-    const closed=hours==='Closed';
+    const closed=hours==='Closed'||r?.closedDates?.includes(t)||(r?.closedToday&&r.date===t);
     if(closed)bits.push('<span class="winter-alert is-closed">Closed for skiing · '+date(t)+'</span>');
     if(notice)bits.push('<span class="winter-alert">'+notice+'</span>');
     if(!closed&&present) {
-      bits.push('<small>Resort report · '+date(r.date)+'</small><strong>'+esc(r.headline)+'</strong>');
+      bits.push('<small>'+(r.boardDate?'Operator terrain board · checked '+date(r.boardDate):'Resort report · '+date(r.date))+'</small><strong>'+esc(r.headline)+'</strong>');
+      if(r.liftHeadline)bits.push('<span>'+esc(r.liftHeadline)+'</span>');
       if(r.openingNote)bits.push('<span class="winter-alert">'+esc(r.openingNote)+'</span>');
       if(r.base)bits.push('<span>Resort base · '+esc(r.base)+'</span>');
       if(full&&r.trails)bits.push('<span>'+esc(r.trails)+'</span>');
-      if(r.making)bits.push('<span><b>Snowmaking</b> · '+esc(r.making)+'</span>');
+      if(r.making)bits.push('<span><b>Snowmaking'+(r.boardDate?' · '+date(r.date):'')+'</b> · '+esc(r.making)+'</span>');
     } else if(!closed) {
       bits.push('<small>'+(r?'Last report · '+date(r.date):'Operator information')+'</small><strong>'+(id==='bohemia'?'Natural snow only':'Check current operations')+'</strong>');
       if(full)bits.push('<span>'+(id==='bohemia'?'No snowmaking. Confirm the natural base and current opening with the mountain.':'Awaiting a fresh terrain report. Confirm lift and trail status with the operator.')+'</span>');
     }
     if(hours&&!closed)bits.push('<span>Scheduled · '+date(t)+' · '+hours+'</span>');
-    const regionalSnow=['powderhorn','pine','zion','norway','ripley'].includes(id)&&t>='2026-12-21'&&t<='2026-12-24';
-    if(regionalSnow)bits.push('<span>Snowmaking reported · U.P. Travel, checked Dec 21</span>');
+    const regionalSnow=['powderhorn','pine','zion','norway','ripley'].includes(id)&&t>='2026-12-21'&&t<='2026-12-24'&&!closed;
+    if(regionalSnow)bits.push('<span>Snowmaking reported · U.P. Travel, checked Dec 23</span>');
     if(work&&age(work.date,id)>=0&&age(work.date,id)<=1){
       bits.push('<span><b>Snowmaking · '+date(work.date)+'</b> · '+esc(work.runs.slice(0,full?24:3).join(', '))+(full||work.runs.length<=3?'':' and more')+'</span>');
     }
@@ -87,13 +105,16 @@
       const verified=checked&&live[id]&&live[id].date===r?.date;
       if(id!=='bohemia')bits.push('<small>'+(verified?'Source checked '+checked+' · ':'')+'Confirm operations before driving. Snowmaking does not mean a run is open.</small>');
       if((hours||notice)&&hoursLinks[id])bits.push('<a href="'+hoursLinks[id]+'">Operator schedule →</a>');
-      if(regionalSnow||notice&&['snowriver','pine','bohemia'].includes(id)||hours&&['snowriver','norway'].includes(id))bits.push('<a href="'+regional+'">U.P. Travel weekly ski report →</a>');
+      if(regionalSnow||notice&&['snowriver','pine','bohemia','norway'].includes(id)||hours&&['snowriver','norway'].includes(id))bits.push('<a href="'+regional+'">U.P. Travel weekly ski report →</a>');
       bits.push('<a href="https://'+hills[id][1]+'" target="_blank" rel="noopener">Resort conditions &amp; hours →</a>');
     }
     return bits.join('');
   }
   function nordic(id,full=false){
-    const r=get(id);
+    const r=get(id),t=today(id);
+    if(id==='swedetown'&&t>='2026-12-23'&&t<='2026-12-26'){
+      return '<small>Club report · Dec 21, 2026</small><strong>'+(t==='2026-12-23'?'Closed today to protect snow base':'Reopening unconfirmed after Dec 23 closure')+'</strong>'+(full?'<span>Rain-related closure; check the club’s latest report before skiing.</span>':'');
+    }
     if(!r||age(r.date,id)<0||age(r.date,id)>3)return full?'<small>Nordic trail report</small><strong>Grooming date unconfirmed</strong><span>Check the latest skate deck and classic track report before heading out.</span>':'';
     return '<small>Club report · '+date(r.date)+'</small><strong>'+esc(r.headline)+'</strong>'+(full&&r.trails?'<span>'+esc(r.trails)+'</span>':'');
   }

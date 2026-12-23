@@ -7,7 +7,8 @@ const sources={
     marquette:'https://docs.google.com/document/d/e/2PACX-1vQgiIhTD_ew4puiJMS2IwOVcLm0DX_4Ybm0vTf-E-aowzsp0IKwWmqdnx0oik9egAqyNqrWLi1vSqpT/pub?embedded=true',
     work:'https://docs.google.com/spreadsheets/d/e/2PACX-1vTcJKCcvpVs9K063qzYzVyyWrVAypWfzaxy4rHmAerz9IbSbo5au7X2yfa9uDxY5o7aYTlsRZzLN-iU/pubhtml?chrome=false&gid=0&headers=false&single=true&widget=false',
     brule:'https://skibrule.com/brule-mountain/snow-conditions/',
-    snowriver:'https://www.snowriver.com/mountain-info/mountain-report'
+    snowriver:'https://www.snowriver.com/mountain-info/mountain-report',
+    powderhorn:'https://bigpowderhorn.net/mountain-report/'
   },
   sled:{
     alger:'https://www.algersorva.com/snowmobile-trail-report/',
@@ -21,7 +22,7 @@ function plain(html){
   return html.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi,' ')
     .replace(/<[^>]*>/g,' ').replace(/&(?:nbsp|#160);/gi,' ')
     .replace(/&(?:quot|#8221|Prime);/g,'"').replace(/&(?:ndash|#8211);/g,'–')
-    .replace(/&amp;/g,'&').replace(/&#(?:39|8217);/g,"'").normalize('NFKC').replace(/\s+/g,' ').trim();
+    .replace(/&(?:middot|#183|#xB7);/gi,'·').replace(/&amp;/g,'&').replace(/&#(?:39|8217);/g,"'").normalize('NFKC').replace(/\s+/g,' ').trim();
 }
 function dateFrom(text,zone,now,allowYearless=false){
   const local=new Date(now).toLocaleDateString('en-CA',{timeZone:zone});
@@ -32,7 +33,11 @@ function dateFrom(text,zone,now,allowYearless=false){
   else if(d&&(d[3]||allowYearless)){
     const month=new Date(d[1]+' 1, 2000 UTC').getUTCMonth()+1;
     date=(d[3]||local.slice(0,4))+'-'+String(month).padStart(2,'0')+'-'+d[2].padStart(2,'0');
-    if(!d[3] && date!==local)return null;
+    if(!d[3]){
+      // Only infer a year for recent yearless daily reports, including New Year's.
+      if(date>local)date=(Number(local.slice(0,4))-1)+date.slice(4);
+      if(Date.parse(local)-Date.parse(date)>2*86400000)return null;
+    }
   }
   if(!date||date>local||!Number.isFinite(Date.parse(date))||new Date(date).toISOString().slice(0,10)!==date)return null;
   return date;
@@ -69,7 +74,7 @@ function trailNotices(json,now){
 function parse(id,html,now=Date.now()){
   if(id==='closures'||id==='reroutes')return trailNotices(html,now);
   const t=plain(html);
-  const zone=['brule','snowriver'].includes(id)?'America/Chicago':'America/Detroit';
+  const zone=['brule','snowriver','powderhorn'].includes(id)?'America/Chicago':'America/Detroit';
   if(id==='harvest'){
     const m=t.match(/2026 Report Total\s+([\d,]{5,7})\s+(\d{1,2}\/\d{1,2}\/202[67])\s+(\d{1,2}:\d\d\s*[AP]M)/i);
     if(!m)return;
@@ -80,10 +85,21 @@ function parse(id,html,now=Date.now()){
   if(id==='marquette'){
     const date=dateFrom(t.slice(0,240),zone,now);
     if(!date)return;
+    // The report's terrain belongs to its bulletin date. An explicit future
+    // closure in the operating schedule is a separate, date-specific fact.
+    const schedule=t.split(/Operating Schedule for the following \d+ Days/i)[1]||'';
+    const closedDates=[];
+    for(const m of schedule.matchAll(/\b(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday),?\s+(\d{1,2})\/(\d{1,2})\s*:\s*CLOSED\b/gi)){
+      let day=date.slice(0,4)+'-'+m[1].padStart(2,'0')+'-'+m[2].padStart(2,'0');
+      if(day<date)day=(Number(date.slice(0,4))+1)+day.slice(4);
+      if(Number.isFinite(Date.parse(day))&&new Date(day).toISOString().slice(0,10)===day&&Date.parse(day)-Date.parse(date)<=14*86400000)closedDates.push(day);
+    }
+    const extra=closedDates.length?{closedDates}:{};
     const terrain=t.match(/Open Terrain\s*:\s*([A-Za-z0-9 ,&'’./()–-]{2,120}?)(?=\s*(?:[●•]|Surface Conditions|Lift Tickets|Snowmaking|Hours:|$))/i)?.[1];
     const base=t.match(/\bBase\s*:\s*(\d{1,3})\s*["”]?\s*[-–]\s*(\d{1,3})\s*["”]/i);
-    if(terrain)return {date,headline:terrain,trails:/groomed machine[- ]made snow/i.test(t)?'Groomed machine-made snow':null,base:base?base[1]+'–'+base[2]+' in':null};
-    if(/\bclosed (?:today|for the day)\b/i.test(t.slice(0,400)))return {date,headline:'Closed for the day'};
+    if(/\bclosed (?:today|for the day)\b/i.test(t.slice(0,400))||closedDates.includes(date))return {date,headline:'Closed for the day',...extra,closedToday:true};
+    if(terrain)return {date,headline:terrain,trails:/groomed machine[- ]made snow/i.test(t)?'Groomed machine-made snow':null,base:base?base[1]+'–'+base[2]+' in':null,...extra};
+    if(closedDates.length)return {date,headline:'Check current terrain',...extra};
   }
   if(id==='work'){
     const date=dateFrom(t.slice(0,300),zone,now);
@@ -99,12 +115,21 @@ function parse(id,html,now=Date.now()){
     const report=t.match(/UPDATE:\s*((?:[A-Za-z]+ \d{1,2}, 20\d\d).{0,1500})/i)?.[1];
     if(!report)return;
     const date=dateFrom(report.slice(0,30),zone,now);
+    if(!date)return;
     const count=report.match(/(\d{1,2})\s+(?:of|\/)\s+17\s+(?:trails?|runs?)\s+open\b/i);
-    if(!date||!count||+count[1]>17)return;
     const trails=report.match(/trails open:\s*([a-zA-Z ,&'’-]{3,170}?)(?:,\s*serviced|[.!])/i)?.[1];
-    const making=report.match(/(?:snowmaking continues|continue making snow) on ([a-zA-Z ,&'’-]{3,130})\./i)?.[1];
+    const making=report.match(/(?:snowmaking continues|continue making snow) on ([a-zA-Z ,&'’-]{3,130}?)(?: as weather permits)?\./i)?.[1];
+    const base=t.match(/Snow\s*base\s*(\d{1,3})\s*["”]?\s*[-–]\s*(\d{1,3})\s*["”]/i);
     const planned=date==='2026-12-21'&&/Beginning Tuesday, December 22/i.test(report)&&/Maple Syrup and Homestead.*may open after 9 AM/i.test(report);
-    // The bulletin describes Dec 22 and not necessarily terrain at the time of reading.
+    // The separately labelled operator board is stronger evidence than the
+    // dated forecast. Keep its check date distinct; don't refresh an old bulletin forever.
+    const boardDate=new Date(now).toLocaleDateString('en-CA',{timeZone:zone});
+    const board=t.match(/Trail Report\s*[·:–-]?\s*(\d{1,2})\s+of\s+17\s+Open\b/i);
+    const lifts=t.match(/Lift Report\s*[·:–-]?\s*(\d{1,2})\s+of\s+11\s+Open\b/i);
+    if(board&&lifts&&+board[1]<=17&&+lifts[1]<=11&&Date.parse(boardDate)-Date.parse(date)<=3*86400000&&(!planned||boardDate>='2026-12-22')){
+      return {date,boardDate,headline:board[1]+' of 17 trails reported open',liftHeadline:lifts[1]+' of 11 lifts listed open',base:base?base[1]+'–'+base[2]+' in':null,making};
+    }
+    if(!count||+count[1]>17)return;
     const openingNote=planned?'Maple Syrup and Homestead may open after 9 a.m. CT after final grooming.':undefined;
     return {date,headline:count[1]+' of 17 trails '+(planned?'listed for Dec 22':'reported open'),trails,making,...(planned?{openingNote}: {})};
   }
@@ -113,6 +138,13 @@ function parse(id,html,now=Date.now()){
     const date=day&&dateFrom(day[1],zone,now,true);
     const n=t.match(/(?:Primary Trails|Trails Primary)\s*(\d{1,2})\s*\/\s*53\b/i);
     if(date&&n&&+n[1]<=53)return {date,headline:n[1]+' of 53 primary trails listed',making:/snowmaking will continue as conditions allow/i.test(t)?'Planned as conditions allow':null};
+  }
+  if(id==='powderhorn'){
+    const bulletin=t.match(/Groomers Report\s+(\d{1,2}\/\d{1,2}\/(?:20\d\d|\d\d))\b/i);
+    const date=bulletin&&dateFrom(bulletin[1],zone,now);
+    const trails=t.match(/\b(\d{1,2})\s*\/\s*47\s+Open Trails\b/i);
+    const lifts=t.match(/\b(\d{1,2})\s*\/\s*9\s+Open Lifts\b/i);
+    if(date&&trails&&lifts&&+trails[1]<=47&&+lifts[1]<=9)return {date,headline:trails[1]+' of 47 trails listed open',liftHeadline:lifts[1]+' of 9 lifts listed open',...(date==='2026-12-22'&&/will open for the season on Saturday, December 26/i.test(t)?{openingTarget:'2026-12-26'}:{})};
   }
   if(id==='alger'){
     const date=dateFrom(t.slice(0,600),zone,now);
