@@ -48,7 +48,8 @@
     highlands:{date:'2026-12-20',headline:'1 of 55 runs · 1 of 8 lifts open',base:'17 in',trails:'Heather · Heather Express'},
     crystal:{date:'2026-12-21',headline:'1 of 59 runs · 1 of 8 lifts open',base:'0–15 in',trails:'Cheers To Lou (intermediate) · Buck Quad',xcClosed:true},
     nubs:{date:'2026-12-22',holidayClosure:'2026-12-25',headline:'4 runs · 2 lifts open',base:'up to 18 in',trails:'Sno Pro, Smooth Sailing, Easy Mile and Big Time · Green and Purple chairs',making:'Whenever temperatures allow'},
-    caberfae:{date:'2026-12-21',headline:'0 of 27 runs · 0 of 5 lifts open',base:'0 in',making:'In progress'},
+    caberfae:{date:'2026-12-22',headline:'0 of 27 runs · 0 of 5 lifts open',base:'0 in',making:'In progress',
+      openingPlan:{date:'2026-12-26',hoursThrough:'2027-01-02',hours:'10 a.m.–8 p.m.',terrain:'Much of North and East Peaks hoped for; up to three chairs and one surface lift, not confirmed. South Peak closed at opening.'}},
     shanty:{date:'2026-12-21',headline:'0 of 42 runs · 0 of 7 lifts open',making:'Continuing as temperatures allow',holidayClosure:'2026-12-25',openingTarget:'2026-12-27'},
     hanson:{date:'2026-12-20',headline:'Downhill opening pending',trails:'Dec 21 opening announcement covers tubing only'},
     forbush:{date:'2026-12-19',headline:'240 loop and Linda’s Link · one classic track'},
@@ -75,6 +76,11 @@
   }
   function status(id,full=false){
     const r=get(id),t=today(),hours=schedule(id,t),bits=[];
+    const plan=id==='caberfae'?r?.openingPlan:null;
+    const planActive=plan&&t>=r.date&&t<=plan.hoursThrough;
+    if(planActive&&t<=plan.date){
+      bits.push('<span class="winter-alert">'+(t===plan.date?'Scheduled opening today':'Opening scheduled · '+date(plan.date))+' · '+esc(plan.hours)+' ET through Jan 2<small>Actual open terrain and lifts depend on conditions. '+(plan.terrain?esc(plan.terrain):'Check the resort for confirmation.')+' Announced '+date(r.date)+'.</small></span>');
+    }
     const boyneNotice=id==='boyne'&&t>='2026-12-21'&&t<=boyneClosure;
     if(boyneNotice){
       const when=t===boyneClosure?'Closed today · Wed, Dec 23':'Upcoming closure · Wed, Dec 23';
@@ -109,7 +115,8 @@
       if(r?.making&&age(r.date)<=7)bits.push('<span>Earlier snowmaking · '+esc(r.making)+'</span>');
     }
     if(hours)bits.push('<span>Scheduled · '+date(t)+' · '+hours+' ET</span>');
-    if(t>='2026-12-21'&&t<'2026-12-26'&&['caberfae','treetops','otsego'].includes(id)&&(!r||r.date<='2026-12-21')){
+    if(planActive&&t>plan.date)bits.push('<span>Scheduled · '+date(t)+' · '+esc(plan.hours)+' ET (through Jan 2; check current operations)</span>');
+    if(t>='2026-12-21'&&t<'2026-12-26'&&['treetops','otsego'].includes(id)&&(!r||r.date<='2026-12-21')){
       bits.push('<span>Opening target · Dec 26 · confirm with resort</span>');
       if(id==='treetops')bits.push('<span>Snowmaking focus · Birch Run, The Chute and Loafer (checked Dec 21)</span>');
     }

@@ -125,7 +125,22 @@ function parse(id,html,now=Date.now()){
     const date=day(/Today['’]s Date:\s*([a-z]+ \d{1,2},? 20\d\d)/i);
     const m=t.match(/LIFTS OPEN\s*[-–:]\s*(\d+)\s*\/\s*(\d+)\s*SLOPES OPEN\s*[-–:]\s*(\d+)\s*\/\s*(\d+)/i);
     const base=t.match(/SNOW BASE\s*[-–:]\s*(\d{1,3}(?:\s*[-–]\s*\d{1,3})?)/i)?.[1];
-    if(m)return open(date,m[3],m[4],m[1],m[2],base&&base+' in',{making:/SURFACE\s*[-–:]\s*Snowmaking in Progress/i.test(t)?'In progress':undefined});
+    if(m){
+      const extra={making:/SURFACE\s*[-–:]\s*Snowmaking in Progress/i.test(t)?'In progress':undefined};
+      // The Dec 22 announcement separates planned opening from actual counters.
+      // Only carry these specific plans forward when the dated source repeats them.
+      if(date&&date>='2026-12-22'&&date<='2026-12-26'&&
+        /slopes will be opening this Saturday, December 26(?:th)?\b/i.test(t)&&
+        /10 am to 8 pm from Dec 26(?:th)? through Jan 2(?:nd)?\b/i.test(t)){
+        extra.openingPlan={date:'2026-12-26',hoursThrough:'2027-01-02',hours:'10 a.m.–8 p.m.'};
+        if(/hope to have the majority of North\s*&\s*East Peak open/i.test(t)&&
+          /potentially be 3 chairlifts and one surface lift/i.test(t)&&
+          /South Peak will not be open when we open on the 26(?:th)?\b/i.test(t)){
+          extra.openingPlan.terrain='Much of North and East Peaks hoped for; up to three chairs and one surface lift, not confirmed. South Peak closed at opening.';
+        }
+      }
+      return open(date,m[3],m[4],m[1],m[2],base&&base+' in',extra);
+    }
   }
   if(id==='shanty'){
     // Use the dated Schuss report and the aggregate terrain counters, not trail names.

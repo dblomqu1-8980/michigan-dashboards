@@ -120,7 +120,7 @@ test('all terrain selectors, separation of base and opening, expired dates',()=>
  const ids=new Set(['area-select','resort-report','winter-highlights',...areas.map(a=>'card-'+a.id)]);
  ctx.document.getElementById=k=>ids.has(k)?el(k):null;ctx.document.hidden=true;
  for(const a of areas)el('card-'+a.id).querySelector=()=>({textContent:a.name,href:a.url});
- ctx.Date=class extends Date {constructor(...args){super(...(args.length?args:['2026-12-21T16:00Z']))}};
+ ctx.Date=class extends Date {constructor(...args){super(...(args.length?args:['2026-12-22T16:00Z']))}};
  const sel=el('area-select');sel.value='boyne';run(read('winter.js'));
  assert.match(el('winter-highlights').innerHTML,/Boyne Mountain/);
  for(const a of areas){
@@ -334,4 +334,70 @@ test('Christmas alerts and Forbush rain closure appear on cards and retire on ro
  for(const id of ['nubs','shanty']){assert.match(card(id),/Closed today · Christmas Day/);assert.doesNotMatch(card(id),/runs.*open|lifts open/);}
  now='2026-12-27T05:00Z';assert.match(card('shanty'),/weather permitting; not confirmed/);assert.doesNotMatch(card('nubs'),/Christmas Day/);
  now='2026-12-28T05:00Z';assert.doesNotMatch(card('shanty'),/Opening target|Christmas Day/);assert.doesNotMatch(card('forbush'),/240 loop|rain closure/);
+});
+
+test('Caberfae announcement preserves actual counters and separates planned terrain and hours',()=>{
+ const {parse}=require(path.join(dir,'api/reports.js')), now=Date.parse('2026-12-23T17:00Z');
+ const counters='Today’s Date: DECEMBER 22, 2026 LIFTS OPEN – 0/5 SLOPES OPEN – 0/27 SNOW BASE – 0″ SURFACE – Snowmaking in Progress';
+ const notice='Our slopes will be opening this Saturday, December 26th. We hope to have the majority of North &amp; East Peak open for skiing and riding on the 26th. This would potentially be 3 chairlifts and one surface lift. South Peak will not be open when we open on the 26th. Lifts will be spinning 10 am to 8 pm from Dec 26th through Jan 2nd.';
+ const r=parse('caberfae',counters+' '+notice,now);
+ assert.equal(r.date,'2026-12-22');
+ assert.equal(r.headline,'0 of 27 runs · 0 of 5 lifts open');
+ assert.equal(r.making,'In progress');
+ assert.equal(r.openingPlan.date,'2026-12-26');
+ assert.equal(r.openingPlan.hoursThrough,'2027-01-02');
+ assert.equal(r.openingPlan.hours,'10 a.m.–8 p.m.');
+ assert.match(r.openingPlan.terrain,/not confirmed. South Peak closed/);
+ assert.equal(parse('caberfae',counters+' '+notice.replace('December 26th','December 27th'),now).openingPlan,undefined);
+ assert.equal(parse('caberfae',counters.replace('DECEMBER 22','DECEMBER 24')+' '+notice,now),undefined);
+ assert.equal(parse('caberfae',counters.replace('0/27','28/27')+' '+notice,now),undefined);
+ assert.equal(parse('caberfae',counters.replace('0/5','3/5').replace('0/27','7/27').replace('DECEMBER 22','DECEMBER 26'),Date.parse('2026-12-26T17:00Z')).headline,'7 of 27 runs · 3 of 5 lifts open');
+});
+test('Caberfae opening and holiday hours render separately and expire at Detroit midnight',async()=>{
+ const {ctx,el,run}=fake(),ids=['area-select','card-caberfae','resort-report','report-caberfae','winter-highlights'];
+ ctx.document.getElementById=k=>ids.includes(k)?el(k):null;
+ el('card-caberfae').querySelector=()=>({textContent:'Caberfae Peaks',href:'https://caberfaepeaks.com/snow-report/'});
+ el('area-select').value='caberfae';
+ let now='2026-12-23T16:00Z',reports={};
+ ctx.Date=class extends Date{constructor(...args){super(...(args.length?args:[now]))}};
+ ctx.fetch=async()=>({ok:true,json:async()=>({checked:now,reports})});
+ let refresh;ctx.setInterval=fn=>{refresh=fn};
+ run(read('winter.js'));await new Promise(resolve=>setImmediate(resolve));
+ const surfaces=()=>[el('resort-report').innerHTML,el('report-caberfae').innerHTML];
+ for(const html of surfaces()){
+   assert.match(html,/Opening scheduled · Dec 26, 2026 · 10 a.m.–8 p.m. ET through Jan 2/);
+   assert.match(html,/South Peak closed at opening/);
+   assert.match(html,/Resort report · Dec 22, 2026.*0 of 27 runs · 0 of 5 lifts open/);
+   assert.doesNotMatch(html,/4 of 5 lifts open/);
+ }
+ now='2026-12-26T04:59:00Z';el('area-select').change();assert.match(surfaces()[0],/Opening scheduled/);
+ now='2026-12-26T05:00:00Z';el('area-select').change();
+ for(const html of surfaces()){assert.match(html,/Scheduled opening today/);assert.doesNotMatch(html,/0 of 27/);}
+ now='2027-01-03T04:59:00Z';el('area-select').change();
+ for(const html of surfaces()){assert.match(html,/Scheduled · Jan 2, 2027 · 10 a.m.–8 p.m./);assert.doesNotMatch(html,/Scheduled opening today|South Peak/);}
+ now='2027-01-03T05:00:00Z';el('area-select').change();
+ for(const html of surfaces())assert.doesNotMatch(html,/Opening scheduled|Scheduled opening today|10 a.m.–8 p.m./);
+ now='2026-12-26T17:00:00Z';reports={caberfae:{date:'2026-12-26',headline:'7 of 27 runs · 3 of 5 lifts open'}};
+ await refresh();
+ for(const html of surfaces()){assert.match(html,/7 of 27 runs · 3 of 5 lifts open/);assert.doesNotMatch(html,/Scheduled opening today|South Peak/);}
+});
+test('Ogemaw caution is dated and separate from DNR layer counts, including empty and unavailable feeds',async()=>{
+ const {ctx,el,run}=load('index');
+ const other={use:'Nonmotorized',trail:'Path',county:'Otsego',status:'closed',comment:'Bridge'};
+ for(const [reports,label] of [[{},'Live feed unavailable'],[{closures:[]},'Partial DNR data'],[{closures:[],reroutes:[]},'No records returned'],[{closures:[other],reroutes:[]},'1 DNR notice']]){
+   ctx.fetch=async()=>({ok:true,json:async()=>({reports,checked:reviewTime})});
+   await run('fetchTrailClosures().then(renderTrails)');
+   assert.equal(el('trails-badge').textContent,label);
+   const html=el('trails-body').innerHTML;
+   const caution=html.split('id="ogemaw-status-caution"')[1];
+   assert.match(caution,/Status unconfirmed · reviewed Dec 23, 2026/);
+   assert.match(caution,/snowmobile and nonmotorized Trail 222, the Ogemaw Hills ORV Route and the Midland-to-Mackinaw Boy Scout Trail/);
+   assert.match(caution,/not confirmation of reopening/);
+   assert.match(caution,/DNRTrailsOPENDATA\/FeatureServer\/0\/query/);
+ }
+ const notice=read('snowmobiling.html').split('id="ogemaw-status-caution"')[1].split('</p>')[0];
+ assert.match(notice,/VERIFY · Snowmobile Trail 222 · Ogemaw County/);
+ assert.match(notice,/Dec 23, 2026.*does not confirm the snowmobile segment has reopened/);
+ assert.match(notice,/DNRTrailsOPENDATA\/FeatureServer\/0\/query/);
+ assert.doesNotMatch(notice,/closed-badge/);
 });

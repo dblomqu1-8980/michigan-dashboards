@@ -2222,7 +2222,16 @@ function renderTrails(data){
         </div>
       </div>`).join('')+`</div></details>`
     :`<div style="color:var(--muted);font-size:13px;margin-bottom:14px;">No records returned by the live map. This does not confirm that trails are open.</div>`;
-  body.innerHTML=(data?.partial?'<p>One DNR layer is unavailable. Check the map for missing notices.</p>':'')+cHtml+`<div class="src-note">Michigan DNR map records for 26 Northern Lower Michigan counties. Check Forest Service alerts separately for Huron-Manistee roads and crossings.</div>`+linksHtml;
+  // Separate a dated editorial caution from the live DNR layer and its count.
+  const ogemawCaution=`<div id="ogemaw-status-caution" class="trail-closure-item">
+      <div class="tcl-status caution">Verify</div>
+      <div class="tcl-body">
+        <div class="tcl-name">Ogemaw County · Trail 222 / Ogemaw Hills Route</div>
+        <div class="tcl-county">Status unconfirmed · reviewed Dec 23, 2026</div>
+        <div class="tcl-comment">Earlier DNR closure records for snowmobile and nonmotorized Trail 222, the Ogemaw Hills ORV Route and the Midland-to-Mackinaw Boy Scout Trail were absent in the Dec 23 map check. No dated reopening notice was found. This is not confirmation of reopening. Check the current map, club and posted signs before using these segments. <a href="https://gisagodnr.state.mi.us/arcgis/rest/services/DNR/DNRTrailsOPENDATA/FeatureServer/0/query?where=Peninsula%3D%27Lower%20Peninsula%27%20AND%20County%3D%27Ogemaw%27&amp;outFields=*&amp;returnGeometry=false&amp;f=json">DNR closure layer</a> · <a href="https://ohsconline.com/wordpress/index.php/trail-info/conditions/">Ogemaw Hills Snowmobile Club</a></div>
+      </div>
+    </div>`;
+  body.innerHTML=ogemawCaution+(data?.partial?'<p>One DNR layer is unavailable. Check the map for missing notices.</p>':'')+cHtml+`<div class="src-note">Michigan DNR map records for 26 Northern Lower Michigan counties. Check Forest Service alerts separately for Huron-Manistee roads and crossings.</div>`+linksHtml;
 }
 
 // ── Fall color ──
