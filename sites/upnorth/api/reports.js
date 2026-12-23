@@ -130,12 +130,12 @@ function parse(id,html,now=Date.now()){
       // The Dec 22 announcement separates planned opening from actual counters.
       // Only carry these specific plans forward when the dated source repeats them.
       if(date&&date>='2026-12-22'&&date<='2026-12-26'&&
-        /slopes will be opening this Saturday, December 26(?:th)?\b/i.test(t)&&
-        /10 am to 8 pm from Dec 26(?:th)? through Jan 2(?:nd)?\b/i.test(t)){
+        /slopes will be opening this Saturday, December 26(?:\s*th)?\b/i.test(t)&&
+        /10 am to 8 pm from Dec 26(?:\s*th)?\s+through Jan 2(?:\s*nd)?\b/i.test(t)){
         extra.openingPlan={date:'2026-12-26',hoursThrough:'2027-01-02',hours:'10 a.m.–8 p.m.'};
         if(/hope to have the majority of North\s*&\s*East Peak open/i.test(t)&&
           /potentially be 3 chairlifts and one surface lift/i.test(t)&&
-          /South Peak will not be open when we open on the 26(?:th)?\b/i.test(t)){
+          /South Peak will not be open when we open on the 26(?:\s*th)?\b/i.test(t)){
           extra.openingPlan.terrain='Much of North and East Peaks hoped for; up to three chairs and one surface lift, not confirmed. South Peak closed at opening.';
         }
       }

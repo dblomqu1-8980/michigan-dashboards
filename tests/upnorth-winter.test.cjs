@@ -348,6 +348,9 @@ test('Caberfae announcement preserves actual counters and separates planned terr
  assert.equal(r.openingPlan.hoursThrough,'2027-01-02');
  assert.equal(r.openingPlan.hours,'10 a.m.–8 p.m.');
  assert.match(r.openingPlan.terrain,/not confirmed. South Peak closed/);
+ // The operator uses superscript ordinal suffixes in its hours announcement.
+ const markup=notice.replace('Dec 26th through Jan 2nd','Dec 26<sup>th</sup> through Jan 2<sup>nd</sup>');
+ assert.deepEqual(parse('caberfae',counters+' '+markup,now),r);
  assert.equal(parse('caberfae',counters+' '+notice.replace('December 26th','December 27th'),now).openingPlan,undefined);
  assert.equal(parse('caberfae',counters.replace('DECEMBER 22','DECEMBER 24')+' '+notice,now),undefined);
  assert.equal(parse('caberfae',counters.replace('0/27','28/27')+' '+notice,now),undefined);
