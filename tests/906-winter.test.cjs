@@ -99,14 +99,15 @@ test('winter cards retain dated sources and retire old opening details',()=>{
  const elements=new Set(['winter-highlights','ski-body']);
  ctx.document.getElementById=k=>elements.has(k)?el(k):null;
  ctx.document.hidden=true;
- ctx.Date=class extends Date {constructor(...args){super(...(args.length?args:['2026-12-22T16:00Z']))}};
+ ctx.Date=class extends Date {constructor(...args){super(...(args.length?args:['2026-12-24T16:00Z']))}};
  run(read('winter.js'));
- assert.match(el('winter-highlights').innerHTML,/Snowfield/);
+ assert.match(el('winter-highlights').innerHTML,/Closed for skiing · Dec 24, 2026/);
+ assert.match(el('winter-highlights').innerHTML,/Alpenglow reported open/);
  assert.match(el('ski-body').innerHTML,/Natural snow only/);
  assert.equal(el('ski-body').innerHTML.match(/winter-tile/g).length,10);
  ctx.Date=class extends Date {constructor(...args){super(...(args.length?args:['2026-12-30T16:00Z']))}};
  run(read('winter.js'));
- assert.doesNotMatch(el('winter-highlights').innerHTML,/Snowfield|6 of 17/);
+ assert.doesNotMatch(el('winter-highlights').innerHTML,/Snowfield|Alpenglow|8 of 17|Closed Dec 24/);
 });
 test('unrecognized API groups and locations cannot trigger external fetch',async()=>{
  for(const api of ['reports','nws']){
@@ -205,11 +206,11 @@ test('holiday notices switch at local midnight and never convert snowmaking or p
  for(const a of load('ski').run('AREAS'))el('card-'+a.id).querySelector=()=>({textContent:a.name,href:a.url});
  sel.value='marquette';run(read('winter.js'));
  const card=id=>{sel.value=id;sel.change();return el('resort-report').innerHTML};
- assert.match(card('marquette'),/Closed Dec 25/);assert.match(card('marquette'),/Snowfield Chairlift/);
+ assert.match(card('marquette'),/Scheduled · Dec 22, 2026 · 10 a.m.–8 p.m. ET/);assert.doesNotMatch(card('marquette'),/Closed for skiing|Resort report · Dec 23/);
  assert.match(card('swedetown'),/bare spots/);
  assert.match(card('snowriver'),/Jackson Creek Summit only/);
- assert.match(card('snowriver'),/4 of 53/);
- assert.match(card('pine'),/target · Dec 26/);assert.doesNotMatch(card('pine'),/runs open/);
+ assert.doesNotMatch(card('snowriver'),/5 of 53|Alpenglow reported open/);
+ assert.doesNotMatch(card('pine'),/runs open|Resort-announced opening day/);
  assert.match(card('bohemia'),/target · Dec 29/);assert.doesNotMatch(card('bohemia'),/Snowmaking reported/);
  assert.match(card('ripley'),/Closed for skiing/);
  assert.match(card('zion'),/Opening unconfirmed/);
@@ -225,10 +226,14 @@ test('holiday notices switch at local midnight and never convert snowmaking or p
  assert.match(card('brule'),/3 of 11 lifts listed open/);
  assert.match(card('powderhorn'),/0 of 47 trails listed open/);
  assert.match(card('powderhorn'),/Opening scheduled · Dec 26/);
- assert.match(card('snowriver'),/4 of 53/);
+ assert.match(card('snowriver'),/5 of 53/);assert.match(card('snowriver'),/Alpenglow reported open/);
  assert.match(el('winter-highlights').innerHTML,/Closed for skiing/);
  now='2026-12-24T16:00Z';
- assert.match(card('marquette'),/weather dependent/);
+ assert.match(card('marquette'),/Closed for skiing · Dec 24, 2026/);
+ assert.match(card('marquette'),/Closed Dec 24 to protect the snow base. Closed Dec 25. Dec 26 lifts scheduled for 9 a.m.–9 p.m. ET, weather permitting/);
+ assert.doesNotMatch(card('marquette'),/10 a.m.–3 p.m./);
+ assert.match(card('pine'),/Resort-announced opening day · Dec 26/);assert.match(card('pine'),/pinemountainresort.com\/skiing\//);
+ assert.match(card('abr'),/Trails closed Dec 23 due to rain. Reopening unconfirmed/);
  assert.doesNotMatch(card('marquette'),/Snowfield Chairlift/);
  assert.match(card('norway'),/Scheduled · Dec 24, 2026 · 10 a.m.–4 p.m. CT/);
  assert.match(card('swedetown'),/Reopening unconfirmed/);
@@ -244,7 +249,8 @@ test('holiday notices switch at local midnight and never convert snowmaking or p
  assert.match(card('bohemia'),/Opening target · Dec 29, weather permitting/);
  assert.doesNotMatch(card('bohemia'),/runs open|lifts open/);
  now='2026-12-27T06:00Z';
- for(const k of ['powderhorn','pine'])assert.doesNotMatch(card(k),/Opening (?:target|scheduled)/);
+ for(const k of ['powderhorn','pine'])assert.doesNotMatch(card(k),/Opening (?:target|scheduled)|Resort-announced opening day/);
+ assert.doesNotMatch(card('abr'),/Reopening unconfirmed/);
  now='2026-12-30T06:00Z';
  assert.doesNotMatch(card('bohemia'),/Opening target/);
  now='2027-01-01T16:00Z';
@@ -288,4 +294,49 @@ test('weather closures and yearless reports remain dated across the holiday roll
  const powder='Groomers Report 12/22/26 Big Powderhorn will open for the season on Saturday, December 26 0/9 Open Lifts 0/47 Open Trails';
  const p=parse('powderhorn',powder,now);assert.equal(p.openingTarget,'2026-12-26');assert.equal(p.headline,'0 of 47 trails listed open');assert.equal(p.liftHeadline,'0 of 9 lifts listed open');
  assert.ok(!parse('powderhorn','0/9 Open Lifts 0/47 Open Trails',now));
+});
+
+test('Marquette revised schedule heading and empty terrain are valid dated closures, not feed failures',()=>{
+ const {parse}=require(path.join(dir,'api/reports.js'));
+ const raw='12/23/2026 The Mountain Shop is open 10 AM – 3 PM. Today’s Detail ● Hours: Closed to preserve the snow base ● Open Terrain: ● Surface Conditions: Groomed machine-made snow Operating Schedule now through the 27th, weather dependent: 𝘞𝘦𝘥𝘯𝘦𝘴𝘥𝘢𝘺, 12/23: CLOSED due to weather 𝘛𝘩𝘶𝘳𝘴𝘥𝘢𝘺, 12/24: CLOSED due to weather 𝘍𝘳𝘪𝘥𝘢𝘺, 12/25: CLOSED– Merry Christmas! 𝘚𝘢𝘵𝘶𝘳𝘥𝘢𝘺, 12/26: 9am–9pm';
+ const now=Date.parse('2026-12-24T16:00Z');
+ const r=parse('marquette',raw,now);
+ assert.equal(r.date,'2026-12-23');
+ assert.equal(r.closedToday,true);
+ assert.deepEqual(r.closedDates,['2026-12-23','2026-12-24','2026-12-25']);
+ assert.equal(r.headline,'Closed for the day');assert.equal(r.trails,undefined);
+ assert.equal(parse('marquette','12/24/2026 Today’s Detail ● Hours: Closed to preserve the snow base ● Open Terrain:',now).closedToday,true);
+ assert.equal(parse('marquette','12/24/2026 Shop Hours: Closed. Today’s Detail ● Hours: 9–4 ● Open Terrain: Snowfield Chairlift servicing Snowfield run ● Surface Conditions: Snow',now).closedToday,undefined);
+ assert.equal(parse('marquette','12/24/2026 Today’s Detail ● Hours: 9–4 ● Open Terrain: Snowfield Chairlift servicing Snowfield run ● Surface Conditions: Snow Operating Schedule now through the 27th: Friday, 12/25: CLOSED',now).closedToday,undefined);
+});
+test('Snowriver names actual dated terrain separately from the holiday forecast',()=>{
+ const {parse}=require(path.join(dir,'api/reports.js')),now=Date.parse('2026-12-24T16:00Z');
+ const forecast='Alpenglow is now open! Jackson Creek Summit holiday outlook. Snowriver | December 23';
+ const raw=forecast+' Jackson Creek Summit will be open today 9am–4pm. Alpenglow is now open! Snowmaking will continue as conditions allow. Lifts 0 /10 Primary Trails 5 /53';
+ const r=parse('snowriver',raw,now);
+ assert.equal(r.date,'2026-12-23');assert.equal(r.headline,'5 of 53 primary trails listed');
+ assert.match(r.openingNote,/Alpenglow reported open at Jackson Creek Summit/);
+ assert.equal(r.making,'Planned as conditions allow');
+ assert.equal(parse('snowriver',forecast+' Jackson Creek Summit may open Alpenglow. Lifts 0 /10 Primary Trails 5 /53',now).openingNote,undefined);
+ assert.equal(parse('snowriver',forecast+' Jackson Creek Summit will be open. Lifts 0 /10 Primary Trails 5 /53',now).openingNote,undefined);
+});
+test('fresh same-day Marquette terrain supersedes a reviewed closure; a newer explicit closure supersedes scheduled hours',async()=>{
+ const {ctx,run,el}=fake();
+ const ids=['winter-highlights','ski-body','area-select','resort-report','card-marquette'];
+ ctx.document.getElementById=k=>ids.includes(k)?el(k):null;
+ const sel=el('area-select');sel.value='marquette';
+ el('card-marquette').querySelector=()=>({textContent:'Marquette Mountain',href:'https://www.marquettemountain.com/'});
+ let stamp='2026-12-24T17:00Z', reports={marquette:{date:'2026-12-24',headline:'Snowfield Chairlift servicing Snowfield run',closedDates:['2026-12-25']}};
+ ctx.Date=class extends Date{constructor(...args){super(...(args.length?args:[stamp]))}};
+ ctx.fetch=async()=>({ok:true,json:async()=>({checked:stamp,reports})});
+ let refresh;
+ ctx.setInterval=fn=>{refresh=fn};
+ run(read('winter.js'));await new Promise(r=>setImmediate(r));
+ assert.match(el('resort-report').innerHTML,/Snowfield Chairlift/);
+ assert.doesNotMatch(el('resort-report').innerHTML,/Closed for skiing|Closed Dec 24/);
+ assert.match(el('winter-highlights').innerHTML,/Snowfield Chairlift/);
+ stamp='2026-12-26T16:00Z';reports={marquette:{date:'2026-12-26',headline:'Closed for the day',closedToday:true,closedDates:['2026-12-26']}};
+ await refresh();
+ assert.match(el('resort-report').innerHTML,/Closed for skiing · Dec 26, 2026/);
+ assert.doesNotMatch(el('resort-report').innerHTML,/Scheduled ·|Snowfield Chairlift/);
 });

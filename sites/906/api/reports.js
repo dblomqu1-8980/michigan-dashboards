@@ -87,7 +87,9 @@ function parse(id,html,now=Date.now()){
     if(!date)return;
     // The report's terrain belongs to its bulletin date. An explicit future
     // closure in the operating schedule is a separate, date-specific fact.
-    const schedule=t.split(/Operating Schedule for the following \d+ Days/i)[1]||'';
+    // The operator changes the schedule heading as the holiday approaches.
+    // Date-specific CLOSED entries belong to the schedule, not the bulletin day.
+    const [detail,schedule='']=t.split(/\bOperating Schedule\b/i,2);
     const closedDates=[];
     for(const m of schedule.matchAll(/\b(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday),?\s+(\d{1,2})\/(\d{1,2})\s*:\s*CLOSED\b/gi)){
       let day=date.slice(0,4)+'-'+m[1].padStart(2,'0')+'-'+m[2].padStart(2,'0');
@@ -95,9 +97,10 @@ function parse(id,html,now=Date.now()){
       if(Number.isFinite(Date.parse(day))&&new Date(day).toISOString().slice(0,10)===day&&Date.parse(day)-Date.parse(date)<=14*86400000)closedDates.push(day);
     }
     const extra=closedDates.length?{closedDates}:{};
+    const currentDetail=detail.split(/\bToday[’']s Detail\b/i).at(-1);
     const terrain=t.match(/Open Terrain\s*:\s*([A-Za-z0-9 ,&'’./()–-]{2,120}?)(?=\s*(?:[●•]|Surface Conditions|Lift Tickets|Snowmaking|Hours:|$))/i)?.[1];
     const base=t.match(/\bBase\s*:\s*(\d{1,3})\s*["”]?\s*[-–]\s*(\d{1,3})\s*["”]/i);
-    if(/\bclosed (?:today|for the day)\b/i.test(t.slice(0,400))||closedDates.includes(date))return {date,headline:'Closed for the day',...extra,closedToday:true};
+    if(/\bclosed (?:today|for the day)\b/i.test(detail.slice(0,400))||/(?:^|[●•]\s*|\b\d{1,2}\/\d{1,2}\/(?:20)?\d{2}\s+)Hours\s*:\s*Closed\b/i.test(currentDetail.trim())||closedDates.includes(date))return {date,headline:'Closed for the day',...extra,closedToday:true};
     if(terrain)return {date,headline:terrain,trails:/groomed machine[- ]made snow/i.test(t)?'Groomed machine-made snow':null,base:base?base[1]+'–'+base[2]+' in':null,...extra};
     if(closedDates.length)return {date,headline:'Check current terrain',...extra};
   }
@@ -137,7 +140,12 @@ function parse(id,html,now=Date.now()){
     const day=t.match(/Snowriver\s*\|\s*([A-Za-z]+ \d{1,2}\b(?:, 20\d\d)?)/i);
     const date=day&&dateFrom(day[1],zone,now,true);
     const n=t.match(/(?:Primary Trails|Trails Primary)\s*(\d{1,2})\s*\/\s*53\b/i);
-    if(date&&n&&+n[1]<=53)return {date,headline:n[1]+' of 53 primary trails listed',making:/snowmaking will continue as conditions allow/i.test(t)?'Planned as conditions allow':null};
+    if(date&&n&&+n[1]<=53){
+      // Only use the dated daily bulletin. The preceding holiday outlook is a projection.
+      const daily=t.slice(day.index+day[0].length).split(/\b(?:Lifts|Primary Trails|Trails Primary)\s*\d/i,1)[0];
+      const alpenglow=/\bJackson Creek Summit\b/i.test(daily)&&/\bAlpenglow is now open[!.]/i.test(daily);
+      return {date,headline:n[1]+' of 53 primary trails listed',making:/snowmaking will continue as conditions allow/i.test(daily)?'Planned as conditions allow':null,...(alpenglow?{openingNote:'Alpenglow reported open at Jackson Creek Summit.'}:{})};
+    }
   }
   if(id==='powderhorn'){
     const bulletin=t.match(/Groomers Report\s+(\d{1,2}\/\d{1,2}\/(?:20\d\d|\d\d))\b/i);
