@@ -317,24 +317,11 @@
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 16px;
-      transition: border-color .15s, transform .15s;
       display: flex; flex-direction: column;
     }
-    .gear-card:hover { border-color: var(--accent); transform: translateY(-2px); }
     .gear-icon { font-size: 28px; margin-bottom: 10px; }
     .gear-name { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
-    .gear-why  { font-size: 12px; color: var(--muted); margin-bottom: 12px; flex: 1; }
-    .gear-link {
-      display: inline-block;
-      background: var(--accent);
-      color: #fff;
-      padding: 6px 12px;
-      border-radius: 6px;
-      font-size: 11px;
-      font-weight: 700;
-      text-align: center;
-    }
-    .gear-link:hover { filter: brightness(1.15); }
+    .gear-why  { font-size: 12px; color: var(--muted); margin-bottom: 0; flex: 1; }
 
     /* ── Where to stay ── */
     .stay-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
@@ -547,45 +534,32 @@
     </div>
   </div>
 
-  <!-- ═══ GEAR / AFFILIATE ═══ -->
+  <!-- ═══ GEAR CHECKLIST ═══ -->
   <div class="plan-section">
     <div class="section-eyebrow">Trail Essentials</div>
-    <h2 class="section-title">Gear that saves UP riding trips</h2>
+    <h2 class="section-title">Mountain Biking Packing Checklist</h2>
     <p class="section-lead">The UP is remote — the nearest bike shop can be an hour away and cell coverage in the Keweenaw is spotty. Ride self-sufficient.</p>
 
-    <div class="affiliate-disclosure">
-      <strong>Disclosure:</strong> As an Amazon Associate, 906 Travel Dashboard earns from qualifying purchases.
-      Links open on Amazon at no extra cost to you.
-    </div>
-
-    <!-- AFFILIATE TODO (Dan): these are Amazon search links with your tag. When you've picked
-         specific products, swap in direct /dp/ASIN links like the waterfalls page uses.
-         Longer term: apply at avantlink.com for REI / Jenson USA / Competitive Cyclist —
-         5-10% commissions vs Amazon's ~3% on sporting goods. -->
     <div class="gear-grid">
       <div class="gear-card">
         <div class="gear-icon">🔧</div>
         <div class="gear-name">Tubeless Plug Kit</div>
-        <div class="gear-why">RAMBA and Copper Harbor rock eats tires. A bacon-strip plug kit turns a ride-ending slash into a 2-minute fix. Non-negotiable up here.</div>
-        <a class="gear-link" href="https://www.amazon.com/s?k=tubeless+bike+tire+plug+repair+kit&tag=blomblog-20" target="_blank" rel="nofollow sponsored noopener">View on Amazon →</a>
+        <div class="gear-why">Rocky trails can puncture tires. If you ride tubeless, carry a compatible plug kit, pump and spare tube.</div>
       </div>
       <div class="gear-card">
         <div class="gear-icon">🎒</div>
         <div class="gear-name">Hip Pack + Water</div>
-        <div class="gear-why">Most UP trailheads have no water. A 1.5L hip pack covers a 2-hour loop; bring a full hydration pack for RAMBA epics.</div>
-        <a class="gear-link" href="https://www.amazon.com/s?k=mtb+hip+pack+hydration&tag=blomblog-20" target="_blank" rel="nofollow sponsored noopener">View on Amazon →</a>
+        <div class="gear-why">Carry enough water and a snack for your planned ride. Do not count on finding drinking water at a remote trailhead.</div>
       </div>
       <div class="gear-card">
         <div class="gear-icon">🦟</div>
-        <div class="gear-name">Picaridin Bug Spray</div>
-        <div class="gear-why">Stable-fly and mosquito season (June–August) is real, especially near the lake. 20% picaridin works and won't melt your grips like DEET.</div>
-        <a class="gear-link" href="https://www.amazon.com/dp/B0D5QRXBS4?tag=blomblog-20" target="_blank" rel="nofollow sponsored noopener">View on Amazon →</a>
+        <div class="gear-name">Insect Repellent</div>
+        <div class="gear-why">Bring insect repellent for buggy rides, particularly near the lakes and in early summer. Follow the product label.</div>
       </div>
       <div class="gear-card">
         <div class="gear-icon">🧰</div>
         <div class="gear-name">Multi-tool w/ Chain Breaker</div>
-        <div class="gear-why">Snap a chain 8 miles deep on the Marji course and you'll walk out in the dark without one. Get a tool with a chain breaker and spare quick link.</div>
-        <a class="gear-link" href="https://www.amazon.com/s?k=bike+multi+tool+chain+breaker&tag=blomblog-20" target="_blank" rel="nofollow sponsored noopener">View on Amazon →</a>
+        <div class="gear-why">Carry a multi-tool with a compatible chain breaker and spare quick link for trails far from bike shops.</div>
       </div>
     </div>
   </div>

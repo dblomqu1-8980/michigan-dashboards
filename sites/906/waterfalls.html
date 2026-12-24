@@ -235,7 +235,7 @@
     }
     .wf-map-btn:hover { filter: brightness(1.15); }
 
-    /* ── Plan Your Visit / Affiliate ── */
+    /* ── Plan Your Visit / Checklist ── */
     .plan-section {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -243,39 +243,17 @@
       padding: 28px;
       margin-top: 32px;
     }
-    .affiliate-disclosure {
-      font-size: 11px;
-      color: var(--muted);
-      background: rgba(26,111,196,0.08);
-      border: 1px solid rgba(26,111,196,0.2);
-      padding: 8px 12px;
-      border-radius: 8px;
-      margin-bottom: 20px;
-    }
     .gear-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
     .gear-card {
       background: var(--surf2);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 16px;
-      transition: border-color .15s, transform .15s;
       display: flex; flex-direction: column;
     }
-    .gear-card:hover { border-color: var(--accent); transform: translateY(-2px); }
     .gear-icon { font-size: 28px; margin-bottom: 10px; }
     .gear-name { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
-    .gear-why  { font-size: 12px; color: var(--muted); margin-bottom: 12px; flex: 1; }
-    .gear-link {
-      display: inline-block;
-      background: var(--accent);
-      color: #fff;
-      padding: 6px 12px;
-      border-radius: 6px;
-      font-size: 11px;
-      font-weight: 700;
-      text-align: center;
-    }
-    .gear-link:hover { filter: brightness(1.15); }
+    .gear-why  { font-size: 12px; color: var(--muted); margin-bottom: 0; flex: 1; }
 
     /* ── FAQ (SEO gold) ── */
     .faq-section { margin-top: 32px; }
@@ -408,42 +386,32 @@
   <!-- ═══ WATERFALL GRID ═══ -->
   <div class="wf-grid" id="wf-grid"></div>
 
-  <!-- ═══ PLAN YOUR VISIT / AFFILIATE ═══ -->
+  <!-- ═══ PLAN YOUR VISIT / CHECKLIST ═══ -->
   <div class="plan-section">
     <div class="section-eyebrow">Plan Your Visit</div>
-    <h2 class="section-title">Gear that makes UP waterfall trips better</h2>
-    <p class="section-lead">Built up after years of UP adventures. These are the items I'd actually bring — bug spray in June isn't optional, and a Michigan Recreation Passport pays for itself by the second state park.</p>
-
-    <div class="affiliate-disclosure">
-      <strong>Disclosure:</strong> As an Amazon Associate, 906 Travel Dashboard earns from qualifying purchases.
-      Links open on Amazon at no extra cost to you.
-    </div>
+    <h2 class="section-title">Waterfall Hike Packing Checklist</h2>
+    <p class="section-lead">Prepare for uneven trails, changing weather and limited cell service. Here are some useful items to pack before heading out.</p>
 
     <div class="gear-grid">
       <div class="gear-card">
         <div class="gear-icon">📖</div>
-        <div class="gear-name">UP Waterfall Guidebook</div>
-        <div class="gear-why">Scott Niswander's complete trail guide — maps and directions for 500+ UP waterfalls. Worth the cost on day one.</div>
-        <a class="gear-link" href="https://www.amazon.com/dp/B0CN3XZZ9L?tag=blomblog-20" target="_blank" rel="nofollow sponsored noopener">View on Amazon →</a>
+        <div class="gear-name">Offline Map or Guidebook</div>
+        <div class="gear-why">Download trail maps or bring a paper guide with directions. Check access and current conditions before leaving cell coverage.</div>
       </div>
       <div class="gear-card">
         <div class="gear-icon">🥾</div>
         <div class="gear-name">Waterproof Hiking Boots</div>
-        <div class="gear-why">Most UP trails are wet and root-laced. The Merrell Moab 3 Mid WP is the workhorse — waterproof boots are the difference between a great day and a miserable one.</div>
-        <a class="gear-link" href="https://www.amazon.com/dp/B0C64B38Z8?tag=blomblog-20" target="_blank" rel="nofollow sponsored noopener">View on Amazon →</a>
+        <div class="gear-why">Wear sturdy footwear with good traction for wet, rocky and root-laced trails.</div>
       </div>
       <div class="gear-card">
         <div class="gear-icon">🦟</div>
-        <div class="gear-name">Permethrin + Picaridin Combo</div>
-        <div class="gear-why">UP mosquitoes and black flies are no joke May–August. Treat clothes with Sawyer permethrin, skin with 20% picaridin.</div>
-        <a class="gear-link" href="https://www.amazon.com/dp/B0F29L8XXJ?tag=blomblog-20" target="_blank" rel="nofollow sponsored noopener">Permethrin →</a>
-        &nbsp; <a class="gear-link" href="https://www.amazon.com/dp/B0D5QRXBS4?tag=blomblog-20" target="_blank" rel="nofollow sponsored noopener">Picaridin →</a>
+        <div class="gear-name">Insect Repellent</div>
+        <div class="gear-why">Bring insect repellent and consider protective clothing for summer hikes. Use repellents according to their labels.</div>
       </div>
       <div class="gear-card">
         <div class="gear-icon">📷</div>
-        <div class="gear-name">ND Filter for Waterfall Shots</div>
-        <div class="gear-why">For that silky-water look. The K&amp;F Concept variable ND2-ND400 (67mm) lets you slow shutter speed even in daylight — check your lens thread size.</div>
-        <a class="gear-link" href="https://www.amazon.com/dp/B00JL4INW8?tag=blomblog-20" target="_blank" rel="nofollow sponsored noopener">View on Amazon →</a>
+        <div class="gear-name">Camera or Phone</div>
+        <div class="gear-why">A tripod and compatible neutral-density filter can help with long-exposure photos. Stay on designated trails and overlooks.</div>
       </div>
     </div>
   </div>
@@ -496,10 +464,6 @@
 
 <!-- ═══ JAVASCRIPT ═══ -->
 <script>
-// ═══ AFFILIATE CONFIG ═══
-// Replace 'blomblog-20' globally with your Amazon Associates tracking ID
-// once your account is approved (typically 24-48 hours after signup).
-
 // ═══ WATERFALL DATA ═══
 // 12 hand-curated UP waterfalls with all metadata.
 // To swap photos: replace the `img` URL with your own image path or Unsplash URL.
