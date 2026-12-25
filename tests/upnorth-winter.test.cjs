@@ -329,10 +329,14 @@ test('Christmas alerts and Forbush rain closure appear on cards and retire on ro
  assert.match(card('forbush'),/240 loop/);assert.match(el('report-forbush').innerHTML,/Planned rain closure/);
  assert.match(read('ski.html'),/a.type==='downhill'\|\|a.id==='forbush'/);
  now='2026-12-23T05:00Z';assert.match(card('forbush'),/Scheduled closed today/);assert.doesNotMatch(card('forbush'),/240 loop/);
- now='2026-12-24T16:00Z';assert.match(card('forbush'),/Reopening not yet confirmed/);
+ now='2026-12-24T16:00Z';assert.match(card('forbush'),/Closed today · Dec 24, 2026/);assert.match(card('forbush'),/Reopening planned for Dec 26/);
  now='2026-12-25T05:00Z';
  for(const id of ['nubs','shanty']){assert.match(card(id),/Closed today · Christmas Day/);assert.doesNotMatch(card(id),/runs.*open|lifts open/);}
- now='2026-12-27T05:00Z';assert.match(card('shanty'),/weather permitting; not confirmed/);assert.doesNotMatch(card('nubs'),/Christmas Day/);
+ assert.match(card('nubs'),/Lifts scheduled to resume Dec 26 · 9 a\.m\.–4:30 p\.m\. ET · limited terrain/);
+ assert.match(card('forbush'),/Closed today · Dec 25, 2026/);assert.match(el('report-forbush').innerHTML,/Dec 23 trail bulletin/);
+ now='2026-12-26T05:00Z';assert.match(card('forbush'),/Reopening planned · Dec 26, 2026/);assert.match(card('forbush'),/grooming and open loops not yet confirmed/);assert.doesNotMatch(card('forbush'),/240 loop|Closed today/);
+ assert.match(card('nubs'),/Scheduled · Dec 26, 2026 · 9 a\.m\.–4:30 p\.m\. ET/);assert.match(card('nubs'),/actual open runs and lifts not confirmed/);assert.doesNotMatch(card('nubs'),/4 runs · 2 lifts open|Closed today/);
+ now='2026-12-27T05:00Z';assert.doesNotMatch(card('forbush'),/Reopening planned|Dec 23 trail bulletin/);assert.doesNotMatch(card('nubs'),/Dec 25 bulletin|limited terrain planned|9 a\.m\.–4:30 p\.m\./i);assert.match(card('shanty'),/weather permitting; not confirmed/);assert.doesNotMatch(card('nubs'),/Christmas Day/);
  now='2026-12-28T05:00Z';assert.doesNotMatch(card('shanty'),/Opening target|Christmas Day/);assert.doesNotMatch(card('forbush'),/240 loop|rain closure/);
 });
 
@@ -403,4 +407,33 @@ test('Ogemaw caution is dated and separate from DNR layer counts, including empt
  assert.match(notice,/Dec 23, 2026.*does not confirm the snowmobile segment has reopened/);
  assert.match(notice,/DNRTrailsOPENDATA\/FeatureServer\/0\/query/);
  assert.doesNotMatch(notice,/closed-badge/);
+});
+
+
+test('Dec 25 Crystal report and Nub’s reopening plan appear across panels and honor newer reports',async()=>{
+ const {ctx,el,run}=fake(), ids=['area-select','card-crystal','card-nubs','card-forbush','report-crystal','report-nubs','report-forbush','resort-report','winter-highlights'];
+ ctx.document.getElementById=k=>ids.includes(k)?el(k):null;
+ for(const id of ['crystal','nubs','forbush'])el('card-'+id).querySelector=()=>({textContent:id,href:'https://example.com'});
+ let now='2026-12-25T12:42:00Z';ctx.Date=class extends Date{constructor(...args){super(...(args.length?args:[now]))}};
+ const sel=el('area-select');sel.value='crystal';
+ const reports={crystal:{date:'2026-12-25',headline:'1 of 59 runs · 1 of 8 lifts open',base:'0-15 in',xcClosed:true},nubs:{date:'2026-12-25',headline:'0 runs · 0 lifts open'}};
+ ctx.fetch=async()=>({ok:true,json:async()=>({checked:now,reports})});
+ run(read('winter.js'));await new Promise(r=>setImmediate(r));
+ const card=id=>{sel.value=id;sel.change();return el('resort-report').innerHTML};
+ for(const html of [card('crystal'),el('report-crystal').innerHTML,el('winter-highlights').innerHTML]){
+   assert.match(html,/1 of 59 runs · 1 of 8 lifts open/);
+   assert.match(html,/Cheers To Lou.*Buck chair/);
+   assert.match(html,/Scheduled · Dec 25, 2026 · noon–9 p\.m\. ET/);
+   assert.match(html,/Snowmaking<\/b> · Planned as weather and conditions permit/);
+ }
+ for(const html of [card('nubs'),el('report-nubs').innerHTML,el('winter-highlights').innerHTML])assert.match(html,/Lifts scheduled to resume Dec 26/);
+ assert.doesNotMatch(card('nubs'),/0 runs · 0 lifts open/);
+ assert.match(card('nubs'),/christmas-day-at-nubs-nob-4/);
+ // A next-day report takes precedence over the reviewed snapshot and plan.
+ now='2026-12-26T05:00:00Z';
+ Object.assign(reports,{crystal:{date:'2026-12-26',headline:'3 of 59 runs · 2 of 8 lifts open'},nubs:{date:'2026-12-26',headline:'5 runs · 3 lifts open'},forbush:{date:'2026-12-26',headline:'Freshly groomed 240 loop'}});
+ ctx.document.hidden=false;run(read('winter.js'));await new Promise(r=>setImmediate(r));
+ assert.match(card('crystal'),/3 of 59 runs · 2 of 8 lifts open/);assert.doesNotMatch(card('crystal'),/noon–9|Cheers To Lou/);
+ assert.match(card('nubs'),/5 runs · 3 lifts open/);assert.doesNotMatch(card('nubs'),/actual open runs and lifts not confirmed|Closed today/);
+ assert.match(card('forbush'),/Freshly groomed 240 loop/);assert.doesNotMatch(card('forbush'),/Reopening planned/);
 });

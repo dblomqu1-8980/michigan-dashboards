@@ -55,6 +55,9 @@
     forbush:{date:'2026-12-19',headline:'240 loop and Linda’s Link · one classic track'},
     xchq:{date:'2026-12-18',headline:'Ungroomed · thin in places'}
   };
+  // Christmas Day mountain report. Keep these named trails and base as a dated snapshot.
+  const crystalChristmas={date:'2026-12-25',headline:'1 of 59 runs · 1 of 8 lifts open',base:'0–15 in',trails:'Cheers To Lou (intermediate) · Buck chair',making:'Planned as weather and conditions permit',xcClosed:true};
+  const nubsChristmasBulletin='https://www.nubsnob.com/christmas-day-at-nubs-nob-4/';
   const today=()=>new Date().toLocaleDateString('en-CA',{timeZone:'America/Detroit'});
   const date=d=>new Date(d+'T12:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
   const age=d=>(Date.parse(today())-Date.parse(d))/86400000;
@@ -62,7 +65,7 @@
   const group=$('harvest-current')?'deer':$('closures')?'sled':'ski';
   let live={},checked='';
   function get(id){
-    const r=live[id], old=reviewed[id];
+    const r=live[id], old=id==='crystal'&&today()>=crystalChristmas.date?crystalChristmas:reviewed[id];
     if(!r||old&&old.date>r.date)return old;
     if(old&&old.date===r.date&&old.headline===r.headline)return {...old,...r};
     return r;
@@ -71,6 +74,8 @@
   function schedule(id,t){
     if(t<'2026-12-21')return '';
     if(id==='boyne'&&t<='2027-01-02')return t<boyneClosure?'9 a.m.–8 p.m.':t===boyneClosure?'':t<'2026-12-26'?'9 a.m.–4:30 p.m.':'9 a.m.–9 p.m.';
+    if(id==='crystal'&&t==='2026-12-25')return 'noon–9 p.m.';
+    if(id==='nubs'&&t==='2026-12-26')return '9 a.m.–4:30 p.m.';
     if(id==='crystal'&&t<='2026-12-24'||id==='nubs'&&t>='2026-12-21'&&t<='2026-12-22')return '9 a.m.–4:30 p.m.';
     return '';
   }
@@ -95,6 +100,11 @@
       const when=t===closure?'Closed today · Christmas Day':'Upcoming closure · Dec 25';
       bits.push('<span class="winter-alert">'+when+'<small>Closed for snowmaking. See resort report.</small></span>');
     }
+    const nubsPlan=id==='nubs'&&t>='2026-12-25'&&t<='2026-12-26';
+    if(nubsPlan&&t==='2026-12-25'){
+      bits.push('<span>Lifts scheduled to resume Dec 26 · 9 a.m.–4:30 p.m. ET · limited terrain (Dec 25 resort bulletin).</span>');
+      if(full)bits.push('<a href="'+nubsChristmasBulletin+'">Dec 25 resort bulletin →</a>');
+    }
     const knownTarget=id==='shanty'&&(!r||r.date<='2026-12-21')?'2026-12-27':null;
     const opening=target||knownTarget;
     if(opening&&t>=r?.date&&t<=opening)bits.push('<span>Opening target · '+date(opening)+' · weather permitting; not confirmed</span>');
@@ -107,14 +117,18 @@
     if(r&&!priorClosure&&age(r.date)>=0&&age(r.date)<=1){
       bits.push('<small>Resort report · '+date(r.date)+'</small><strong>'+esc(r.headline)+'</strong>');
       if(r.base)bits.push('<span>Resort base · '+esc(r.base)+'</span>');
-      if(full&&r.trails)bits.push('<span>'+esc(r.trails)+'</span>');
+      if((full||id==='crystal'&&t===crystalChristmas.date&&r.date===t)&&r.trails)bits.push('<span>'+esc(r.trails)+'</span>');
       if(r.making)bits.push('<span><b>Snowmaking</b> · '+esc(r.making)+'</span>');
       else if(full)bits.push('<span>Snowmaking activity unconfirmed</span>');
     } else {
       bits.push('<small>'+(r?'Last report · '+date(r.date):'Operator information')+'</small><strong>Check current operations</strong>');
       if(r?.making&&age(r.date)<=7)bits.push('<span>Earlier snowmaking · '+esc(r.making)+'</span>');
     }
-    if(hours)bits.push('<span>Scheduled · '+date(t)+' · '+hours+' ET</span>');
+    if(hours)bits.push('<span>Scheduled · '+date(t)+' · '+hours+' ET'+(nubsPlan?' (Dec 25 bulletin)':'')+'</span>');
+    if(nubsPlan&&t==='2026-12-26'){
+      if(!r||r.date<t)bits.push('<span>Limited terrain planned; actual open runs and lifts not confirmed.</span>');
+      if(full)bits.push('<a href="'+nubsChristmasBulletin+'">Dec 25 resort bulletin →</a>');
+    }
     if(planActive&&t>plan.date)bits.push('<span>Scheduled · '+date(t)+' · '+esc(plan.hours)+' ET (through Jan 2; check current operations)</span>');
     if(t>='2026-12-21'&&t<'2026-12-26'&&['treetops','otsego'].includes(id)&&(!r||r.date<='2026-12-21')){
       bits.push('<span>Opening target · Dec 26 · confirm with resort</span>');
@@ -130,9 +144,18 @@
   function nordic(id,href){
     const key=id==='crystalxc'?'crystal':id, r=get(key);
     const checkedNote=checked&&live[key]&&live[key].date===r?.date?'<small>Source checked '+checked+'</small>':'';
-    const t=today(), rain=id==='forbush'&&r?.date==='2026-12-19'&&t>='2026-12-19'&&t<='2026-12-26';
+    const t=today();
+    // The Dec 23 trail bulletin supersedes the Dec 19 rain notice. A planned
+    // reopening is not a grooming or trail availability report.
+    const reopening=id==='forbush'&&(!r||r.date<='2026-12-23')&&t>='2026-12-24'&&t<='2026-12-26';
+    if(reopening){
+      const note=t<'2026-12-26'?'Closed today · '+date(t):'Reopening planned · Dec 26, 2026';
+      const alert=t<'2026-12-26'?'Reopening planned for Dec 26.':'Reopening planned today; grooming and open loops not yet confirmed.';
+      return '<small>Nordic trail report</small><strong>'+note+'</strong><span class="winter-alert">'+alert+' (Dec 23 trail bulletin.)</span>'+checkedNote+'<a href="https://www.nordicskiracer.com/trail-reports.php">Dec 23 trail bulletin →</a><span>Confirm the latest groomed loops and classic tracks before heading out.</span><a href="'+esc(href)+'">Trail information →</a>';
+    }
+    const rain=id==='forbush'&&r?.date==='2026-12-19'&&t>='2026-12-19'&&t<='2026-12-23';
     const note=rain&&t>='2026-12-23'?'Reopening not yet confirmed':r&&age(r.date)>=0&&age(r.date)<=7&&(['xchq','forbush'].includes(id)||r.xcClosed)?date(r.date)+' · '+(['xchq','forbush'].includes(id)?esc(r.headline):'Nordic trails reported closed'):'Grooming date unconfirmed';
-    const alert=rain?'<span class="winter-alert">'+(t<'2026-12-23'?'Planned rain closure · Wed, Dec 23.':t==='2026-12-23'?'Scheduled closed today · rain.':'Dec 23 rain closure was planned; check before traveling.')+' Reopening after rain not confirmed.</span><a href="https://www.skimichigan.org/?p=21464">Dec 19 club bulletin (republished) →</a>':'';
+    const alert=rain?'<span class="winter-alert">'+(t<'2026-12-23'?'Planned rain closure · Wed, Dec 23.':'Scheduled closed today · rain.')+' Reopening after rain not confirmed.</span><a href="https://www.skimichigan.org/?p=21464">Dec 19 club bulletin (republished) →</a>':'';
     return '<small>Nordic trail report</small><strong>'+note+'</strong>'+alert+checkedNote+'<span>Confirm the latest trail grooming and classic tracks before heading out.</span><a href="'+esc(href)+'">Trail information →</a>';
   }
   function sled(){
