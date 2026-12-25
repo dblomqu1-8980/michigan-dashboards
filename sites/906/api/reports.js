@@ -83,7 +83,11 @@ function parse(id,html,now=Date.now()){
     return;
   }
   if(id==='marquette'){
-    const date=dateFrom(t.slice(0,240),zone,now);
+    const header=t.slice(0,240);
+    // Holiday bulletins can cover several dates (e.g. 12/23-24-25/2026).
+    // Date the report by the first day; later days are not terrain reports.
+    const range=header.match(/^(\d{1,2})\/(\d{1,2})(?:\s*[-–]\s*\d{1,2})+\/(20\d{2}|\d{2})\b/);
+    const date=dateFrom(range?range[1]+'/'+range[2]+'/'+range[3]:header,zone,now);
     if(!date)return;
     // The report's terrain belongs to its bulletin date. An explicit future
     // closure in the operating schedule is a separate, date-specific fact.

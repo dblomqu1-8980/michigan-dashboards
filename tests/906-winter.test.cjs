@@ -243,14 +243,26 @@ test('holiday notices switch at local midnight and never convert snowmaking or p
  assert.match(card('norway'),/Closed for skiing/);
  assert.doesNotMatch(card('zion'),/Scheduled ·/);
  assert.doesNotMatch(card('swedetown'),/bare spots/);
+ now='2026-12-25T13:07Z';
+ assert.match(card('abr'),/Dec 25 reopening announced · rolled snow over ice, ungroomed/);
+ assert.match(card('abr'),/\$5 day passes/);
+ assert.match(card('abr'),/thursday-december-24-605-pm/);
+ assert.doesNotMatch(card('abr'),/Reopening unconfirmed|No grooming was reported Dec 23/);
+ assert.match(card('swedetown'),/10 trails groomed by 8:07 a.m. ET/);
+ assert.match(card('swedetown'),/grooming alone does not confirm reopening/);
+ assert.match(el('report-swedetown').innerHTML,/10 trails groomed/);
+ assert.doesNotMatch(card('swedetown'),/Reopening unconfirmed after Dec 23/);
  now='2026-12-26T16:00Z';
+ assert.match(card('abr'),/Partial grooming hoped for Dec 26/);
+ assert.match(card('swedetown'),/Grooming board · Dec 25, 2026/);
  assert.doesNotMatch(card('marquette'),/Closed Dec 25|Snowfield/);
  assert.match(card('ripley'),/9 a.m.–5 p.m. ET/);
  assert.match(card('bohemia'),/Opening target · Dec 29, weather permitting/);
  assert.doesNotMatch(card('bohemia'),/runs open|lifts open/);
  now='2026-12-27T06:00Z';
  for(const k of ['powderhorn','pine'])assert.doesNotMatch(card(k),/Opening (?:target|scheduled)|Resort-announced opening day/);
- assert.doesNotMatch(card('abr'),/Reopening unconfirmed/);
+ assert.doesNotMatch(card('abr'),/Reopening unconfirmed|Partial grooming hoped for Dec 26|Dec 25 reopening announced/);
+ assert.doesNotMatch(card('swedetown'),/10 trails groomed|Reopening unconfirmed|bare spots/);
  now='2026-12-30T06:00Z';
  assert.doesNotMatch(card('bohemia'),/Opening target/);
  now='2027-01-01T16:00Z';
@@ -308,6 +320,16 @@ test('Marquette revised schedule heading and empty terrain are valid dated closu
  assert.equal(parse('marquette','12/24/2026 Today’s Detail ● Hours: Closed to preserve the snow base ● Open Terrain:',now).closedToday,true);
  assert.equal(parse('marquette','12/24/2026 Shop Hours: Closed. Today’s Detail ● Hours: 9–4 ● Open Terrain: Snowfield Chairlift servicing Snowfield run ● Surface Conditions: Snow',now).closedToday,undefined);
  assert.equal(parse('marquette','12/24/2026 Today’s Detail ● Hours: 9–4 ● Open Terrain: Snowfield Chairlift servicing Snowfield run ● Surface Conditions: Snow Operating Schedule now through the 27th: Friday, 12/25: CLOSED',now).closedToday,undefined);
+});
+test('Marquette holiday date range uses first date and explicit closures only',()=>{
+ const {parse}=require(path.join(dir,'api/reports.js'));
+ const raw='12/23-24-25/2026 𝐇𝐨𝐥𝐢𝐝𝐚𝐲 𝐎𝐩𝐞𝐫𝐚𝐭𝐢𝐨𝐧𝐬 𝐔𝐩𝐝𝐚𝐭𝐞: Today’s Detail ● Hours: Closed to preserve the snow base ● Open Terrain: ● Surface Conditions: Groomed machine-made snow Operating Schedule through the 27th, weather dependent: 𝘞𝘦𝘥𝘯𝘦𝘴𝘥𝘢𝘺, 12/23: CLOSED due to weather 𝘛𝘩𝘶𝘳𝘴𝘥𝘢𝘺, 12/24: CLOSED due to weather 𝘍𝘳𝘪𝘥𝘢𝘺, 12/25: CLOSED– Merry Christmas! 𝘚𝘢𝘵𝘶𝘳𝘥𝘢𝘺, 12/26: 9am–9pm';
+ const now=Date.parse('2026-12-25T13:07Z');
+ const r=parse('marquette',raw,now);
+ assert.deepEqual(r,{date:'2026-12-23',headline:'Closed for the day',closedDates:['2026-12-23','2026-12-24','2026-12-25'],closedToday:true});
+ assert.ok(!parse('marquette',raw.replace('12/23-24-25/2026','12/26-27-28/2026'),now));
+ assert.ok(!parse('marquette',raw.replace('12/23-24-25/2026','2/30-31/2026'),now));
+ assert.deepEqual(parse('marquette',raw.replace('12/23-24-25/2026','12/23–24–25/2026'),now),r);
 });
 test('Snowriver names actual dated terrain separately from the holiday forecast',()=>{
  const {parse}=require(path.join(dir,'api/reports.js')),now=Date.parse('2026-12-24T16:00Z');

@@ -122,10 +122,18 @@
   }
   function nordic(id,full=false){
     const r=get(id),t=today(id);
+    // Dated operator announcements are not live terrain or grooming confirmations.
+    if(id==='abr'&&new Date().getTime()>=Date.parse('2026-12-25T00:05:00Z')&&t<='2026-12-26'){
+      const headline=t<'2026-12-26'?'Dec 25 reopening announced · rolled snow over ice, ungroomed':'Partial grooming hoped for Dec 26 · check current conditions';
+      return '<small>Grooming report · Dec 24, 2026</small><strong>'+headline+'</strong>'+(full?'<span>Dec 24 evening bulletin: $5 day passes for non-passholders on Dec 25; partial grooming hoped for Saturday. Confirm actual trail availability before skiing.</span><a href="https://abrtrails.com/blog/thursday-december-24-605-pm/">Dec 24 operator update →</a>':'');
+    }
+    if(id==='swedetown'&&new Date().getTime()>=Date.parse('2026-12-25T13:07:00Z')&&t<='2026-12-26'){
+      return '<small>Grooming board · Dec 25, 2026</small><strong>10 trails groomed by 8:07 a.m. ET</strong>'+(full?'<span>Valley, Tiger, Len’s, Cedar, Birch, Greenstone, Bruce’s Crossing, Powderhouse, Woodland and Lotus. Check individual trail availability and classic tracks; grooming alone does not confirm reopening.</span><a href="https://nordic-pulse.com/ski-areas/US/MI/Swedetown-Ski-Trails">Latest grooming board →</a>':'');
+    }
     if(id==='abr'&&r&&age(r.date,id)>=0&&age(r.date,id)<=3){
       return '<small>Grooming report · '+date(r.date)+'</small><strong>'+esc(r.headline)+'</strong>'+(full?'<span>No grooming was reported Dec 23. Check the latest grooming report before skiing.</span>':'');
     }
-    if(id==='swedetown'&&t>='2026-12-23'&&t<='2026-12-26'){
+    if(id==='swedetown'&&t>='2026-12-23'&&t<='2026-12-25'){
       return '<small>Club report · Dec 21, 2026</small><strong>'+(t==='2026-12-23'?'Closed today to protect snow base':'Reopening unconfirmed after Dec 23 closure')+'</strong>'+(full?'<span>Rain-related closure; check the club’s latest report before skiing.</span>':'');
     }
     if(!r||age(r.date,id)<0||age(r.date,id)>3)return full?'<small>Nordic trail report</small><strong>Grooming date unconfirmed</strong><span>Check the latest skate deck and classic track report before heading out.</span>':'';
