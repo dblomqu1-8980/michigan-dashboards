@@ -437,3 +437,49 @@ test('Dec 25 Crystal report and Nub’s reopening plan appear across panels and 
  assert.match(card('nubs'),/5 runs · 3 lifts open/);assert.doesNotMatch(card('nubs'),/actual open runs and lifts not confirmed|Closed today/);
  assert.match(card('forbush'),/Freshly groomed 240 loop/);assert.doesNotMatch(card('forbush'),/Reopening planned/);
 });
+
+test('Dec 26 report layouts preserve explicit counts, lower bounds and projected openings',()=>{
+ const {parse}=require(path.join(dir,'api/reports.js')),now=Date.parse('2026-12-26T13:00Z');
+ const caberfae='Today’s Date: DECEMBER 26, 2026 LIFTS OPEN &#8211; 2 SLOPES OPEN &#8211; 6 SNOW BASE &#8211; Up to 24&#8243; SURFACE – Machine Groomed DEC 26 – JAN 2 10 AM – 8 PM Smiling Irishman, Shelter, Easy Street, Ski Shop and Lower Canyon are all open with lift service. Hot Dog is open without the Green Mountain Flying Carpet';
+ const c=parse('caberfae',caberfae,now);
+ assert.equal(c.headline,'6 slopes · 2 lifts listed open');assert.equal(c.base,'Up to 24 in');assert.equal(c.hoursPlan.through,'2027-01-02');assert.match(c.trails,/Hot Dog open without carpet/);
+ assert.ok(!parse('caberfae',caberfae.replace('2 SLOPES','36 SLOPES'),now));
+ assert.ok(!parse('caberfae',caberfae.replace('DECEMBER 26','DECEMBER 27'),now));
+ const n=parse('nubs','Date: 12/26/26 Base Depth: up to 20" Lifts Open: 4 Lifts and the Space Worm Number of Runs Open: At least 4 XC Trail System: Closed- not enough snow yet. Night Skiing: Delayed start',now);
+ assert.equal(n.headline,'At least 4 runs · 4 lifts plus Space Worm open');assert.match(n.details,/Nordic trails closed · Night skiing delayed/);
+ assert.ok(!parse('nubs','Date: 12/26/26 Base Depth: 20" Lifts Open: 4 Lifts and the Space Worm',now));
+ const s=parse('shanty','Schuss Mountain December 23, 2026 SCHUSS MOUNTAIN OPENS FOR THE SEASON SUNDAY, DECEMBER 27! Purple Chair and Magic Carpet spinning from 9a to 4:30p on Sunday. Lifts 0 of 7 Trails 0 of 42',now);
+ assert.equal(s.openingTarget,'2026-12-27');assert.match(s.openingDetails,/Purple Chair and Magic Carpet planned/);assert.match(s.headline,/0 of 42 runs/);
+ const f=parse('forbush','Sat, Dec 26, 2026: Other Club The 5k loop open - Other Club Forbush Corner (Frederic, MI) The 2k man-made snow loop is in good shape. Adding another 1.3k to our skiable terrain soon. Open 9 to 5. - Forbush Corner Share! Fri, Dec 25, 2026: Other Club Open 9 to 5',now);
+ assert.equal(f.date,'2026-12-26');assert.match(f.headline,/2 km machine-made loop skiable/);assert.match(f.details,/Additional 1.3 km/);
+ assert.ok(!parse('forbush','Sat, Dec 26, 2026: Another Club The 2k man-made snow loop is in good shape. Open 9 to 5. - Another Club',now));
+ const x='Cross Country Ski Report: Saturday, December 26th | Site name Cross Country Ski Report: Saturday, December 26th The practice field is covered with enough snow. The main trail network will be open for winter hiking.';
+ assert.match(parse('xchq',x,now).headline,/practice field available.*main trails open for winter hiking/);
+ assert.ok(!parse('xchq',x,Date.parse('2026-12-25T13:00Z')));
+ assert.ok(!parse('xchq',x+' Cross Country Ski Report: Friday, December 18th, 2026 ski around in the un-groomed',Date.parse('2026-12-27T13:00Z')));
+});
+
+test('Dec 26 six reviewed corrections render across panels, expire and defer to newer reports',async()=>{
+ const {ctx,el,run}=fake(), names=['caberfae','nubs','treetops','shanty','forbush','xchq'];
+ const ids=['area-select','resort-report','winter-highlights',...names.flatMap(k=>['card-'+k,'report-'+k])];
+ ctx.document.getElementById=k=>ids.includes(k)?el(k):null;
+ for(const id of names)el('card-'+id).querySelector=()=>({textContent:id,href:'https://example.com'});
+ let now='2026-12-26T13:00Z',reports={};
+ ctx.Date=class extends Date{constructor(...args){super(...(args.length?args:[now]))}};
+ ctx.fetch=async()=>({ok:true,json:async()=>({checked:now,reports})});
+ let refresh;ctx.setInterval=fn=>{refresh=fn};
+ const sel=el('area-select');sel.value='caberfae';run(read('winter.js'));await new Promise(r=>setImmediate(r));
+ const select=k=>{sel.value=k;sel.change();return el('resort-report').innerHTML};
+ for(const [id,pattern] of [['caberfae',/6 slopes · 2 lifts listed open/],['nubs',/At least 4 runs · 4 lifts plus Space Worm open/],['treetops',/3 slopes · 2 lifts plus 1 carpet listed open/],['shanty',/Purple Chair and Magic Carpet planned/],['forbush',/2 km machine-made loop skiable/],['xchq',/main trails open for winter hiking/]]){
+   assert.match(select(id),pattern);assert.match(el('report-'+id).innerHTML,pattern);
+ }
+ assert.match(select('caberfae'),/10 a.m.–8 p.m. ET/);assert.doesNotMatch(select('caberfae'),/Scheduled opening today/);
+ assert.match(select('nubs'),/Nordic trails closed · Night skiing delayed/);assert.match(select('treetops'),/9 a.m.–8 p.m. ET/);
+ assert.match(select('forbush'),/Additional 1.3 km/);
+ reports={nubs:{date:'2026-12-26',headline:'6 runs · 5 lifts open'},shanty:{date:'2026-12-26',headline:'Closed for skiing'},xchq:{date:'2026-12-26',headline:'New trail bulletin · check tracks and grooming'}};
+ await refresh();
+ assert.match(select('nubs'),/6 runs · 5 lifts open/);assert.doesNotMatch(select('nubs'),/At least 4 runs/);
+ assert.doesNotMatch(select('shanty'),/Purple Chair/);assert.match(select('xchq'),/main trails open for winter hiking/);
+ now='2026-12-28T05:00Z';assert.doesNotMatch(select('treetops'),/3 slopes|9 a.m.–8 p.m./);assert.doesNotMatch(select('shanty'),/Opening target/);
+ now='2027-01-03T05:00Z';assert.doesNotMatch(select('caberfae'),/10 a.m.–8 p.m./);
+});

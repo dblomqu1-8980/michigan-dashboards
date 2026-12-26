@@ -16,6 +16,7 @@ const sources={
     "crystal": "https://www.crystalmountain.com/ski/cams-conditions/mountain-report",
     "caberfae": "https://caberfaepeaks.com/snow-report/",
     "shanty": "https://www.shantycreek.com/ski/conditions-cams/",
+    "forbush": "https://www.nordicskiracer.com/trail-reports.php",
     "hanson": "https://hansonhills.org/",
     "xchq": "https://www.crosscountryski.com/"
 },
@@ -109,9 +110,10 @@ function parse(id,html,now=Date.now()){
   }
   if(id==='nubs'){
     const date=day(/Date:\s*(\d+\/\d+\/\d{2,4})/i);
-    const lifts=t.match(/Lifts Open:\s*(\d+)/i)?.[1],n=t.match(/Number of Runs Open:\s*(\d+)/i)?.[1];
+    const lifts=t.match(/Lifts Open:\s*(\d+)(?:\s+Lifts and the Space Worm)?/i), runs=t.match(/Number of Runs Open:\s*(At least\s+)?(\d+)/i);
     const base=t.match(/Base Depth:\s*((?:up to )?\d{1,3}(?:\s*[-–]\s*\d{1,3})?)[″"”]/i)?.[1];
-    if(date&&+n<=65&&+lifts<=15)return {date,headline:n+' runs · '+lifts+' lifts open',base:base&&base+' in',
+    if(date&&runs&&lifts&&+runs[2]<=65&&+lifts[1]<=15)return {date,headline:(runs[1]?'At least ':'')+runs[2]+' runs · '+lifts[1]+' lifts'+(/Space Worm/i.test(lifts[0])?' plus Space Worm':'')+' open',base:base&&base+' in',
+      details:[/XC Trail System:\s*Closed/i.test(t)?'Nordic trails closed':null,/Night Skiing:\s*Delayed start/i.test(t)?'Night skiing delayed':null].filter(Boolean).join(' · ')||undefined,
       making:/Snowmaking:\s*At every opportunity/i.test(t)?'Whenever temperatures allow':undefined,
       ...(/with the exception of Christmas Day/i.test(t)&&date.slice(5,7)==='12'?{holidayClosure:date.slice(0,4)+'-12-25'}:{})};
   }
@@ -123,8 +125,8 @@ function parse(id,html,now=Date.now()){
   }
   if(id==='caberfae'){
     const date=day(/Today['’]s Date:\s*([a-z]+ \d{1,2},? 20\d\d)/i);
-    const m=t.match(/LIFTS OPEN\s*[-–:]\s*(\d+)\s*\/\s*(\d+)\s*SLOPES OPEN\s*[-–:]\s*(\d+)\s*\/\s*(\d+)/i);
-    const base=t.match(/SNOW BASE\s*[-–:]\s*(\d{1,3}(?:\s*[-–]\s*\d{1,3})?)/i)?.[1];
+    const m=t.match(/LIFTS OPEN\s*[-–:]\s*(\d+)(?:\s*\/\s*(\d+))?\s*SLOPES OPEN\s*[-–:]\s*(\d+)(?:\s*\/\s*(\d+))?/i);
+    const base=t.match(/SNOW BASE\s*[-–:]\s*((?:up to )?\d{1,3}(?:\s*[-–]\s*\d{1,3})?)/i)?.[1];
     if(m){
       const extra={making:/SURFACE\s*[-–:]\s*Snowmaking in Progress/i.test(t)?'In progress':undefined};
       // The Dec 22 announcement separates planned opening from actual counters.
@@ -139,7 +141,12 @@ function parse(id,html,now=Date.now()){
           extra.openingPlan.terrain='Much of North and East Peaks hoped for; up to three chairs and one surface lift, not confirmed. South Peak closed at opening.';
         }
       }
-      return open(date,m[3],m[4],m[1],m[2],base&&base+' in',extra);
+      if(m[2]&&m[4])return open(date,m[3],m[4],m[1],m[2],base&&base+' in',extra);
+      if(!date||m[2]||m[4]||+m[1]>35||+m[3]>120)return;
+      if(/DEC 26\s*[-–]\s*JAN 2\s+10 AM\s*[-–]\s*8 PM/i.test(t)&&date==='2026-12-26')extra.hoursPlan={through:'2027-01-02',hours:'10 a.m.–8 p.m.'};
+      if(/Smiling Irishman, Shelter, Easy Street, Ski Shop and Lower Canyon are all open with lift service/i.test(t)&&/Hot Dog is open without the Green Mountain Flying Carpet/i.test(t))extra.trails='Smiling Irishman, Shelter, Easy Street, Ski Shop and Lower Canyon have lift service; Hot Dog open without carpet service.';
+      if(/continue to make snow at every opportunity/i.test(t))extra.making='As temperatures allow';
+      return {date,headline:m[3]+' slopes · '+m[1]+' lifts listed open',base:base&&base+' in',...extra};
     }
   }
   if(id==='shanty'){
@@ -153,6 +160,10 @@ function parse(id,html,now=Date.now()){
       if(/making snow every chance|around-the-clock snowmaking|\bMaking Snow\b/i.test(body))extra.making='Continuing as temperatures allow';
       if(/won['’]t be open on Christmas Day/i.test(body)&&date.slice(5,7)==='12')extra.holidayClosure=date.slice(0,4)+'-12-25';
       if(/shooting for Sunday, December 27 to kick off the ski season/i.test(body)&&date==='2026-12-21')extra.openingTarget='2026-12-27';
+      if(date==='2026-12-23'&&/SCHUSS MOUNTAIN OPENS FOR THE SEASON SUNDAY, DECEMBER 27/i.test(body)){
+        extra.openingTarget='2026-12-27';
+        if(/Purple Chair and Magic Carpet spinning from 9a to 4:30p on Sunday/i.test(body))extra.openingDetails='9 a.m.–4:30 p.m. ET; Purple Chair and Magic Carpet planned. Named runs pending.';
+      }
       return open(date,m[3],m[4],m[1],m[2],undefined,extra);
     }
     const date=day(/\b([A-Za-z]+ \d{1,2}, 20\d\d)\s+What a week our snowmaking/i);
@@ -163,8 +174,27 @@ function parse(id,html,now=Date.now()){
     if(date&&/working hard to get our downhill ski slopes ready/i.test(t))return {date,headline:'Downhill opening pending'};
   }
   if(id==='xchq'){
-    const date=day(/Cross Country Ski Report:\s*[a-z]+,\s*([a-z]+ \d{1,2}(?:st|nd|rd|th)?,? 20\d\d)/i);
-    if(date)return {date,headline:/ski around in the un-groomed/i.test(t)?'Ungroomed · thin in places':'New trail bulletin · check tracks and grooming'};
+    const heading=t.match(/Cross Country Ski Report:\s*[a-z]+,\s*([a-z]+ \d{1,2})(?:st|nd|rd|th)?(?:,? (20\d\d))?/i);
+    const date=heading&&dateFrom(heading[1]+(heading[2]?' '+heading[2]:''),zone,now,true);
+    if(!date)return;
+    // Article page repeats its title before the actual heading. Limit to same-date article text.
+    let body=t.slice(heading.index+heading[0].length);
+    const next=body.match(/Cross Country Ski Report:\s*[a-z]+,\s*([a-z]+ \d{1,2})(?:st|nd|rd|th)?(?:,? (20\d\d))?/i);
+    if(next){const nextDate=dateFrom(next[1]+(next[2]?' '+next[2]:''),zone,now,true);body=nextDate===date?body.slice(next.index+next[0].length).split(/Cross Country Ski Report:/i)[0]:body.slice(0,next.index);}
+    if(/practice field is covered with enough snow/i.test(body)&&/main trail network will be open for winter hiking/i.test(body))return {date,headline:'Machine-made practice field available for lessons and demos · main trails open for winter hiking'};
+    return {date,headline:/ski around in the un-groomed/i.test(body)?'Ungroomed · thin in places':'New trail bulletin · check tracks and grooming'};
+  }
+  if(id==='forbush'){
+    // Read only the named operator bulletin under the current dated heading.
+    const sections=[...t.matchAll(/\b(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun),\s*([A-Za-z]+ \d{1,2}, 20\d\d):/g)];
+    for(let i=0;i<sections.length;i++){
+      const head=sections[i],date=dateFrom(head[1].replace(/^([A-Za-z]{3})\b/,m=>({Jan:'January',Feb:'February',Mar:'March',Apr:'April',Jun:'June',Jul:'July',Aug:'August',Sep:'September',Oct:'October',Nov:'November',Dec:'December'}[m]||m)),zone,now);
+      const section=t.slice(head.index+head[0].length,sections[i+1]?.index||t.length);
+      const body=section.match(/Forbush Corner \(Frederic, MI\) ([\s\S]*?) - Forbush Corner(?: Share!)?/i)?.[1];
+      if(!date||!body)continue;
+      if(/2k man-made snow loop is in good shape/i.test(body)&&/Open 9 to 5/i.test(body))return {date,headline:'2 km machine-made loop skiable · 9 a.m.–5 p.m. ET',details:[/another 1\.3k to our skiable terrain soon/i.test(body)?'Additional 1.3 km on Ridge being prepared.':null,/Watch for ice under un-groomed snow/i.test(body)?'Watch for ice under ungroomed snow.':null].filter(Boolean).join(' ')||undefined};
+      return {date,headline:'New trail bulletin · check current conditions'};
+    }
   }
   if(id==='gaylord'){
     const date=day(/Snowmobile Trail Report\s*([a-z]+ \d{1,2},? 20\d\d)/i);
@@ -203,7 +233,14 @@ async function handler(req,res){
     try {
       const r=await fetch(url,{signal:AbortSignal.timeout(7000),headers:{'User-Agent':'UpNorthDashboard/1.0 (+https://upnorthdashboard.com)'}});
       if(!r.ok)throw Error();
-      const report=parse(id,await r.text());
+      let html=await r.text();
+      if(id==='xchq'){
+        const link=html.match(/href=["'](https:\/\/www\.crosscountryski\.com\/cross-country-ski-report-[a-z0-9-]+\/)["']/i)?.[1];
+        if(link){
+          try{const article=await fetch(link,{signal:AbortSignal.timeout(2500),headers:{'User-Agent':'UpNorthDashboard/1.0 (+https://upnorthdashboard.com)'}});if(article.ok){const body=await article.text();const found=parse(id,body),prior=parse(id,html);if(found&&(!prior||found.date>=prior.date))html=body;}}catch{}
+        }
+      }
+      const report=parse(id,html);
       if(!report)throw Error();
       reports[id]=report;
     }catch{unavailable.push(id);}
