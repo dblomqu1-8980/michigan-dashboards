@@ -374,6 +374,7 @@ test('fresh same-day Marquette terrain supersedes a reviewed closure; a newer ex
 
 test('Powderhorn opening-day board accepts nine or ten lifts without treating scheduled hours as open terrain',()=>{
  const {parse}=require(path.join(dir,'api/reports.js')), now=Date.parse('2026-12-26T13:06Z');
+ assert.equal(load('ski').run("AREAS.find(a=>a.id==='powderhorn').lifts"),'9 chairlifts + tow');
  const opening='Groomers Report 12/26/2026 Big Powderhorn will open for the season on Saturday, December 26';
  const report=parse('powderhorn',opening+' 3/10 Open Lifts 4/47 Open Trails',now);
  assert.deepEqual(report,{date:'2026-12-26',headline:'4 of 47 trails listed open',liftHeadline:'3 of 10 lifts listed open'});
