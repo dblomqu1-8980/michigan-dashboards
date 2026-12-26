@@ -33,7 +33,11 @@
   const group=$('harvest-current')?'deer':$('closures')?'sled':'ski';
   let live={},checked='';
   function get(id){
-    const r=live[id], snapshot=reviewed[id], old=snapshot?.date<=today(id)?snapshot:undefined;
+    const r=live[id];
+    const snapshot=id==='powderhorn'&&new Date().getTime()>=Date.parse('2026-12-26T13:06:00Z')
+      ?{date:'2026-12-26',headline:'4 of 47 trails listed open',liftHeadline:'3 of 10 lifts listed open'}
+      :reviewed[id];
+    const old=snapshot?.date<=today(id)?snapshot:undefined;
     if(!r||old&&old.date>r.date)return old;
     if(old&&old.date===r.date&&old.boardDate&&!r.boardDate)return old;
     if(old&&old.date===r.date&&old.headline===r.headline&&!r.runs){
@@ -123,6 +127,12 @@
   function nordic(id,full=false){
     const r=get(id),t=today(id);
     // Dated operator announcements are not live terrain or grooming confirmations.
+    if(id==='abr'&&new Date().getTime()>=Date.parse('2026-12-25T22:04:00Z')&&t<='2026-12-26'){
+      return '<small>Grooming report · Dec 25, 2026 · 4:04 p.m. CT</small><strong>Skiers on ungroomed trails · grooming reassessment planned Dec 26</strong>'+(full?'<span>The operator reported visitors on ungroomed trails Christmas Day. The grooming crew planned to reassess conditions Saturday morning; fresh grooming is not confirmed.</span><a href="https://abrtrails.com/blog/friday-december-25-404-pm/">Dec 25 operator update →</a>':'');
+    }
+    if(id==='swedetown'&&new Date().getTime()>=Date.parse('2026-12-26T12:51:00Z')&&t==='2026-12-26'){
+      return '<small>Grooming board · Dec 26, 2026</small><strong>12 trails groomed by 7:51 a.m. ET</strong>'+(full?'<span>Tiger, Valley, Len’s, Pine Ridge, Ed’s, Cedar, Greenstone, Powderhouse, Bruce’s Crossing, Woodland, Lotus and Birch. Check individual trail availability and classic tracks; grooming alone does not confirm reopening.</span><a href="https://nordic-pulse.com/ski-areas/US/MI/Swedetown-Ski-Trails">Latest grooming board →</a>':'');
+    }
     if(id==='abr'&&new Date().getTime()>=Date.parse('2026-12-25T00:05:00Z')&&t<='2026-12-26'){
       const headline=t<'2026-12-26'?'Dec 25 reopening announced · rolled snow over ice, ungroomed':'Partial grooming hoped for Dec 26 · check current conditions';
       return '<small>Grooming report · Dec 24, 2026</small><strong>'+headline+'</strong>'+(full?'<span>Dec 24 evening bulletin: $5 day passes for non-passholders on Dec 25; partial grooming hoped for Saturday. Confirm actual trail availability before skiing.</span><a href="https://abrtrails.com/blog/thursday-december-24-605-pm/">Dec 24 operator update →</a>':'');

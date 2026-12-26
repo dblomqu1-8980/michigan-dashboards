@@ -155,8 +155,10 @@ function parse(id,html,now=Date.now()){
     const bulletin=t.match(/Groomers Report\s+(\d{1,2}\/\d{1,2}\/(?:20\d\d|\d\d))\b/i);
     const date=bulletin&&dateFrom(bulletin[1],zone,now);
     const trails=t.match(/\b(\d{1,2})\s*\/\s*47\s+Open Trails\b/i);
-    const lifts=t.match(/\b(\d{1,2})\s*\/\s*9\s+Open Lifts\b/i);
-    if(date&&trails&&lifts&&+trails[1]<=47&&+lifts[1]<=9)return {date,headline:trails[1]+' of 47 trails listed open',liftHeadline:lifts[1]+' of 9 lifts listed open',...(date==='2026-12-22'&&/will open for the season on Saturday, December 26/i.test(t)?{openingTarget:'2026-12-26'}:{})};
+    // The operator's board counted nine lifts before opening and ten on Dec 26.
+    // Preserve the published denominator; the board does not establish operating hours.
+    const lifts=t.match(/\b(\d{1,2})\s*\/\s*(9|10)\s+Open Lifts\b/i);
+    if(date&&trails&&lifts&&+trails[1]<=47&&+lifts[1]<=+lifts[2])return {date,headline:trails[1]+' of 47 trails listed open',liftHeadline:lifts[1]+' of '+lifts[2]+' lifts listed open',...(date==='2026-12-22'&&/will open for the season on Saturday, December 26/i.test(t)?{openingTarget:'2026-12-26'}:{})};
   }
   if(id==='alger'){
     const date=dateFrom(t.slice(0,600),zone,now);

@@ -253,16 +253,25 @@ test('holiday notices switch at local midnight and never convert snowmaking or p
  assert.match(el('report-swedetown').innerHTML,/10 trails groomed/);
  assert.doesNotMatch(card('swedetown'),/Reopening unconfirmed after Dec 23/);
  now='2026-12-26T16:00Z';
- assert.match(card('abr'),/Partial grooming hoped for Dec 26/);
- assert.match(card('swedetown'),/Grooming board · Dec 25, 2026/);
+ assert.match(card('abr'),/Grooming report · Dec 25, 2026 · 4:04 p.m. CT/);
+ assert.match(card('abr'),/Skiers on ungroomed trails · grooming reassessment planned Dec 26/);
+ assert.match(card('abr'),/friday-december-25-404-pm/);
+ assert.doesNotMatch(card('abr'),/Partial grooming hoped for Dec 26/);
+ assert.match(card('swedetown'),/Grooming board · Dec 26, 2026/);
+ assert.match(card('swedetown'),/12 trails groomed by 7:51 a.m. ET/);
+ assert.match(card('swedetown'),/Pine Ridge, Ed’s/);
+ assert.match(card('swedetown'),/grooming alone does not confirm reopening/);
+ assert.match(card('powderhorn'),/4 of 47 trails listed open/);
+ assert.match(card('powderhorn'),/3 of 10 lifts listed open/);
+ assert.doesNotMatch(card('powderhorn'),/Opening scheduled|Terrain opening unconfirmed/);
  assert.doesNotMatch(card('marquette'),/Closed Dec 25|Snowfield/);
  assert.match(card('ripley'),/9 a.m.–5 p.m. ET/);
  assert.match(card('bohemia'),/Opening target · Dec 29, weather permitting/);
  assert.doesNotMatch(card('bohemia'),/runs open|lifts open/);
  now='2026-12-27T06:00Z';
  for(const k of ['powderhorn','pine'])assert.doesNotMatch(card(k),/Opening (?:target|scheduled)|Resort-announced opening day/);
- assert.doesNotMatch(card('abr'),/Reopening unconfirmed|Partial grooming hoped for Dec 26|Dec 25 reopening announced/);
- assert.doesNotMatch(card('swedetown'),/10 trails groomed|Reopening unconfirmed|bare spots/);
+ assert.doesNotMatch(card('abr'),/Reopening unconfirmed|Partial grooming hoped for Dec 26|Dec 25 reopening announced|grooming reassessment planned Dec 26/);
+ assert.doesNotMatch(card('swedetown'),/12 trails groomed|10 trails groomed|Reopening unconfirmed|bare spots/);
  now='2026-12-30T06:00Z';
  assert.doesNotMatch(card('bohemia'),/Opening target/);
  now='2027-01-01T16:00Z';
@@ -361,4 +370,15 @@ test('fresh same-day Marquette terrain supersedes a reviewed closure; a newer ex
  await refresh();
  assert.match(el('resort-report').innerHTML,/Closed for skiing · Dec 26, 2026/);
  assert.doesNotMatch(el('resort-report').innerHTML,/Scheduled ·|Snowfield Chairlift/);
+});
+
+test('Powderhorn opening-day board accepts nine or ten lifts without treating scheduled hours as open terrain',()=>{
+ const {parse}=require(path.join(dir,'api/reports.js')), now=Date.parse('2026-12-26T13:06Z');
+ const opening='Groomers Report 12/26/2026 Big Powderhorn will open for the season on Saturday, December 26';
+ const report=parse('powderhorn',opening+' 3/10 Open Lifts 4/47 Open Trails',now);
+ assert.deepEqual(report,{date:'2026-12-26',headline:'4 of 47 trails listed open',liftHeadline:'3 of 10 lifts listed open'});
+ assert.equal(parse('powderhorn',opening+' 0/10 Open Lifts 0/47 Open Trails',now).headline,'0 of 47 trails listed open');
+ assert.equal(parse('powderhorn',opening+' 3/9 Open Lifts 4/47 Open Trails',now).liftHeadline,'3 of 9 lifts listed open');
+ for(const invalid of ['11/10 Open Lifts 4/47 Open Trails','3/10 Open Lifts 48/47 Open Trails','3/0 Open Lifts 4/47 Open Trails','3/10 Open Lifts','4/47 Open Trails']) assert.ok(!parse('powderhorn',opening+' '+invalid,now));
+ assert.ok(!parse('powderhorn',opening.replace('12/26/2026','12/27/2026')+' 3/10 Open Lifts 4/47 Open Trails',now));
 });
