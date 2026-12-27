@@ -127,6 +127,12 @@
   function nordic(id,full=false){
     const r=get(id),t=today(id);
     // Dated operator announcements are not live terrain or grooming confirmations.
+    if(id==='abr'&&new Date().getTime()>=Date.parse('2026-12-26T22:41:00Z')&&t<='2026-12-27'){
+      return '<small>Grooming report · Dec 26, 2026 · 4:41 p.m. CT</small><strong>Groomed skate deck held up well · classic tracks not set</strong>'+(full?'<span>Morning grooming produced good skating and untracked classic skiing, but coverage was insufficient to set classic tracks. The afternoon report said the skate deck held up throughout the day. Verify today’s grooming before heading out.</span><a href="https://abrtrails.com/blog/saturday-december-26-902-am/">Dec 26 morning grooming update →</a><a href="https://abrtrails.com/blog/saturday-december-26-441-pm/">Dec 26 afternoon operator update →</a>':'');
+    }
+    if(id==='swedetown'&&new Date().getTime()>=Date.parse('2026-12-27T13:06:00Z')&&t==='2026-12-27'){
+      return '<small>Grooming board · Dec 27, 2026</small><strong>9 trails groomed by 8:06 a.m. ET</strong>'+(full?'<span>Mama Bear, Baby Bear, Greenstone, Valley, Powderhouse, Cedar, Birch, Tiger and Len’s. The Dec 26 club report cautioned about thin classic tracks and exposed grass, especially on Greenstone. Grooming does not establish whether all trails are open or tracks have been reset.</span><a href="https://www.nordic-pulse.com/ski-areas/US/MI/Swedetown-Ski-Trails">Latest grooming board →</a>':'');
+    }
     if(id==='abr'&&new Date().getTime()>=Date.parse('2026-12-25T22:04:00Z')&&t<='2026-12-26'){
       return '<small>Grooming report · Dec 25, 2026 · 4:04 p.m. CT</small><strong>Skiers on ungroomed trails · grooming reassessment planned Dec 26</strong>'+(full?'<span>The operator reported visitors on ungroomed trails Christmas Day. The grooming crew planned to reassess conditions Saturday morning; fresh grooming is not confirmed.</span><a href="https://abrtrails.com/blog/friday-december-25-404-pm/">Dec 25 operator update →</a>':'');
     }
