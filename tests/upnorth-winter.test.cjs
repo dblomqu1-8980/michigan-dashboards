@@ -483,3 +483,40 @@ test('Dec 26 six reviewed corrections render across panels, expire and defer to 
  now='2026-12-28T05:00Z';assert.doesNotMatch(select('treetops'),/3 slopes|9 a.m.–8 p.m./);assert.doesNotMatch(select('shanty'),/Opening target/);
  now='2027-01-03T05:00Z';assert.doesNotMatch(select('caberfae'),/10 a.m.–8 p.m./);
 });
+
+
+test('XC Ski HQ resolves yearless report date from article publication, not check date',()=>{
+ const {parse}=require(path.join(dir,'api/reports.js')),now=Date.parse('2026-12-28T14:00Z');
+ const metadata='<meta property="og:type" content="article"><meta property="article:published_time" content="2026-12-25T23:04:56-05:00">';
+ const body='Cross Country Ski Report: Saturday, December 26th Cross Country Ski Report: Saturday, December 26th The practice field is covered with enough snow. The main trail network will be open for winter hiking.';
+ assert.equal(parse('xchq',metadata+body,now).date,'2026-12-26');
+ assert.match(parse('xchq',metadata+body,now).headline,/practice field available.*main trails open for winter hiking/);
+ assert.equal(parse('xchq',body,now),undefined);
+ assert.equal(parse('xchq',metadata+body,Date.parse('2026-12-25T22:00Z')),undefined);
+ assert.equal(parse('xchq',metadata+body,Date.parse('2027-12-26T14:00Z')).date,'2026-12-26');
+ assert.equal(parse('xchq',metadata.replace('2026-12-25','2026-12-31')+body.replaceAll('Saturday, December 26th','Friday, January 1st'),Date.parse('2027-01-02T14:00Z')).date,'2027-01-01');
+});
+test('Dec 28 Forbush restriction is separate from the posted date; holiday schedules are explicit',()=>{
+ const {parse}=require(path.join(dir,'api/reports.js')),now=Date.parse('2026-12-28T14:00Z');
+ const f='Sun, Dec 27, 2026: Forbush Corner (Frederic, MI) December 28th. We will make snow. We are keeping about half of the system closed for that and the other half open for skiing. Open 9 to 5. - MDB Share! Forbush Corner (Frederic, MI) The 2k man-made snow loop is in good shape. Open 9 to 5. - Forbush Corner';
+ let r=parse('forbush',f,now);
+ assert.equal(r.date,'2026-12-27');assert.equal(r.forDate,'2026-12-28');assert.match(r.headline,/half the trail system closed for snowmaking/);
+ assert.equal(parse('forbush',f.replace('December 28th','December 29th'),now).forDate,undefined);
+ const c=parse('caberfae','Today’s Date: DECEMBER 28, 2026 LIFTS OPEN – 3 SLOPES OPEN – 11 SNOW BASE – Up to 24” DEC 26 – JAN 2 10 AM – 8 PM',now);
+ assert.equal(c.hoursPlan.through,'2027-01-02');
+ const s=parse('shanty','Schuss Mountain December 28, 2026 Holiday Week Slope Hours Sunday, December 27 and Monday, December 28: 9a to 4:30p Tuesday, December 29 through Saturday, January 2: 9a to 9p Sunday, January 3: 9a to 4:30p Lifts 2 of 7 Trails 3 of 42',now);
+ assert.equal(s.holidayHours.through,'2027-01-03');assert.match(s.headline,/3 of 42/);
+});
+test('Forbush partial snowmaking closure shown on its effective date, then expires',async()=>{
+ const {ctx,el,run}=fake(),ids=['area-select','resort-report','card-forbush','report-forbush'];
+ let now='2026-12-28T14:00Z';ctx.Date=class extends Date{constructor(...args){super(...(args.length?args:[now]))}};
+ ctx.document.getElementById=k=>ids.includes(k)?el(k):null;
+ ctx.document.hidden=true;
+ el('card-forbush').querySelector=()=>({textContent:'Forbush',href:'https://forbushcorner.com/'});
+ el('area-select').value='forbush';run(read('winter.js'));
+ assert.match(el('resort-report').innerHTML,/Dec 28, 2026 · About half the trail system closed for snowmaking/);
+ assert.match(el('report-forbush').innerHTML,/9 a.m.–5 p.m. ET/);
+ now='2026-12-29T05:00Z';el('area-select').change();
+ assert.match(el('resort-report').innerHTML,/snowmaking notice expired/);
+ assert.doesNotMatch(el('report-forbush').innerHTML,/half the trail system closed|9 a.m.–5 p.m. ET/);
+});

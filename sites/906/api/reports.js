@@ -8,7 +8,8 @@ const sources={
     work:'https://docs.google.com/spreadsheets/d/e/2PACX-1vTcJKCcvpVs9K063qzYzVyyWrVAypWfzaxy4rHmAerz9IbSbo5au7X2yfa9uDxY5o7aYTlsRZzLN-iU/pubhtml?chrome=false&gid=0&headers=false&single=true&widget=false',
     brule:'https://skibrule.com/brule-mountain/snow-conditions/',
     snowriver:'https://www.snowriver.com/mountain-info/mountain-report',
-    powderhorn:'https://bigpowderhorn.net/mountain-report/'
+    powderhorn:'https://bigpowderhorn.net/mountain-report/',
+    ripley:'https://www.mtu.edu/mont-ripley/'
   },
   sled:{
     alger:'https://www.algersorva.com/snowmobile-trail-report/',
@@ -105,8 +106,19 @@ function parse(id,html,now=Date.now()){
     const terrain=t.match(/Open Terrain\s*:\s*([A-Za-z0-9 ,&'’./()–-]{2,120}?)(?=\s*(?:[●•]|Surface Conditions|Lift Tickets|Snowmaking|Hours:|$))/i)?.[1];
     const base=t.match(/\bBase\s*:\s*(\d{1,3})\s*["”]?\s*[-–]\s*(\d{1,3})\s*["”]/i);
     if(/\bclosed (?:today|for the day)\b/i.test(detail.slice(0,400))||/(?:^|[●•]\s*|\b\d{1,2}\/\d{1,2}\/(?:20)?\d{2}\s+)Hours\s*:\s*Closed\b/i.test(currentDetail.trim())||closedDates.includes(date))return {date,headline:'Closed for the day',...extra,closedToday:true};
+    // Only use an explicit time range in the dated Today's Detail, never shop hours.
+    const hours=currentDetail.match(/\bHours\s*:\s*(\d{1,2})(?::(\d{2}))?\s*(AM|PM)\s*[-–]\s*(\d{1,2})(?::(\d{2}))?\s*(AM|PM)\b/i);
+    if(hours&&/\bToday[’']s Detail\b/i.test(detail)&&[hours[1],hours[4]].every(h=>+h>=1&&+h<=12)&&[hours[2],hours[5]].every(m=>!m||+m<=59)){
+      const fmt=(h,m,ap)=>h+(m&&m!=='00'?':'+m:'')+' '+ap.toLowerCase().split('').join('.')+'.';
+      extra.hours=fmt(hours[1],hours[2],hours[3])+'–'+fmt(hours[4],hours[5],hours[6])+' ET';
+    }
     if(terrain)return {date,headline:terrain,trails:/groomed machine[- ]made snow/i.test(t)?'Groomed machine-made snow':null,base:base?base[1]+'–'+base[2]+' in':null,...extra};
     if(closedDates.length)return {date,headline:'Check current terrain',...extra};
+  }
+  if(id==='ripley'){
+    const board=t.match(/Snow\/Trail Report\s+Fast Facts\s+Trails Open\s+(\d{1,2})\s*\/\s*25\s+Lifts Open\s+(\d)\s*\/\s*3\b[\s\S]{0,350}?Last Updated:\s*(\d{1,2}\/\d{1,2}\/(?:20)?\d{2})/i);
+    const date=board&&dateFrom(board[3],zone,now);
+    if(date&&+board[1]<=25&&+board[2]<=3)return {date,headline:board[1]+' of 25 trails reported open',liftHeadline:board[2]+' of 3 lifts reported open'};
   }
   if(id==='work'){
     const date=dateFrom(t.slice(0,300),zone,now);
@@ -193,3 +205,4 @@ async function handler(req,res){
 }
 module.exports=handler;
 module.exports.parse=parse;
+

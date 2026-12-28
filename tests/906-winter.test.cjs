@@ -383,3 +383,33 @@ test('Powderhorn opening-day board accepts nine or ten lifts without treating sc
  for(const invalid of ['11/10 Open Lifts 4/47 Open Trails','3/10 Open Lifts 48/47 Open Trails','3/0 Open Lifts 4/47 Open Trails','3/10 Open Lifts','4/47 Open Trails']) assert.ok(!parse('powderhorn',opening+' '+invalid,now));
  assert.ok(!parse('powderhorn',opening.replace('12/26/2026','12/27/2026')+' 3/10 Open Lifts 4/47 Open Trails',now));
 });
+
+
+test('Dec 28 Marquette hours and Mont Ripley board recognized without guessing hours',()=>{
+ const {parse}=require(path.join(dir,'api/reports.js')),now=Date.parse('2026-12-28T14:00Z');
+ const mq='12/28/2026 Open today. Today’s Detail Hours: 10 AM - 8 PM Open Terrain: Snowfield, Chute, Nastar, Logan’s to Snowfield Surface Conditions: Groomed machine-made snow Base: 24”–36”';
+ const r=parse('marquette',mq,now);
+ assert.equal(r.hours,'10 a.m.–8 p.m. ET');assert.match(r.headline,/Snowfield/);
+ assert.equal(parse('marquette',mq.replace('Today’s Detail','Shop'),now).hours,undefined);
+ const ripley='Snow/Trail Report Fast Facts Trails Open 2/25 Lifts Open 1/3 Snow Base New Snow Total Snowfall this season 11" Percent of Terrain Open Last Updated: 12/27/26';
+ assert.deepEqual(parse('ripley',ripley,now),{date:'2026-12-27',headline:'2 of 25 trails reported open',liftHeadline:'1 of 3 lifts reported open'});
+ assert.equal(parse('ripley',ripley.replace('2/25','26/25'),now),undefined);
+ assert.equal(parse('ripley',ripley.replace('12/27/26','12/29/26'),now),undefined);
+});
+test('Dec 28 ski and Nordic updates are date-scoped, and Ripley holiday hours are not inferred',()=>{
+ const {ctx,el,run}=fake(),ids=['area-select','resort-report','winter-highlights','ski-body',...['ripley','bohemia','marquette','abr','swedetown'].flatMap(id=>['card-'+id,'report-'+id])];
+ let now='2026-12-28T14:00Z';
+ ctx.Date=class extends Date{constructor(...args){super(...(args.length?args:[now]))}};
+ ctx.document.hidden=true;ctx.document.getElementById=k=>ids.includes(k)?el(k):null;
+ for(const k of ['ripley','bohemia','marquette','abr','swedetown'])el('card-'+k).querySelector=()=>({textContent:k,href:'https://example.com'});
+ el('area-select').value='marquette';run(read('winter.js'));
+ const card=id=>{el('area-select').value=id;el('area-select').change();return el('resort-report').innerHTML};
+ assert.match(card('marquette'),/10 a.m.–8 p.m. ET/);
+ assert.match(card('ripley'),/2 of 25 trails reported open/);assert.match(card('ripley'),/1 of 3 lifts reported open/);assert.match(card('ripley'),/lift hours unconfirmed/);assert.doesNotMatch(card('ripley'),/Scheduled ·.*9 a.m.–5 p.m./);
+ assert.match(card('bohemia'),/more natural snow is needed/);assert.doesNotMatch(card('bohemia'),/Opening target/);
+ assert.match(card('abr'),/20–25 km groomed/);assert.match(card('abr'),/Monday grooming is not yet confirmed/);
+ assert.match(card('swedetown'),/4 trails groomed by 8:09 a.m. ET/);assert.match(card('swedetown'),/shortened Relentless/);
+ assert.match(el('report-swedetown').innerHTML,/4 trails groomed/);
+ now='2026-12-29T06:00Z';assert.doesNotMatch(card('marquette'),/Scheduled ·.*10 a.m.–8 p.m./);assert.doesNotMatch(card('abr'),/20–25 km groomed/);assert.doesNotMatch(card('swedetown'),/4 trails groomed/);
+ now='2027-01-01T16:00Z';assert.match(card('ripley'),/1–8 p.m. ET/);assert.doesNotMatch(card('ripley'),/2 of 25 trails/);
+});

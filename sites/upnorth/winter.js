@@ -66,6 +66,7 @@
     forbush:{date:'2026-12-26',headline:'2 km machine-made loop skiable · 9 a.m.–5 p.m. ET',details:'Additional 1.3 km on Ridge being prepared; watch for ice under ungroomed snow.'},
     xchq:{date:'2026-12-26',headline:'Machine-made practice field available for lessons and demos · main trails open for winter hiking'}
   };
+  const dec28Forbush={date:'2026-12-27',forDate:'2026-12-28',headline:'About half the trail system closed for snowmaking · 9 a.m.–5 p.m. ET',details:'Ask at the shop which trails are open. Grooming and available distance may change.'};
   const dec26Ready=()=>new Date().getTime()>=Date.parse('2026-12-26T12:46:00Z');
   // Christmas Day mountain report. Keep these named trails and base as a dated snapshot.
   const crystalChristmas={date:'2026-12-25',headline:'1 of 59 runs · 1 of 8 lifts open',base:'0–15 in',trails:'Cheers To Lou (intermediate) · Buck chair',making:'Planned as weather and conditions permit',xcClosed:true};
@@ -77,9 +78,10 @@
   const group=$('harvest-current')?'deer':$('closures')?'sled':'ski';
   let live={},checked='';
   function get(id){
-    const r=live[id], old=dec26Ready()&&dec26Reviewed[id]?dec26Reviewed[id]:id==='crystal'&&today()>=crystalChristmas.date?crystalChristmas:reviewed[id];
+    const r=live[id], old=id==='forbush'&&new Date().getTime()>=Date.parse('2026-12-28T13:06:00Z')?dec28Forbush:dec26Ready()&&dec26Reviewed[id]?dec26Reviewed[id]:id==='crystal'&&today()>=crystalChristmas.date?crystalChristmas:reviewed[id];
     if(!r||old&&old.date>r.date)return old;
     if(old&&old.date===r.date&&old.headline===r.headline)return {...old,...r};
+    if(id==='forbush'&&old?.date===r.date&&old.forDate&&!r.forDate)return old;
     if(id==='xchq'&&old?.date===r.date&&r.headline==='New trail bulletin · check tracks and grooming')return old;
     return r;
   }
@@ -144,6 +146,7 @@
       if(!r||r.date<t)bits.push('<span>Limited terrain planned; actual open runs and lifts not confirmed.</span>');
       if(full)bits.push('<a href="'+nubsChristmasBulletin+'">Dec 25 resort bulletin →</a>');
     }
+    if(id==='shanty'&&r?.holidayHours&&t>=r.holidayHours.from&&t<=r.holidayHours.through)bits.push('<span>Scheduled · '+date(t)+' · '+(t==='2026-12-28'||t==='2027-01-03'?'9 a.m.–4:30 p.m.':'9 a.m.–9 p.m.')+' ET (holiday schedule; check current operations)</span>');
     if(r?.hoursPlan&&t>=r.date&&t<=r.hoursPlan.through)bits.push('<span>Scheduled · '+date(t)+' · '+esc(r.hoursPlan.hours)+' ET (through Jan 2; check current operations)</span>');
     if(planActive&&t>plan.date)bits.push('<span>Scheduled · '+date(t)+' · '+esc(plan.hours)+' ET (through Jan 2; check current operations)</span>');
     if(t>='2026-12-21'&&t<'2026-12-26'&&['treetops','otsego'].includes(id)&&(!r||r.date<='2026-12-21')){
@@ -168,6 +171,10 @@
       const note=t<'2026-12-26'?'Closed today · '+date(t):'Reopening planned · Dec 26, 2026';
       const alert=t<'2026-12-26'?'Reopening planned for Dec 26.':'Reopening planned today; grooming and open loops not yet confirmed.';
       return '<small>Nordic trail report</small><strong>'+note+'</strong><span class="winter-alert">'+alert+' (Dec 23 trail bulletin.)</span>'+checkedNote+'<a href="https://www.nordicskiracer.com/trail-reports.php">Dec 23 trail bulletin →</a><span>Confirm the latest groomed loops and classic tracks before heading out.</span><a href="'+esc(href)+'">Trail information →</a>';
+    }
+    if(id==='forbush'&&r?.forDate){
+      const headline=t<=r.forDate?date(r.forDate)+' · '+esc(r.headline):date(r.forDate)+' snowmaking notice expired · check current trail access';
+      return '<small>Nordic trail bulletin · '+date(r.date)+'</small><strong>'+headline+'</strong>'+(t<=r.forDate?'<span>'+esc(r.details)+'</span>':'')+checkedNote+'<a href="https://www.nordicskiracer.com/trail-reports.php">Latest trail bulletin →</a><span>Verify grooming and open loops before skiing.</span><a href="'+esc(href)+'">Trail information →</a>';
     }
     const rain=id==='forbush'&&r?.date==='2026-12-19'&&t>='2026-12-19'&&t<='2026-12-23';
     const note=rain&&t>='2026-12-23'?'Reopening not yet confirmed':r&&age(r.date)>=0&&age(r.date)<=7&&(['xchq','forbush'].includes(id)||r.xcClosed)?date(r.date)+' · '+(['xchq','forbush'].includes(id)?esc(r.headline):'Nordic trails reported closed'):'Grooming date unconfirmed';
@@ -251,3 +258,4 @@
   setInterval(refresh,15*60*1000);
   document.addEventListener('visibilitychange',refresh);
 })();
+

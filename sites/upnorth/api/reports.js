@@ -143,7 +143,7 @@ function parse(id,html,now=Date.now()){
       }
       if(m[2]&&m[4])return open(date,m[3],m[4],m[1],m[2],base&&base+' in',extra);
       if(!date||m[2]||m[4]||+m[1]>35||+m[3]>120)return;
-      if(/DEC 26\s*[-–]\s*JAN 2\s+10 AM\s*[-–]\s*8 PM/i.test(t)&&date==='2026-12-26')extra.hoursPlan={through:'2027-01-02',hours:'10 a.m.–8 p.m.'};
+      if(/DEC 26\s*[-–]\s*JAN 2\s+10 AM\s*[-–]\s*8 PM/i.test(t)&&date>='2026-12-26'&&date<='2027-01-02')extra.hoursPlan={through:'2027-01-02',hours:'10 a.m.–8 p.m.'};
       if(/Smiling Irishman, Shelter, Easy Street, Ski Shop and Lower Canyon are all open with lift service/i.test(t)&&/Hot Dog is open without the Green Mountain Flying Carpet/i.test(t))extra.trails='Smiling Irishman, Shelter, Easy Street, Ski Shop and Lower Canyon have lift service; Hot Dog open without carpet service.';
       if(/continue to make snow at every opportunity/i.test(t))extra.making='As temperatures allow';
       return {date,headline:m[3]+' slopes · '+m[1]+' lifts listed open',base:base&&base+' in',...extra};
@@ -158,6 +158,7 @@ function parse(id,html,now=Date.now()){
       if(!date||!m)return;
       const extra={};
       if(/making snow every chance|around-the-clock snowmaking|\bMaking Snow\b/i.test(body))extra.making='Continuing as temperatures allow';
+      if(date>='2026-12-28'&&date<='2027-01-03'&&/Sunday, December 27 and Monday, December 28:\s*9a to 4:30p/i.test(body)&&/Tuesday, December 29 through Saturday, January 2:\s*9a to 9p/i.test(body)&&/Sunday, January 3:\s*9a to 4:30p/i.test(body))extra.holidayHours={from:'2026-12-28',through:'2027-01-03'};
       if(/won['’]t be open on Christmas Day/i.test(body)&&date.slice(5,7)==='12')extra.holidayClosure=date.slice(0,4)+'-12-25';
       if(/shooting for Sunday, December 27 to kick off the ski season/i.test(body)&&date==='2026-12-21')extra.openingTarget='2026-12-27';
       if(date==='2026-12-23'&&/SCHUSS MOUNTAIN OPENS FOR THE SEASON SUNDAY, DECEMBER 27/i.test(body)){
@@ -175,12 +176,28 @@ function parse(id,html,now=Date.now()){
   }
   if(id==='xchq'){
     const heading=t.match(/Cross Country Ski Report:\s*[a-z]+,\s*([a-z]+ \d{1,2})(?:st|nd|rd|th)?(?:,? (20\d\d))?/i);
-    const date=heading&&dateFrom(heading[1]+(heading[2]?' '+heading[2]:''),zone,now,true);
+    // The article's published timestamp corroborates a yearless heading.
+    // Do not infer the year of an older homepage teaser from the check date.
+    const published=/<meta\s+property=["']og:type["']\s+content=["']article["']/i.test(html)
+      ?html.match(/<meta\s+property=["']article:published_time["']\s+content=["'](\d{4}-\d{2}-\d{2}T[^"']+)["']/i)?.[1]:null;
+    const publishedDate=published&&Number.isFinite(Date.parse(published))&&Date.parse(published)<=now?new Date(published).toLocaleDateString('en-CA',{timeZone:zone}):null;
+    const headingDate=h=>{
+      if(!h)return null;
+      const explicit=dateFrom(h[1]+(h[2]?' '+h[2]:''),zone,now,true);
+      if(h[2]||!publishedDate)return explicit;
+      // A report can be published the preceding evening, including New Year's Eve.
+      for(const year of [Number(publishedDate.slice(0,4)),Number(publishedDate.slice(0,4))+1,Number(publishedDate.slice(0,4))-1]){
+        const candidate=dateFrom(h[1]+' '+year,zone,now);
+        if(candidate&&Math.abs(Date.parse(candidate)-Date.parse(publishedDate))<=86400000)return candidate;
+      }
+      return null;
+    };
+    const date=headingDate(heading);
     if(!date)return;
     // Article page repeats its title before the actual heading. Limit to same-date article text.
     let body=t.slice(heading.index+heading[0].length);
     const next=body.match(/Cross Country Ski Report:\s*[a-z]+,\s*([a-z]+ \d{1,2})(?:st|nd|rd|th)?(?:,? (20\d\d))?/i);
-    if(next){const nextDate=dateFrom(next[1]+(next[2]?' '+next[2]:''),zone,now,true);body=nextDate===date?body.slice(next.index+next[0].length).split(/Cross Country Ski Report:/i)[0]:body.slice(0,next.index);}
+    if(next){const nextDate=headingDate(next);body=nextDate===date?body.slice(next.index+next[0].length).split(/Cross Country Ski Report:/i)[0]:body.slice(0,next.index);}
     if(/practice field is covered with enough snow/i.test(body)&&/main trail network will be open for winter hiking/i.test(body))return {date,headline:'Machine-made practice field available for lessons and demos · main trails open for winter hiking'};
     return {date,headline:/ski around in the un-groomed/i.test(body)?'Ungroomed · thin in places':'New trail bulletin · check tracks and grooming'};
   }
@@ -190,6 +207,14 @@ function parse(id,html,now=Date.now()){
     for(let i=0;i<sections.length;i++){
       const head=sections[i],date=dateFrom(head[1].replace(/^([A-Za-z]{3})\b/,m=>({Jan:'January',Feb:'February',Mar:'March',Apr:'April',Jun:'June',Jul:'July',Aug:'August',Sep:'September',Oct:'October',Nov:'November',Dec:'December'}[m]||m)),zone,now);
       const section=t.slice(head.index+head[0].length,sections[i+1]?.index||t.length);
+      // The first club-staff bulletin may be signed MDB rather than the club name.
+      // Recognize the specific, dated partial-closure wording without treating skier reviews as status.
+      const restriction=section.match(/Forbush Corner \(Frederic, MI\) ([A-Za-z]+ \d{1,2})(?:st|nd|rd|th)?\. ([\s\S]{0,500}?) - (?:MDB|Forbush Corner)(?: Share!)?/i);
+      if(date&&restriction&&/about half of the system closed for that and the other half open for skiing/i.test(restriction[2])&&/make snow/i.test(restriction[2])&&/Open 9 to 5/i.test(restriction[2])){
+        const sameDay=new Date(date+'T12:00:00Z'),nextDay=new Date(sameDay.getTime()+86400000);
+        const forDate=[sameDay,nextDay].find(d=>d.toLocaleDateString('en-US',{month:'long',day:'numeric',timeZone:'UTC'}).toLowerCase()===restriction[1].toLowerCase())?.toISOString().slice(0,10);
+        if(forDate)return {date,forDate,headline:'About half the trail system closed for snowmaking · 9 a.m.–5 p.m. ET',details:'Ask at the shop which trails are open. Grooming and available distance may change.'};
+      }
       const body=section.match(/Forbush Corner \(Frederic, MI\) ([\s\S]*?) - Forbush Corner(?: Share!)?/i)?.[1];
       if(!date||!body)continue;
       if(/2k man-made snow loop is in good shape/i.test(body)&&/Open 9 to 5/i.test(body))return {date,headline:'2 km machine-made loop skiable · 9 a.m.–5 p.m. ET',details:[/another 1\.3k to our skiable terrain soon/i.test(body)?'Additional 1.3 km on Ridge being prepared.':null,/Watch for ice under un-groomed snow/i.test(body)?'Watch for ice under ungroomed snow.':null].filter(Boolean).join(' ')||undefined};
@@ -258,3 +283,4 @@ async function handler(req,res){
 }
 module.exports=handler;
 module.exports.parse=parse;
+
