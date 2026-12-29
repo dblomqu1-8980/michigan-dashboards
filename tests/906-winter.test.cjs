@@ -455,3 +455,11 @@ test('Dec 29 Marquette board, peak lift schedule and date-scoped Nordic bulletin
  now='2027-01-01T14:00Z';assert.match(card('marquette'),/Scheduled · Jan 1, 2027 · 10 a.m.–9 p.m. ET/);assert.doesNotMatch(card('marquette'),/Snowfield Chair marked open/);
  now='2027-01-04T14:00Z';assert.doesNotMatch(card('marquette'),/Scheduled ·/);
 });
+
+test('Ski Brule combined holiday dates preserve planned openings and separate board status',()=>{
+ const {parse}=require(path.join(dir,'api/reports.js'));
+ const raw='UPDATE: December 28 &amp; 29, 2026 | Gentle Ben is done &amp; Timberdoodle will open today, likely after 10AM, bringing us to 12 of 17 open trails! Snowmaking efforts shifting to Whitewater, Spillway and the Rapids as weather permits. Snowbase 36" – 60" Trail Report · 12 of 17 Open Trails Lift Report · 8 of 11 Open Lifts';
+ const r=parse('brule',raw,Date.parse('2026-12-29T13:46Z'));
+ assert.equal(r.date,'2026-12-28');assert.equal(r.boardDate,'2026-12-29');assert.equal(r.headline,'12 of 17 trails listed open');assert.equal(r.liftHeadline,'8 of 11 lifts listed open');assert.equal(r.base,'36–60 in');assert.equal(r.making,'Whitewater, Spillway and the Rapids');assert.match(r.openingNote,/Timberdoodle was planned to open after 10 a.m. CT/);
+ assert.equal(parse('brule',raw,Date.parse('2026-12-27T16:00Z')),undefined);
+});
