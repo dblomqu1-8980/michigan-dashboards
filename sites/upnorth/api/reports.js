@@ -158,7 +158,10 @@ function parse(id,html,now=Date.now()){
       if(!date||!m)return;
       const extra={};
       if(/making snow every chance|around-the-clock snowmaking|\bMaking Snow\b/i.test(body))extra.making='Continuing as temperatures allow';
-      if(date>='2026-12-28'&&date<='2027-01-03'&&/Sunday, December 27 and Monday, December 28:\s*9a to 4:30p/i.test(body)&&/Tuesday, December 29 through Saturday, January 2:\s*9a to 9p/i.test(body)&&/Sunday, January 3:\s*9a to 4:30p/i.test(body))extra.holidayHours={from:'2026-12-28',through:'2027-01-03'};
+      // The Dec 28 bulletin revised the previously published evening hours.
+      // Use the latest explicit holiday schedule and keep it scoped to the week.
+      if(date>='2026-12-28'&&date<='2027-01-03'&&/Holiday Week Slope Hours:\s*9\s*a(?:m)?\s*[-–]\s*4:30\s*p(?:m)?\s+DAILY\b/i.test(body))extra.holidayHours={from:'2026-12-28',through:'2027-01-03',hours:'9 a.m.–4:30 p.m.'};
+      if(!extra.holidayHours&&date>='2026-12-28'&&date<='2027-01-03'&&/Sunday, December 27 and Monday, December 28:\s*9a to 4:30p/i.test(body)&&/Tuesday, December 29 through Saturday, January 2:\s*9a to 9p/i.test(body)&&/Sunday, January 3:\s*9a to 4:30p/i.test(body))extra.holidayHours={from:'2026-12-28',through:'2027-01-03'};
       if(/won['’]t be open on Christmas Day/i.test(body)&&date.slice(5,7)==='12')extra.holidayClosure=date.slice(0,4)+'-12-25';
       if(/shooting for Sunday, December 27 to kick off the ski season/i.test(body)&&date==='2026-12-21')extra.openingTarget='2026-12-27';
       if(date==='2026-12-23'&&/SCHUSS MOUNTAIN OPENS FOR THE SEASON SUNDAY, DECEMBER 27/i.test(body)){
@@ -172,6 +175,13 @@ function parse(id,html,now=Date.now()){
   }
   if(id==='hanson'){
     const date=day(/Winter Operations Update:\s*([a-z]+ \d{1,2},? 20\d\d)/i);
+    const bulletin=t.split(/Winter Operations Update:/i)[1]?.split(/\bAnnouncements\b/i)[0]||'';
+    if(date&&/until we get our ski runs open for the season/i.test(bulletin)){
+      const result={date,headline:'Downhill skiing not yet open'};
+      // Tubing hours are not downhill hours or terrain confirmation.
+      if(date==='2026-12-29'&&/tubing hill is open daily December 29\s*[-–]\s*January 3,?\s*from 11\s*am\s*[-–]\s*5\s*pm/i.test(bulletin))result.tubingPlan={from:'2026-12-29',through:'2027-01-03',hours:'11 a.m.–5 p.m.'};
+      return result;
+    }
     if(date&&/working hard to get our downhill ski slopes ready/i.test(t))return {date,headline:'Downhill opening pending'};
   }
   if(id==='xchq'){
@@ -209,6 +219,16 @@ function parse(id,html,now=Date.now()){
       const section=t.slice(head.index+head[0].length,sections[i+1]?.index||t.length);
       // The first club-staff bulletin may be signed MDB rather than the club name.
       // Recognize the specific, dated partial-closure wording without treating skier reviews as status.
+      // A named, signed staff bulletin can announce the following day's plan.
+      // Stop at Share! so skier reviews or subsequent areas cannot supply facts.
+      for(const m of section.matchAll(/Forbush Corner \(Frederic, MI\) ((?:(?!Share!)[\s\S]){0,700}?) - (?:MDB|Forbush Corner)(?=\s*(?:Share!|$))/gi)){
+        const body=m[1];
+        if(date&&/240 Loop and Ridge will be available for skiing tomorrow, about 2\.8k\b/i.test(body)&&/Open 9 to 5/i.test(body)){
+          const forDate=new Date(Date.parse(date+'T12:00:00Z')+86400000).toISOString().slice(0,10);
+          return {date,forDate,kind:'terrain-plan',headline:'240 Loop and Ridge planned · about 2.8 km · 9 a.m.–5 p.m. ET',
+            details:/Linda['’]s Link, another 0\.5k will be added soon/i.test(body)?'Linda’s Link (0.5 km) still pending. Confirm available loops and grooming.':'Confirm available loops and grooming.'};
+        }
+      }
       const restriction=section.match(/Forbush Corner \(Frederic, MI\) ([A-Za-z]+ \d{1,2})(?:st|nd|rd|th)?\. ([\s\S]{0,500}?) - (?:MDB|Forbush Corner)(?: Share!)?/i);
       if(date&&restriction&&/about half of the system closed for that and the other half open for skiing/i.test(restriction[2])&&/make snow/i.test(restriction[2])&&/Open 9 to 5/i.test(restriction[2])){
         const sameDay=new Date(date+'T12:00:00Z'),nextDay=new Date(sameDay.getTime()+86400000);

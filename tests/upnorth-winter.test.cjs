@@ -520,3 +520,36 @@ test('Forbush partial snowmaking closure shown on its effective date, then expir
  assert.match(el('resort-report').innerHTML,/snowmaking notice expired/);
  assert.doesNotMatch(el('report-forbush').innerHTML,/half the trail system closed|9 a.m.–5 p.m. ET/);
 });
+
+test('Dec 29 Forbush plan, revised Schuss hours and Hanson tubing-only bulletin are parsed without claiming other openings',()=>{
+ const {parse}=require(path.join(dir,'api/reports.js')),now=Date.parse('2026-12-29T14:00Z');
+ const f='Mon, Dec 28, 2026: Other area Share! Forbush Corner (Frederic, MI) Great progress made today. The 240 Loop and Ridge will be available for skiing tomorrow, about 2.8k. Linda’s Link, another 0.5k will be added soon. Open 9 to 5. - MDB Share!';
+ const plan=parse('forbush',f,now);assert.equal(plan.date,'2026-12-28');assert.equal(plan.forDate,'2026-12-29');assert.equal(plan.kind,'terrain-plan');assert.match(plan.headline,/planned · about 2.8 km/);assert.match(plan.details,/Linda’s Link .* pending/);
+ for(const bad of [f.replace('- MDB','- Skier'),f.replace('Forbush Corner (Frederic, MI)','Other Area (MI)'),f.replace('Dec 28','Dec 30'),f.replace('available for skiing tomorrow','available for hiking tomorrow')])assert.notEqual(parse('forbush',bad,now)?.kind,'terrain-plan');
+ const schuss='Schuss Mountain December 28, 2026 Holiday Week Slope Hours: 9a-4:30p DAILY Lifts 2 of 7 Trails 6 of 42';
+ const s=parse('shanty',schuss,now);assert.equal(s.holidayHours.hours,'9 a.m.–4:30 p.m.');assert.equal(s.holidayHours.through,'2027-01-03');assert.match(s.headline,/6 of 42/);
+ assert.equal(parse('shanty',schuss.replace('DAILY','SUNDAY'),now).holidayHours,undefined);
+ const hanson='Winter Operations Update: December 29, 2026 Our tubing hill is open daily December 29 – January 3, from 11am–5pm. Your season pass is good for tubing until we get our ski runs open for the season. Announcements';
+ const h=parse('hanson',hanson,now);assert.equal(h.headline,'Downhill skiing not yet open');assert.deepEqual(h.tubingPlan,{from:'2026-12-29',through:'2027-01-03',hours:'11 a.m.–5 p.m.'});
+ assert.equal(parse('hanson',hanson.replace('until we get our ski runs open for the season','and skiing'),now),undefined);
+});
+test('Dec 29 live and fallback updates render on panels, plans expire, and newer bulletins supersede them',async()=>{
+ const {ctx,el,run}=fake(),names=['forbush','shanty','hanson'];
+ const ids=['area-select','resort-report','winter-highlights',...names.flatMap(k=>['card-'+k,'report-'+k])];
+ ctx.document.getElementById=k=>ids.includes(k)?el(k):null;
+ for(const id of names)el('card-'+id).querySelector=()=>({textContent:id,href:'https://example.com'});
+ let now='2026-12-29T14:00Z',reports={};
+ ctx.Date=class extends Date{constructor(...args){super(...(args.length?args:[now]))}};
+ ctx.fetch=async()=>({ok:true,json:async()=>({checked:now,reports})});
+ let refresh;ctx.setInterval=fn=>{refresh=fn};const sel=el('area-select');sel.value='forbush';run(read('winter.js'));await new Promise(r=>setImmediate(r));
+ const card=id=>{sel.value=id;sel.change();return el('resort-report').innerHTML};
+ for(const html of [card('forbush'),el('report-forbush').innerHTML]){assert.match(html,/Dec 29, 2026 · 240 Loop and Ridge planned · about 2.8 km/);assert.match(html,/9 a.m.–5 p.m. ET/);assert.doesNotMatch(html,/half the trail system closed/);}
+ for(const html of [card('shanty'),el('report-shanty').innerHTML])assert.match(html,/Scheduled · Dec 29, 2026 · 9 a.m.–4:30 p.m. ET/);
+ for(const html of [card('hanson'),el('report-hanson').innerHTML]){assert.match(html,/Downhill skiing not yet open/);assert.match(html,/Tubing · scheduled Dec 29–Jan 3, 11 a.m.–5 p.m. ET/);}
+ reports={shanty:{date:'2026-12-28',headline:'6 of 42 runs · 2 of 7 lifts open',holidayHours:{from:'2026-12-28',through:'2027-01-03'}}};
+ await refresh();assert.match(card('shanty'),/9 a.m.–4:30 p.m./);assert.doesNotMatch(card('shanty'),/9 a.m.–9 p.m./);
+ now='2026-12-30T14:00Z';assert.match(card('forbush'),/terrain plan expired/);assert.doesNotMatch(card('forbush'),/2.8 km|9 a.m.–5 p.m./);
+ reports={shanty:{date:'2026-12-30',headline:'7 runs open'},hanson:{date:'2026-12-30',headline:'2 ski runs open'},forbush:{date:'2026-12-30',headline:'New club bulletin'}};
+ await refresh();assert.match(card('hanson'),/2 ski runs open/);assert.doesNotMatch(card('hanson'),/Downhill skiing not yet open|Tubing · scheduled/);assert.match(card('forbush'),/New club bulletin/);
+ now='2027-01-04T14:00Z';reports={};await refresh();assert.doesNotMatch(card('shanty'),/Scheduled ·/);assert.doesNotMatch(card('hanson'),/Tubing · scheduled/);
+});

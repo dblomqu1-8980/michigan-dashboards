@@ -410,6 +410,48 @@ test('Dec 28 ski and Nordic updates are date-scoped, and Ripley holiday hours ar
  assert.match(card('abr'),/20–25 km groomed/);assert.match(card('abr'),/Monday grooming is not yet confirmed/);
  assert.match(card('swedetown'),/4 trails groomed by 8:09 a.m. ET/);assert.match(card('swedetown'),/shortened Relentless/);
  assert.match(el('report-swedetown').innerHTML,/4 trails groomed/);
- now='2026-12-29T06:00Z';assert.doesNotMatch(card('marquette'),/Scheduled ·.*10 a.m.–8 p.m./);assert.doesNotMatch(card('abr'),/20–25 km groomed/);assert.doesNotMatch(card('swedetown'),/4 trails groomed/);
+ now='2026-12-29T06:00Z';assert.match(card('marquette'),/Scheduled · Dec 29, 2026 · 10 a.m.–8 p.m./);assert.doesNotMatch(card('abr'),/20–25 km groomed/);assert.doesNotMatch(card('swedetown'),/4 trails groomed/);
  now='2027-01-01T16:00Z';assert.match(card('ripley'),/1–8 p.m. ET/);assert.doesNotMatch(card('ripley'),/2 of 25 trails/);
+});
+
+test('Marquette board requires complementary visible status markers; snowmaking remains separate',()=>{
+ const {parse}=require(path.join(dir,'api/reports.js')),now=Date.parse('2026-12-29T14:00Z');
+ const td=(value,css='')=>'<td class="'+css+'">'+value+'</td>';
+ const row=(...cells)=>'<tr>'+cells.join('')+'</tr>';
+ const head=label=>row(td(''),td(label),td('Open'),td('Closed'),td('Notes'));
+ const mark=(name,open,note='')=>row(td(''),td(name),td('O',open?'s8':'s7'),td('X',open?'s7':'s8'),td(note));
+ const raw='<style>.s7{background-color:#ffffff;color:#ffffff;}.s8{background-color:#ffffff;color:#000000;}</style>12/29/2026'+
+  head('West Side')+mark('Ridge',false,'Snowmaking')+mark('New Ridge',true,'Access via Chute connector')+mark('Snowfield',true)+
+  head('East Side &amp; Back Country')+mark('Freefall **',false)+head('Lift Status')+mark('Snowfield Chair',true)+mark('River Chair',false)+row(td('Key'));
+ const r=parse('work',raw,now);
+ assert.deepEqual(r.openTrails,['New Ridge','Snowfield']);
+ assert.deepEqual(r.openLifts,['Snowfield Chair']);
+ assert.deepEqual(r.runs,['Ridge']);assert.deepEqual(r.accessNotes,['New Ridge: Access via Chute connector']);
+ for(const bad of [raw.replace(/<style>.*?<\/style>/,''),raw.replace('color:#000000','color:#ffffff'),raw.replace('Lift Status','Unknown'),raw.replace(/class="s8">O/,'class="s7">O')]){
+   const result=parse('work',bad,now);assert.deepEqual(result.runs,['Ridge']);assert.equal(result.openTrails,undefined);
+ }
+ assert.equal(parse('work',raw.replace('12/29/2026','12/30/2026'),now),undefined);
+});
+test('Dec 29 Marquette board, peak lift schedule and date-scoped Nordic bulletins on both page surfaces',async()=>{
+ const {ctx,el,run}=fake(),ids=['area-select','resort-report','winter-highlights','ski-body',...['marquette','abr','swedetown'].flatMap(id=>['card-'+id,'report-'+id])];
+ let now='2026-12-29T14:00Z';ctx.Date=class extends Date{constructor(...args){super(...(args.length?args:[now]))}};
+ ctx.document.getElementById=k=>ids.includes(k)?el(k):null;
+ for(const k of ['marquette','abr','swedetown'])el('card-'+k).querySelector=()=>({textContent:k,href:'https://example.com'});
+ let reports={marquette:{date:'2026-12-28',headline:'Old terrain',base:'24–36 in',hours:'1–8 p.m. ET'},work:{date:'2026-12-29',openTrails:['New Ridge','Chute','Snowfield','Nastar',"Logan’s Run"],openLifts:['Snowfield Chair'],accessNotes:['New Ridge: access via Chute connector'],runs:['Lower Ridge']}};
+ ctx.fetch=async()=>({ok:true,json:async()=>({checked:now,reports})});let refresh;ctx.setInterval=fn=>{refresh=fn};
+ const sel=el('area-select');sel.value='marquette';run(read('winter.js'));await new Promise(r=>setImmediate(r));
+ const card=id=>{sel.value=id;sel.change();return el('resort-report').innerHTML};
+ for(const html of [card('marquette'),el('report-marquette').innerHTML,el('winter-highlights').innerHTML]){
+   assert.match(html,/Operator terrain board · Dec 29, 2026/);assert.match(html,/New Ridge, Chute, Snowfield, Nastar/);
+   assert.match(html,/Snowfield Chair marked open/);assert.match(html,/access via Chute connector/);
+   assert.match(html,/Scheduled · Dec 29, 2026 · 10 a.m.–8 p.m. ET/);assert.match(html,/Snowmaking · Dec 29, 2026/);
+   assert.match(html,/24–36 in · Dec 28, 2026 report/);assert.doesNotMatch(html,/Old terrain|1–8 p.m./);
+ }
+ for(const html of [card('abr'),el('report-abr').innerHTML])assert.match(html,/no new grooming planned Dec 29/);
+ for(const html of [card('swedetown'),el('report-swedetown').innerHTML])assert.match(html,/Valley classic track reset.*Thin spots remain, especially on Birch/);
+ reports={...reports,marquette:{date:'2026-12-29',headline:'Closed for the day',closedToday:true}};
+ await refresh();assert.match(card('marquette'),/Closed for skiing/);assert.doesNotMatch(card('marquette'),/Snowfield Chair marked open|Scheduled ·/);
+ now='2026-12-30T14:00Z';assert.doesNotMatch(card('abr'),/no new grooming planned Dec 29/);assert.doesNotMatch(card('swedetown'),/Valley classic track reset/);
+ now='2027-01-01T14:00Z';assert.match(card('marquette'),/Scheduled · Jan 1, 2027 · 10 a.m.–9 p.m. ET/);assert.doesNotMatch(card('marquette'),/Snowfield Chair marked open/);
+ now='2027-01-04T14:00Z';assert.doesNotMatch(card('marquette'),/Scheduled ·/);
 });

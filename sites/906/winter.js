@@ -22,7 +22,7 @@
     abr:{date:'2026-12-23',headline:'Trails closed Dec 23 due to rain. Reopening unconfirmed.'},
     swedetown:{date:'2026-12-21',headline:'Skate lanes groomed on several loops. Watch for bare spots.',trails:'Len’s, Tiger, Valley, Greenstone, Powder House, Cedar, Birch and Tamarack. Classic tracks unconfirmed.'}
   };
-  const mqHours={'2026-12-21':'1–8 p.m.','2026-12-22':'10 a.m.–8 p.m.','2026-12-23':'Closed','2026-12-24':'Closed','2026-12-25':'Closed','2026-12-26':'9 a.m.–9 p.m.','2026-12-27':'9 a.m.–5 p.m.','2026-12-28':'10 a.m.–8 p.m.'};
+  const mqHours={'2026-12-21':'1–8 p.m.','2026-12-22':'10 a.m.–8 p.m.','2026-12-23':'Closed','2026-12-24':'Closed','2026-12-25':'Closed','2026-12-26':'9 a.m.–9 p.m.','2026-12-27':'9 a.m.–5 p.m.','2026-12-28':'10 a.m.–8 p.m.','2026-12-29':'10 a.m.–8 p.m.','2026-12-30':'10 a.m.–8 p.m.','2026-12-31':'10 a.m.–8 p.m.','2027-01-01':'10 a.m.–9 p.m.','2027-01-02':'9 a.m.–9 p.m.','2027-01-03':'9 a.m.–5 p.m.'};
   const central=['snowriver','brule','norway','zion','pine','powderhorn','abr','wolverine'];
   const regional='https://www.uptravel.com/outdoors-recreation/winter-activities-sports/downhill-skiing-snowboarding/downhill-ski-report/';
   const hoursLinks={marquette:'https://www.marquettemountain.com/the-mountain/hours/',ripley:'https://www.mtu.edu/mont-ripley/contact/hours/',snowriver:'https://www.snowriver.com/mountain-info/hours-of-operation'};
@@ -98,20 +98,29 @@
     return '';
   }
   function status(id,full=false){
-    const r=get(id), t=today(id), hours=schedule(id,t);
+    const bulletin=get(id), t=today(id), hours=schedule(id,t);
     const work=id==='marquette'?get('work'):null;
+    // Prefer the dated, validated terrain board to an older text bulletin.
+    // A same-day explicit closure still takes precedence over board markings.
+    const board=work&&Array.isArray(work.openTrails)&&Array.isArray(work.openLifts)&&
+      work.date<=t&&(!bulletin||work.date>=bulletin.date)?work:null;
+    const r=board?{date:board.date,headline:board.openTrails.length?board.openTrails.join(', '):'No trails marked open',
+      liftHeadline:board.openLifts.length?board.openLifts.join(', ')+' marked open':'No lifts marked open',
+      base:bulletin?.date===board.date?bulletin.base:null,trails:bulletin?.date===board.date?bulletin.trails:null}:bulletin;
     const reportDate=r?.boardDate||r?.date;
     const present=r&&age(reportDate,id)>=0&&age(reportDate,id)<=1&&!(r.closedToday&&r.date!==t);
     const bits=[];
     const notice=holidayNote(id,t);
-    const closed=hours==='Closed'||r?.closedDates?.includes(t)||(r?.closedToday&&r.date===t);
+    const closed=hours==='Closed'||bulletin?.closedDates?.includes(t)||(bulletin?.closedToday&&bulletin.date===t);
     if(closed)bits.push('<span class="winter-alert is-closed">Closed for skiing · '+date(t)+'</span>');
     if(notice)bits.push('<span class="winter-alert">'+notice+'</span>');
     if(!closed&&present) {
-      bits.push('<small>'+(r.boardDate?'Operator terrain board · checked '+date(r.boardDate):'Resort report · '+date(r.date))+'</small><strong>'+esc(r.headline)+'</strong>');
+      bits.push('<small>'+(board?'Operator terrain board · '+date(board.date):r.boardDate?'Operator terrain board · checked '+date(r.boardDate):'Resort report · '+date(r.date))+'</small><strong>'+esc(r.headline)+'</strong>');
       if(r.liftHeadline)bits.push('<span>'+esc(r.liftHeadline)+'</span>');
+      if(board?.accessNotes?.length)bits.push('<span>'+esc(board.accessNotes.join(' · '))+'</span>');
       if(r.openingNote)bits.push('<span class="winter-alert">'+esc(r.openingNote)+'</span>');
       if(r.base)bits.push('<span>Resort base · '+esc(r.base)+'</span>');
+      else if(board&&bulletin?.base&&age(bulletin.date,id)>=0&&age(bulletin.date,id)<=1)bits.push('<span>Resort base · '+esc(bulletin.base)+' · '+date(bulletin.date)+' report</span>');
       if(full&&r.trails)bits.push('<span>'+esc(r.trails)+'</span>');
       if(r.making)bits.push('<span><b>Snowmaking'+(r.boardDate?' · '+date(r.date):'')+'</b> · '+esc(r.making)+'</span>');
     } else if(!closed) {
@@ -121,12 +130,12 @@
     if(hours&&!closed)bits.push('<span>Scheduled · '+date(t)+' · '+hours+'</span>');
     const regionalSnow=['powderhorn','pine','zion','norway','ripley'].includes(id)&&t>='2026-12-21'&&t<='2026-12-24'&&!closed;
     if(regionalSnow)bits.push('<span>Snowmaking reported · U.P. Travel, checked Dec 23</span>');
-    if(work&&age(work.date,id)>=0&&age(work.date,id)<=1){
+    if(work?.runs?.length&&age(work.date,id)>=0&&age(work.date,id)<=1){
       bits.push('<span><b>Snowmaking · '+date(work.date)+'</b> · '+esc(work.runs.slice(0,full?24:3).join(', '))+(full||work.runs.length<=3?'':' and more')+'</span>');
     }
     if(full){
       if(id!=='bohemia'&&!r?.making&&!work&&present&&!closed&&!regionalSnow)bits.push('<span>Snowmaking details unavailable</span>');
-      const verified=checked&&live[id]&&live[id].date===r?.date;
+      const verified=checked&&(board?live.work?.date===board.date:live[id]?.date===r?.date);
       if(id!=='bohemia')bits.push('<small>'+(verified?'Source checked '+checked+' · ':'')+'Confirm operations before driving. Snowmaking does not mean a run is open.</small>');
       if((hours||notice)&&hoursLinks[id])bits.push('<a href="'+hoursLinks[id]+'">Operator schedule →</a>');
       if(regionalSnow||notice&&(['snowriver','norway'].includes(id)||id==='bohemia'&&t<'2026-12-28')||hours&&['snowriver','norway'].includes(id))bits.push('<a href="'+regional+'">U.P. Travel weekly ski report →</a>');
@@ -137,6 +146,12 @@
   function nordic(id,full=false){
     const r=get(id),t=today(id);
     // Dated operator announcements are not live terrain or grooming confirmations.
+    if(id==='abr'&&new Date().getTime()>=Date.parse('2026-12-29T13:06:00Z')&&t==='2026-12-29'){
+      return '<small>Grooming report · Dec 28, 2026 · 6:55 p.m. CT</small><strong>Previously groomed skate trails · no new grooming planned Dec 29</strong><span>Grooming paused to protect the base; classic tracks still need more snow. Confirm trail availability before skiing.</span>'+(full?'<a href="https://abrtrails.com/blog/monday-december-28-655-pm/">Dec 28 operator update →</a>':'');
+    }
+    if(id==='swedetown'&&new Date().getTime()>=Date.parse('2026-12-29T13:06:00Z')&&t==='2026-12-29'){
+      return '<small>Club grooming report · Dec 29, 2026 · 12:22 a.m. ET</small><strong>Skate decks refreshed · Valley classic track reset</strong><span>Thin spots remain, especially on Birch. Ski with caution.</span>'+(full?'<span>Club reported work on Valley, Cedar, Tamarack, Birch, Ed’s, Greenstone, Mama Bear, Baby Bear and Powderhouse; confirm individual trail access.</span><a href="https://www.nordic-pulse.com/ski-areas/US/MI/Swedetown-Ski-Trails">Latest grooming board →</a>':'');
+    }
     if(id==='abr'&&new Date().getTime()>=Date.parse('2026-12-28T00:37:00Z')&&t<='2026-12-28'){
       return '<small>Grooming report · Dec 27, 2026 · 6:37 p.m. CT</small><strong>20–25 km groomed · no classic tracks on main system</strong>'+(full?'<span>The operator reported Sunday skating conditions and planned to regroom Monday morning; Monday grooming is not yet confirmed. Verify the latest report before skiing.</span><a href="https://abrtrails.com/blog/sunday-december-27-637-pm/">Dec 27 operator update →</a>':'');
     }

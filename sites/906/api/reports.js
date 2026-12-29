@@ -122,13 +122,60 @@ function parse(id,html,now=Date.now()){
   }
   if(id==='work'){
     const date=dateFrom(t.slice(0,300),zone,now);
-    const runs=[];
-    for(const [row] of html.matchAll(/<tr\b[^>]*>[\s\S]*?<\/tr>/gi)){
-      const cells=Array.from(row.matchAll(/<td\b[^>]*>([\s\S]*?)<\/td>/gi),m=>plain(m[1]));
-      const i=cells.findIndex(c=>/^snowmaking$/i.test(c));
-      if(i>=3 && cells[i-2]==='O' && cells[i-1]==='X' && /^[\w '’.-]{2,38}$/.test(cells[i-3]))runs.push(cells[i-3]);
+    if(!date)return;
+    // The published Google sheet contains BOTH O and X in every row, one
+    // hidden with white-on-white text. Only the visible black marker counts.
+    // Fail closed if the formatting or paired markers cannot be verified.
+    const styles=new Map();
+    for(const [,name,body] of html.matchAll(/\.(s\d+)\s*\{([^{}]+)\}/g)){
+      const color=body.match(/(?:^|;)\s*color\s*:\s*(#[0-9a-f]{6})\s*(?:;|$)/i)?.[1]?.toLowerCase();
+      const background=body.match(/(?:^|;)\s*background-color\s*:\s*(#[0-9a-f]{6})\s*(?:;|$)/i)?.[1]?.toLowerCase();
+      if(background==='#ffffff'&&['#000000','#ffffff'].includes(color))styles.set(name,color);
     }
-    if(date&&runs.length)return {date,runs:runs.slice(0,24)};
+    const visible=cell=>{
+      const classes=cell.attrs.match(/\bclass=["']([^"']+)["']/i)?.[1]?.split(/\s+/)||[];
+      const colors=classes.filter(c=>styles.has(c)).map(c=>styles.get(c));
+      return colors.length===1?colors[0]==='#000000':null;
+    };
+    const runs=[],openTrails=[],openLifts=[],accessNotes=[];
+    let section=null, valid=true, trailsSeen=0,liftsSeen=0,west=false,east=false, lifts=false;
+    for(const [row] of html.matchAll(/<tr\b[^>]*>[\s\S]*?<\/tr>/gi)){
+      const cells=Array.from(row.matchAll(/<td\b([^>]*)>([\s\S]*?)<\/td>/gi),m=>({attrs:m[1],text:plain(m[2])}));
+      const texts=cells.map(c=>c.text);
+      const i=texts.findIndex(c=>/^snowmaking$/i.test(c));
+      if(i>=3&&texts[i-2]==='O'&&texts[i-1]==='X'&&/^[\w '’.-]{2,38}$/.test(texts[i-3]))runs.push(texts[i-3]);
+      const header=texts.findIndex(c=>/^(?:West Side|East Side & Back Country|Lift Status)$/.test(c));
+      if(header>=0&&texts[header+1]==='Open'&&texts[header+2]==='Closed'){
+        const label=texts[header];
+        section={name:header,lift:label==='Lift Status'};
+        if(label==='West Side')west=true;
+        if(label==='East Side & Back Country')east=true;
+        if(label==='Lift Status')lifts=true;
+        continue;
+      }
+      if(texts.includes('Key')){section=null;continue;}
+      if(!section)continue;
+      const n=section.name, name=texts[n];
+      if(!name&&!texts[n+1]&&!texts[n+2])continue;
+      if(!name||texts[n+1]!=='O'||texts[n+2]!=='X'){valid=false;continue;}
+      const open=visible(cells[n+1]),closed=visible(cells[n+2]);
+      if(open===null||closed===null||open===closed){valid=false;continue;}
+      if(section.lift){liftsSeen++;if(open)openLifts.push(name);}
+      else{
+        trailsSeen++;
+        if(open){
+          openTrails.push(name);
+          const note=texts[n+3]||'';
+          if(note&&/\b(?:access|connector|to Snowfield)\b/i.test(note))accessNotes.push(name+': '+note);
+        }
+      }
+    }
+    // Require both mountain sections and lift rows. The snowmaking comments
+    // remain usable even if status formatting is missing or has changed.
+    if(valid&&west&&east&&lifts&&trailsSeen>0&&liftsSeen>0&&trailsSeen<=100&&liftsSeen<=20){
+      return {date,runs:runs.slice(0,24),openTrails,openLifts,...(accessNotes.length?{accessNotes}: {})};
+    }
+    if(runs.length)return {date,runs:runs.slice(0,24)};
   }
   if(id==='brule'){
     const report=t.match(/UPDATE:\s*((?:[A-Za-z]+ \d{1,2}, 20\d\d).{0,1500})/i)?.[1];
