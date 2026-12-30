@@ -11,9 +11,9 @@ function fake(){
  return {ctx,run:js=>vm.runInContext(js,ctx),el:document.getElementById};
 }
 function load(page){
+ if(page==='notices'){const box=fake();box.run(read('trail-notices.js').split('if(typeof window')[0]);return box}
  const box=fake(), js=scripts(page).filter(m=>!m[1].includes('ld+json')).map(m=>m[2]).join('\n');
- if(page==='index')box.run(read('bridge.js'));
- box.run(js.split(page==='index'?'initAdminMode();':'(function init()')[0]);
+ box.run(js.split('(function init()')[0]);
  return box;
 }
 test('page scripts, structured data and assets parse',()=>{
@@ -22,19 +22,21 @@ test('page scripts, structured data and assets parse',()=>{
  }
  for(const f of ['winter.js','winter-season.js','sled-weather.js','weather-source.js','harvest-map.js','goose-buddy/hero.js','api/reports.js','api/nws.js'])new vm.Script(read(f),{filename:f});
 });
-test('unavailable feeds, valid zero and partial routes',async()=>{
- const {run,el,ctx}=load('index');
- run("renderRoutes(deriveRoutes({stations:[]}));renderAlerts({error:'offline'});renderBridge({ok:false})");
- assert.match(el('sbv-roads').textContent,/0\/10/);assert.doesNotMatch(el('traffic-body').innerHTML,/Score 0/);
- for(const id of ['sbv-alerts','sbv-bridge'])assert.equal(el(id).textContent,'Unknown');
- run('renderAlerts({nlpAlerts:[],marineAlerts:[],emergencyAlerts:[]})');assert.equal(el('sbv-alerts').textContent,'None');
- run("renderRoutes(deriveRoutes({stations:[{station:'KPLN',ok:true,temp_f:15,description:'Heavy snow',visibility_mi:0.2}]}))");
- assert.match(el('sbv-roads').textContent,/difficult/);
- run("renderRoutes(deriveRoutes({stations:NWS_STATIONS.map(s=>({...s,ok:true,visibility_mi:10,temp_f:65,wind_mph:3,description:'Sunny'}))}))");
- assert.equal(el('sbv-roads').textContent,'Lower weather risk');
+test('travel summary distinguishes missing data, valid zero, weather risks and complete Authority messages',()=>{
+ const f=require(path.join(dir,'api/_feeds.js')),p=require(path.join(dir,'api/_pages.js'));
+ const town=f.region.towns[f.region.defaultTown],at=new Date().toISOString();
+ const empty=p.render('today',f.region.defaultTown,{});
+ assert.match(empty,/Status unconfirmed/);assert.match(empty,/Check NWS alerts/);assert.match(empty,/Check Mi Drive/);
+ assert.doesNotMatch(empty,/No active regional|No restrictions reported|Score 0/);
+ assert.equal(f.roadRisk({visibility:0,temp:15,desc:'Heavy snow'}),'Difficult weather');
+ assert.equal(f.roadRisk({visibility:10,temp:65,wind:3,desc:'Sunny'}),'Lower weather risk');
+ assert.equal(f.roadRisk(null),null);
+ assert.equal(f.observation({temperature:{value:0},timestamp:at},town.station).temp,32);
+ const alerts=f.parseAlerts({data:{features:[]},checked:at},town);
+ assert.match(p.render('today',f.region.defaultTown,{alerts}),/No active regional alerts/);
+ const parse=require(path.join(dir,'bridge.js'));
  for(const [status,level] of [['no status','unknown'],['High Wind Warning','caution'],['Closed','danger'],['All Clear','clear'],['All Clear, Have a Pleasant Trip!','clear'],['All Clear, High Wind Warning','caution'],['Partial Closure','warning']]){
-  ctx.fetch=async()=>({ok:true,json:async()=>[{content:{rendered:'Status: '+status+' Monday, Dec 21'}}]});
-  assert.equal((await run('fetchBridge([])')).level,level);
+  assert.equal(parse('Status: '+status+' Monday, Dec 21').level,level);
  }
 });
 test('NWS rejects malformed or stale data and handles relay',async()=>{
@@ -137,17 +139,14 @@ test('all terrain selectors, separation of base and opening, expired dates',()=>
  ctx.Date=class extends Date {constructor(...args){super(...(args.length?args:['2026-12-30T16:00Z']))}};
  sel.value='boyne';sel.change();assert.doesNotMatch(el('resort-report').innerHTML,/2 of 65|20 in/);
 });
-test('incomplete weather, marine readings and ferry schedules',async()=>{
- const {run,el,ctx}=load('index');
- ctx.upWeather=async k=>{if(k==='GL')throw Error();return {features:[]}};
- await run('fetchAlerts().then(renderAlerts)');assert.equal(el('sbv-alerts').textContent,'Unknown');
- assert.match(el('alerts-body').innerHTML,/marine/);
- assert.equal(run('recent(new Date(Date.now()-14400000).toISOString())'),false);
- assert.equal(run('recent(new Date(Date.now()-5000).toISOString())'),true);
- assert.equal(run("buildFerries().some(f=>f.status==='Sailing')"),false);
- run('renderSnow({points:[{ok:true,snow_7d:3},{ok:true,snow_7d:4}]},{stations:[]})');
- assert.match(el('snow-badge').textContent,/4″/);
- run('renderSnow({points:[]},{stations:[]})');assert.match(el('snow-badge').textContent,/unavailable/);
+test('missing weather or snow, stale marine data and ferry schedules are not live claims',()=>{
+ const f=require(path.join(dir,'api/_feeds.js')),p=require(path.join(dir,'api/_pages.js'));
+ const t=f.region.towns[f.region.defaultTown];
+ assert.equal(f.parseAlerts(null,t),null);
+ assert.equal(f.recent(new Date(Date.now()-14400000).toISOString()),false);
+ assert.equal(f.recent(new Date(Date.now()-5000).toISOString()),true);
+ assert.doesNotMatch(p.render('boats',f.region.defaultTown,{}),/Sailing/);
+ assert.match(p.render('weather',f.region.defaultTown,{snow:null}),/Snow reports unavailable/);
 });
 test('all 26 county selections and local antlerless dates',()=>{
  const {run}=load('hunting');
@@ -242,7 +241,7 @@ const segment={Peninsula:'Lower Peninsula',County:'Ogemaw',TrailNamePrimary:'LP 
 const layer=(...changes)=>JSON.stringify({features:changes.map(change=>({attributes:{...segment,...change}}))});
 const reviewTime=Date.parse('2026-12-21T16:00Z');
 test('DNR layers follow the dashboard counties, trail uses and duplicate segments',()=>{
- const counties=load('index').run('[...NLP_COUNTIES]');
+ const counties=require(path.join(dir,'api/_region.json')).countyPoints.map(x=>x.name);
  const parse=(...rows)=>trailApi.parse('closures',layer(...rows),reviewTime);
  assert.equal(parse(...counties.map(County=>({County}))).length,26);
  const rows=parse({},{last_edited_date:2000},{County:'Kent'},{Peninsula:'Upper Peninsula'},
@@ -277,8 +276,8 @@ test('DNR relay rejects bad or truncated data and preserves the working layer',a
  assert.deepEqual(response.unavailable,['closures']);
  assert.equal(response.reports.reroutes[0].status,'rerouted');
 });
-test('DNR homepage distinguishes unavailable, partial, empty and populated layers',async()=>{
- const {ctx,el,run}=load('index');
+test('DNR outdoor guide distinguishes unavailable, partial, empty and populated layers',async()=>{
+ const {ctx,el,run}=load('notices');
  const notice={use:'ORV',trail:'Route',county:'Lake',comment:'<img src=x>',status:'closed',edit:reviewTime};
  for(const [reports,label] of [[{},'Live feed unavailable'],[{closures:[notice]},'Partial DNR data'],[{closures:[],reroutes:[]},'No records returned'],[{closures:[notice],reroutes:[]},'1 DNR notice']]){
    ctx.fetch=async url=>({ok:url==='/api/reports?group=trails',json:async()=>({reports})});
@@ -289,7 +288,7 @@ test('DNR homepage distinguishes unavailable, partial, empty and populated layer
    assert.doesNotMatch(html,/<img src=x>|No active/);
    if(reports.closures?.length)assert.match(html,/Map edit Dec 21, 2026/);
  }
- assert.doesNotMatch(read('index.html'),/DNR_trails_temporarily_closed/);
+ assert.doesNotMatch(read('trail-notices.js'),/DNR_trails_temporarily_closed/);
 });
 test('snowmobile notices load separately from club reports and exclude other trail uses',async()=>{
  const row={use:'Snowmobile',trail:'LP 76',county:'Cheboygan',status:'rerouted',comment:'<img src=x>'};
@@ -392,7 +391,7 @@ test('Caberfae opening and holiday hours render separately and expire at Detroit
  for(const html of surfaces()){assert.match(html,/7 of 27 runs · 3 of 5 lifts open/);assert.doesNotMatch(html,/Scheduled opening today|South Peak/);}
 });
 test('Ogemaw caution is dated and separate from DNR layer counts, including empty and unavailable feeds',async()=>{
- const {ctx,el,run}=load('index');
+ const {ctx,el,run}=load('notices');
  const other={use:'Nonmotorized',trail:'Path',county:'Otsego',status:'closed',comment:'Bridge'};
  for(const [reports,label] of [[{},'Live feed unavailable'],[{closures:[]},'Partial DNR data'],[{closures:[],reroutes:[]},'No records returned'],[{closures:[other],reroutes:[]},'1 DNR notice']]){
    ctx.fetch=async()=>({ok:true,json:async()=>({reports,checked:reviewTime})});

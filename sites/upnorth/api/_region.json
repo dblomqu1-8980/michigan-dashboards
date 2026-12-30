@@ -1,0 +1,869 @@
+{
+  "up": false,
+  "name": "Up North Dashboard",
+  "domain": "upnorthdashboard.com",
+  "region": "nlp",
+  "defaultTown": "traversecity",
+  "towns": {
+    "traversecity": {
+      "name": "Traverse City",
+      "lat": 44.7631,
+      "lon": -85.6206,
+      "zone": "America/Detroit",
+      "station": "KTVC",
+      "grid": "APX/29,46",
+      "radar": "KAPX",
+      "county": "Grand Traverse"
+    },
+    "petoskey": {
+      "name": "Petoskey",
+      "lat": 45.3733,
+      "lon": -84.9553,
+      "zone": "America/Detroit",
+      "station": "KPLN",
+      "grid": "APX/49,76",
+      "radar": "KAPX",
+      "county": "Emmet"
+    },
+    "gaylord": {
+      "name": "Gaylord",
+      "lat": 45.0275,
+      "lon": -84.6748,
+      "zone": "America/Detroit",
+      "station": "KGLR",
+      "grid": "APX/59,61",
+      "radar": "KAPX",
+      "county": "Otsego"
+    },
+    "alpena": {
+      "name": "Alpena",
+      "lat": 45.0617,
+      "lon": -83.4328,
+      "zone": "America/Detroit",
+      "station": "KAPN",
+      "grid": "APX/100,66",
+      "radar": "KAPX",
+      "county": "Alpena"
+    },
+    "cadillac": {
+      "name": "Cadillac",
+      "lat": 44.2519,
+      "lon": -85.4012,
+      "zone": "America/Detroit",
+      "station": "KCAD",
+      "grid": "APX/38,23",
+      "radar": "KAPX",
+      "county": "Wexford"
+    },
+    "charlevoix": {
+      "name": "Charlevoix",
+      "lat": 45.3181,
+      "lon": -85.2584,
+      "zone": "America/Detroit",
+      "station": "KCVX",
+      "grid": "APX/39,73",
+      "radar": "KAPX",
+      "county": "Charlevoix"
+    },
+    "houghtonlake": {
+      "name": "Houghton Lake",
+      "lat": 44.3147,
+      "lon": -84.7648,
+      "zone": "America/Detroit",
+      "station": "KHTL",
+      "grid": "APX/59,28",
+      "radar": "KAPX",
+      "county": "Roscommon"
+    },
+    "manistee": {
+      "name": "Manistee",
+      "lat": 44.2444,
+      "lon": -86.3243,
+      "zone": "America/Detroit",
+      "station": "KLDM",
+      "grid": "APX/7,21",
+      "radar": "KGRB",
+      "county": "Manistee"
+    },
+    "mackinawcity": {
+      "name": "Mackinaw City",
+      "lat": 45.7775,
+      "lon": -84.7278,
+      "zone": "America/Detroit",
+      "grid": "APX/55,96",
+      "radar": "KAPX",
+      "station": "KMCD",
+      "county": "Cheboygan"
+    },
+    "mackinacisland": {
+      "name": "Mackinac Island",
+      "lat": 45.8492,
+      "lon": -84.6189,
+      "zone": "America/Detroit",
+      "grid": "APX/58,100",
+      "radar": "KAPX",
+      "station": "KMCD",
+      "county": "Mackinac"
+    },
+    "grayling": {
+      "name": "Grayling",
+      "lat": 44.6614,
+      "lon": -84.7148,
+      "zone": "America/Detroit",
+      "grid": "APX/59,44",
+      "radar": "KAPX",
+      "station": "KGOV",
+      "county": "Crawford"
+    },
+    "frankfort": {
+      "name": "Frankfort",
+      "lat": 44.6333,
+      "lon": -86.2345,
+      "zone": "America/Detroit",
+      "grid": "APX/9,39",
+      "radar": "KAPX",
+      "station": "KFKS",
+      "county": "Benzie"
+    }
+  },
+  "countyPoints": [
+    {
+      "name": "Alcona",
+      "seat": "Harrisville",
+      "lat": 44.657,
+      "lon": -83.295
+    },
+    {
+      "name": "Alpena",
+      "seat": "Alpena",
+      "lat": 45.062,
+      "lon": -83.433
+    },
+    {
+      "name": "Antrim",
+      "seat": "Bellaire",
+      "lat": 44.981,
+      "lon": -85.209
+    },
+    {
+      "name": "Benzie",
+      "seat": "Beulah",
+      "lat": 44.631,
+      "lon": -86.093
+    },
+    {
+      "name": "Charlevoix",
+      "seat": "Charlevoix",
+      "lat": 45.318,
+      "lon": -85.259
+    },
+    {
+      "name": "Cheboygan",
+      "seat": "Cheboygan",
+      "lat": 45.647,
+      "lon": -84.474
+    },
+    {
+      "name": "Clare",
+      "seat": "Harrison",
+      "lat": 44.017,
+      "lon": -84.802
+    },
+    {
+      "name": "Crawford",
+      "seat": "Grayling",
+      "lat": 44.661,
+      "lon": -84.715
+    },
+    {
+      "name": "Emmet",
+      "seat": "Petoskey",
+      "lat": 45.373,
+      "lon": -84.955
+    },
+    {
+      "name": "Gladwin",
+      "seat": "Gladwin",
+      "lat": 43.981,
+      "lon": -84.487
+    },
+    {
+      "name": "Grand Traverse",
+      "seat": "Traverse City",
+      "lat": 44.763,
+      "lon": -85.62
+    },
+    {
+      "name": "Iosco",
+      "seat": "Tawas City",
+      "lat": 44.269,
+      "lon": -83.515
+    },
+    {
+      "name": "Kalkaska",
+      "seat": "Kalkaska",
+      "lat": 44.733,
+      "lon": -85.176
+    },
+    {
+      "name": "Lake",
+      "seat": "Baldwin",
+      "lat": 43.899,
+      "lon": -85.851
+    },
+    {
+      "name": "Leelanau",
+      "seat": "Leland",
+      "lat": 45.023,
+      "lon": -85.759
+    },
+    {
+      "name": "Manistee",
+      "seat": "Manistee",
+      "lat": 44.245,
+      "lon": -86.324
+    },
+    {
+      "name": "Mason",
+      "seat": "Ludington",
+      "lat": 43.955,
+      "lon": -86.452
+    },
+    {
+      "name": "Missaukee",
+      "seat": "Lake City",
+      "lat": 44.334,
+      "lon": -85.212
+    },
+    {
+      "name": "Montmorency",
+      "seat": "Atlanta",
+      "lat": 45.005,
+      "lon": -84.14
+    },
+    {
+      "name": "Ogemaw",
+      "seat": "West Branch",
+      "lat": 44.276,
+      "lon": -84.238
+    },
+    {
+      "name": "Oscoda",
+      "seat": "Mio",
+      "lat": 44.657,
+      "lon": -84.133
+    },
+    {
+      "name": "Osceola",
+      "seat": "Reed City",
+      "lat": 43.874,
+      "lon": -85.51
+    },
+    {
+      "name": "Otsego",
+      "seat": "Gaylord",
+      "lat": 45.027,
+      "lon": -84.675
+    },
+    {
+      "name": "Presque Isle",
+      "seat": "Rogers City",
+      "lat": 45.421,
+      "lon": -83.818
+    },
+    {
+      "name": "Roscommon",
+      "seat": "Roscommon",
+      "lat": 44.498,
+      "lon": -84.594
+    },
+    {
+      "name": "Wexford",
+      "seat": "Cadillac",
+      "lat": 44.252,
+      "lon": -85.401
+    }
+  ],
+  "roads": [
+    {
+      "route": "I-75",
+      "name": "I-75 — Grayling to the Mackinac Bridge",
+      "stations": [
+        "KGLR",
+        "KPLN"
+      ]
+    },
+    {
+      "route": "I-75-S",
+      "name": "I-75 — West Branch to Grayling",
+      "stations": [
+        "KHTL",
+        "KGLR"
+      ]
+    },
+    {
+      "route": "US-131",
+      "name": "US-131 — Cadillac to Petoskey",
+      "stations": [
+        "KCAD",
+        "KPLN"
+      ]
+    },
+    {
+      "route": "M-32",
+      "name": "M-32 — Gaylord to Alpena",
+      "stations": [
+        "KGLR",
+        "KAPN"
+      ]
+    },
+    {
+      "route": "M-72",
+      "name": "M-72 — Traverse City to Grayling",
+      "stations": [
+        "KTVC",
+        "KGLR"
+      ]
+    },
+    {
+      "route": "M-119",
+      "name": "M-119 — Tunnel of Trees (Harbor Springs–Cross Village)",
+      "stations": [
+        "KPLN"
+      ]
+    },
+    {
+      "route": "US-31",
+      "name": "US-31 — Traverse City to Charlevoix",
+      "stations": [
+        "KTVC",
+        "KCVX"
+      ]
+    },
+    {
+      "route": "US-23",
+      "name": "US-23 — Sunrise Coast (Alpena to Mackinaw City)",
+      "stations": [
+        "KAPN",
+        "KPLN"
+      ]
+    },
+    {
+      "route": "M-22",
+      "name": "M-22 — Leelanau Scenic Loop",
+      "stations": [
+        "KTVC",
+        "KLDM"
+      ]
+    },
+    {
+      "route": "US-127",
+      "name": "US-127 — Clare to Grayling",
+      "stations": [
+        "KHTL",
+        "KGLR"
+      ]
+    }
+  ],
+  "cams": [
+    {
+      "label": "TC Bayfront",
+      "sub": "US-31 @ Grandview Pkwy",
+      "url": "https://micamerasimages.net/stoc_cam_073.jpg",
+      "lat": 44.77,
+      "lon": -85.62
+    },
+    {
+      "label": "US-31 @ 3 Mile",
+      "sub": "Traverse City east side",
+      "url": "https://micamerasimages.net/stoc_cam_074.jpg",
+      "lat": 44.76,
+      "lon": -85.55
+    },
+    {
+      "label": "US-31 @ S Airport",
+      "sub": "Traverse City",
+      "url": "https://micamerasimages.net/stoc_cam_070.jpg",
+      "lat": 44.73,
+      "lon": -85.62
+    },
+    {
+      "label": "US-31 @ 14th St",
+      "sub": "Traverse City",
+      "url": "https://micamerasimages.net/stoc_cam_071.jpg",
+      "lat": 44.75,
+      "lon": -85.63
+    },
+    {
+      "label": "US-31 @ M-72 N Jct",
+      "sub": "Traverse City",
+      "url": "https://micamerasimages.net/stoc_cam_075.jpg",
+      "lat": 44.78,
+      "lon": -85.64
+    },
+    {
+      "label": "M-72 @ Williamsburg",
+      "sub": "Grand Traverse County",
+      "url": "https://mdotjboss.state.mi.us/docs/drive/camfiles/rwis/718.jpg",
+      "lat": 44.77,
+      "lon": -85.41
+    },
+    {
+      "label": "US-31 @ Beitner",
+      "sub": "Grand Traverse County",
+      "url": "https://mdotjboss.state.mi.us/docs/drive/camfiles/rwis/2643.jpg",
+      "lat": 44.67,
+      "lon": -85.67
+    },
+    {
+      "label": "M-22 @ M-72 E Jct",
+      "sub": "Leelanau County",
+      "url": "https://micamerasimages.net/stoc_cam_072.jpg",
+      "lat": 44.78,
+      "lon": -85.65
+    },
+    {
+      "label": "I-75 @ Mackinaw Hwy",
+      "sub": "Exit 337 · Cheboygan County",
+      "url": "https://mdotjboss.state.mi.us/docs/drive/camfiles/rwis/724.jpg",
+      "lat": 45.76,
+      "lon": -84.73
+    },
+    {
+      "label": "I-75 @ Levering Rd",
+      "sub": "Emmet/Cheboygan line",
+      "url": "https://mdotjboss.state.mi.us/docs/drive/camfiles/rwis/2337.jpg",
+      "lat": 45.63,
+      "lon": -84.68
+    },
+    {
+      "label": "I-75 @ Afton Rd",
+      "sub": "C-58 · Cheboygan County",
+      "url": "https://mdotjboss.state.mi.us/docs/drive/camfiles/rwis/725.jpg",
+      "lat": 45.38,
+      "lon": -84.62
+    },
+    {
+      "label": "I-75 @ M-32",
+      "sub": "Gaylord",
+      "url": "https://micamerasimages.net/internet_cam_025.jpg",
+      "lat": 45.03,
+      "lon": -84.68
+    },
+    {
+      "label": "I-75 @ MM 287",
+      "sub": "Otsego County",
+      "url": "https://micamerasimages.net/internet_cam_024.jpg",
+      "lat": 45.08,
+      "lon": -84.68
+    },
+    {
+      "label": "I-75 @ Marlette Rd",
+      "sub": "Exit 270 · Otsego County",
+      "url": "https://mdotjboss.state.mi.us/docs/drive/camfiles/rwis/720.jpg",
+      "lat": 44.88,
+      "lon": -84.68
+    },
+    {
+      "label": "I-75 @ Grayling",
+      "sub": "Rest area · Crawford County",
+      "url": "https://mdotjboss.state.mi.us/docs/drive/camfiles/rwis/721.jpg",
+      "lat": 44.65,
+      "lon": -84.71
+    },
+    {
+      "label": "I-75 @ 5 Mile",
+      "sub": "Crawford County",
+      "url": "https://micamerasimages.net/internet_cam_019.jpg",
+      "lat": 44.6,
+      "lon": -84.71
+    },
+    {
+      "label": "I-75 @ Maple",
+      "sub": "Roscommon County",
+      "url": "https://micamerasimages.net/internet_cam_020.jpg",
+      "lat": 44.41,
+      "lon": -84.64
+    },
+    {
+      "label": "I-75 @ Cook Rd",
+      "sub": "Ogemaw County",
+      "url": "https://micamerasimages.net/internet_cam_021.jpg",
+      "lat": 44.26,
+      "lon": -84.22
+    },
+    {
+      "label": "US-131 @ M-55",
+      "sub": "Exit 180 · Cadillac",
+      "url": "https://mdotjboss.state.mi.us/docs/drive/camfiles/rwis/715.jpg",
+      "lat": 44.25,
+      "lon": -85.37
+    },
+    {
+      "label": "US-131 @ County Line",
+      "sub": "Wexford County",
+      "url": "https://mdotjboss.state.mi.us/docs/drive/camfiles/rwis/727.jpg",
+      "lat": 44.51,
+      "lon": -85.4
+    },
+    {
+      "label": "US-131 @ M-72 S Jct",
+      "sub": "Kalkaska",
+      "url": "https://mdotjboss.state.mi.us/docs/drive/camfiles/rwis/732.jpg",
+      "lat": 44.72,
+      "lon": -85.18
+    },
+    {
+      "label": "US-131 @ M-32 N Jct",
+      "sub": "Mancelona · Antrim County",
+      "url": "https://mdotjboss.state.mi.us/docs/drive/camfiles/rwis/731.jpg",
+      "lat": 44.9,
+      "lon": -85.06
+    },
+    {
+      "label": "US-131 @ Bear River",
+      "sub": "Charlevoix County",
+      "url": "https://mdotjboss.state.mi.us/docs/drive/camfiles/rwis/2342.jpg",
+      "lat": 45.18,
+      "lon": -84.98
+    },
+    {
+      "label": "US-131 @ Charlevoix Ave",
+      "sub": "Petoskey",
+      "url": "https://mdotjboss.state.mi.us/docs/drive/camfiles/rwis/2641.jpg",
+      "lat": 45.36,
+      "lon": -84.97
+    },
+    {
+      "label": "M-55 @ M-37",
+      "sub": "Wexford County",
+      "url": "https://mdotjboss.state.mi.us/docs/drive/camfiles/rwis/728.jpg",
+      "lat": 44.24,
+      "lon": -85.78
+    },
+    {
+      "label": "M-37 @ 10½ Road",
+      "sub": "Wexford County",
+      "url": "https://mdotjboss.state.mi.us/docs/drive/camfiles/rwis/2339.jpg",
+      "lat": 44.38,
+      "lon": -85.69
+    },
+    {
+      "label": "US-131 @ US-10",
+      "sub": "Exit 153 · Osceola County",
+      "url": "https://mdotjboss.state.mi.us/docs/drive/camfiles/rwis/717.jpg",
+      "lat": 43.89,
+      "lon": -85.52
+    },
+    {
+      "label": "US-127 @ M-55",
+      "sub": "Exit 194 · Roscommon County",
+      "url": "https://mdotjboss.state.mi.us/docs/drive/camfiles/rwis/722.jpg",
+      "lat": 44.33,
+      "lon": -84.81
+    },
+    {
+      "label": "M-72 @ Coleman Rd",
+      "sub": "Leelanau County",
+      "url": "https://mdotjboss.state.mi.us/docs/drive/camfiles/rwis/726.jpg",
+      "lat": 44.78,
+      "lon": -85.7
+    },
+    {
+      "label": "M-72 @ Sunset Trail",
+      "sub": "Kalkaska County",
+      "url": "https://mdotjboss.state.mi.us/docs/drive/camfiles/rwis/2341.jpg",
+      "lat": 44.72,
+      "lon": -85.03
+    },
+    {
+      "label": "M-72 @ River Downs",
+      "sub": "Grayling · Crawford County",
+      "url": "https://mdotjboss.state.mi.us/docs/drive/camfiles/rwis/2637.jpg",
+      "lat": 44.66,
+      "lon": -84.76
+    },
+    {
+      "label": "M-72 @ Deeter Rd",
+      "sub": "Oscoda County",
+      "url": "https://mdotjboss.state.mi.us/docs/drive/camfiles/rwis/2761.jpg",
+      "lat": 44.68,
+      "lon": -84.27
+    },
+    {
+      "label": "M-72 @ M-65 N Jct",
+      "sub": "Alcona County",
+      "url": "https://mdotjboss.state.mi.us/docs/drive/camfiles/rwis/735.jpg",
+      "lat": 44.66,
+      "lon": -83.7
+    },
+    {
+      "label": "M-32 @ M-65 E Jct",
+      "sub": "Alpena County",
+      "url": "https://mdotjboss.state.mi.us/docs/drive/camfiles/rwis/733.jpg",
+      "lat": 45.06,
+      "lon": -83.69
+    },
+    {
+      "label": "M-32 @ CR 491",
+      "sub": "Montmorency County",
+      "url": "https://mdotjboss.state.mi.us/docs/drive/camfiles/rwis/2760.jpg",
+      "lat": 45.02,
+      "lon": -84.15
+    },
+    {
+      "label": "M-68 @ M-33",
+      "sub": "Presque Isle County",
+      "url": "https://mdotjboss.state.mi.us/docs/drive/camfiles/rwis/2759.jpg",
+      "lat": 45.36,
+      "lon": -84.24
+    },
+    {
+      "label": "US-23 @ E 638 Hwy",
+      "sub": "Presque Isle County",
+      "url": "https://mdotjboss.state.mi.us/docs/drive/camfiles/rwis/734.jpg",
+      "lat": 45.25,
+      "lon": -83.64
+    },
+    {
+      "label": "M-65 @ River Rd",
+      "sub": "Iosco County",
+      "url": "https://mdotjboss.state.mi.us/docs/drive/camfiles/rwis/736.jpg",
+      "lat": 44.38,
+      "lon": -83.68
+    },
+    {
+      "label": "M-33 @ CR 486",
+      "sub": "Oscoda County",
+      "url": "https://mdotjboss.state.mi.us/docs/drive/camfiles/rwis/2343.jpg",
+      "lat": 44.73,
+      "lon": -84.13
+    },
+    {
+      "label": "US-31 @ M-88",
+      "sub": "Antrim County",
+      "url": "https://mdotjboss.state.mi.us/docs/drive/camfiles/rwis/730.jpg",
+      "lat": 44.91,
+      "lon": -85.4
+    },
+    {
+      "label": "US-31 @ Burgess Rd",
+      "sub": "Charlevoix County",
+      "url": "https://mdotjboss.state.mi.us/docs/drive/camfiles/rwis/719.jpg",
+      "lat": 45.32,
+      "lon": -85.21
+    },
+    {
+      "label": "US-31 @ M-115",
+      "sub": "Benzie County",
+      "url": "https://mdotjboss.state.mi.us/docs/drive/camfiles/rwis/714.jpg",
+      "lat": 44.62,
+      "lon": -86.1
+    },
+    {
+      "label": "US-31 @ 28th St",
+      "sub": "Manistee",
+      "url": "https://mdotjboss.state.mi.us/docs/drive/camfiles/rwis/729.jpg",
+      "lat": 44.23,
+      "lon": -86.32
+    },
+    {
+      "label": "US-31 @ Ames-Dexter",
+      "sub": "Grand Traverse County",
+      "url": "https://mdotjboss.state.mi.us/docs/drive/camfiles/rwis/2642.jpg",
+      "lat": 44.68,
+      "lon": -85.66
+    },
+    {
+      "label": "M-22 @ N Eagle Hwy",
+      "sub": "Leelanau County",
+      "url": "https://mdotjboss.state.mi.us/docs/drive/camfiles/rwis/2758.jpg",
+      "lat": 45.05,
+      "lon": -85.65
+    },
+    {
+      "label": "US-10 @ Stiles Rd",
+      "sub": "Mason County",
+      "url": "https://mdotjboss.state.mi.us/docs/drive/camfiles/rwis/716.jpg",
+      "lat": 43.95,
+      "lon": -86.35
+    }
+  ],
+  "bridge": [
+    {
+      "label": "Admin Building",
+      "sub": "St. Ignace looking south",
+      "url": "https://www.mackinacbridge.org/wp-content/camimages/MacBridge_image1_medium.jpg",
+      "lat": 45.85,
+      "lon": -84.73
+    },
+    {
+      "label": "St. Ignace Dock",
+      "sub": "Looking south",
+      "url": "https://www.mackinacbridge.org/wp-content/camimages/MacBridge_image2_large.jpg",
+      "lat": 45.85,
+      "lon": -84.73
+    },
+    {
+      "label": "Bridge View Park",
+      "sub": "St. Ignace",
+      "url": "https://www.mackinacbridge.org/wp-content/camimages/MacBridge_image3_medium.jpg",
+      "lat": 45.85,
+      "lon": -84.73
+    },
+    {
+      "label": "Mackinaw City",
+      "sub": "Looking north",
+      "url": "https://www.mackinacbridge.org/wp-content/camimages/MacBridge_image4_medium.jpg",
+      "lat": 45.78,
+      "lon": -84.73
+    },
+    {
+      "label": "US-2 / I-75",
+      "sub": "St. Ignace interchange",
+      "url": "https://www.mackinacbridge.org/wp-content/camimages/MacBridge_image5_large.jpg",
+      "lat": 45.85,
+      "lon": -84.73
+    }
+  ],
+  "lakes": [
+    {
+      "name": "Lake Michigan — Ludington",
+      "coops": "9087023",
+      "mean_ft": 577.5,
+      "buoy": "45024",
+      "blurb": "West-side shoreline · Ludington to Manistee"
+    },
+    {
+      "name": "Lake Michigan — Straits",
+      "coops": "9075080",
+      "mean_ft": 577.5,
+      "buoy": "45175",
+      "blurb": "Mackinaw City · Straits of Mackinac"
+    },
+    {
+      "name": "Lake Huron — Alpena",
+      "coops": "9075065",
+      "mean_ft": 577.5,
+      "buoy": "45212",
+      "blurb": "Thunder Bay · Sunrise Side"
+    },
+    {
+      "name": "Lake Huron — De Tour",
+      "coops": "9075099",
+      "mean_ft": 577.5,
+      "buoy": null,
+      "blurb": "North end · De Tour Passage"
+    }
+  ],
+  "ferries": [
+    {
+      "name": "Shepler's Ferry",
+      "route": "Mackinaw City &amp; St. Ignace → Mackinac Island",
+      "url": "https://www.sheplersferry.com/",
+      "start": [
+        4,
+        25
+      ],
+      "end": [
+        10,
+        31
+      ],
+      "season": "Late April – late October (hydro-jet service, 16 min crossing)"
+    },
+    {
+      "name": "Mackinac Island Ferry Co.",
+      "route": "Mackinaw City &amp; St. Ignace → Mackinac Island",
+      "url": "https://www.mackinacferry.com/",
+      "start": [
+        4,
+        25
+      ],
+      "end": [
+        10,
+        31
+      ],
+      "season": "Late April – late October (formerly Star Line)"
+    },
+    {
+      "name": "Beaver Island Boat Co.",
+      "route": "Charlevoix → Beaver Island",
+      "url": "https://www.bibco.com/",
+      "start": [
+        4,
+        15
+      ],
+      "end": [
+        12,
+        15
+      ],
+      "season": "Mid-April – mid-December · 2¼ hour crossing, vehicles carried"
+    },
+    {
+      "name": "Manitou Island Transit",
+      "route": "Leland → South &amp; North Manitou Island",
+      "url": "https://www.manitoutransit.com/",
+      "start": [
+        5,
+        20
+      ],
+      "end": [
+        10,
+        5
+      ],
+      "season": "Late May – early October · Sleeping Bear Dunes National Lakeshore"
+    },
+    {
+      "name": "Plaunt Transportation",
+      "route": "Cheboygan → Bois Blanc Island",
+      "url": "https://plaunttransportation.com/",
+      "start": [
+        4,
+        1
+      ],
+      "end": [
+        12,
+        31
+      ],
+      "season": "Year-round when ice allows · vehicles carried"
+    }
+  ],
+  "beaches": [
+    {
+      "name": "Mackinaw City",
+      "sub": "Straits of Mackinac",
+      "src": "coops",
+      "id": "9075080"
+    },
+    {
+      "name": "Alpena",
+      "sub": "Thunder Bay · Lake Huron",
+      "src": "coops",
+      "id": "9075065"
+    },
+    {
+      "name": "Petoskey",
+      "sub": "Little Traverse Bay",
+      "src": "buoy",
+      "id": "45022"
+    },
+    {
+      "name": "Sleeping Bear",
+      "sub": "Empire · Glen Arbor",
+      "src": "buoy",
+      "id": "45183"
+    },
+    {
+      "name": "Ludington–Manistee",
+      "sub": "Lake Michigan shoreline",
+      "src": "buoy",
+      "id": "45024"
+    },
+    {
+      "name": "Northern Lake Michigan",
+      "sub": "Offshore · Beaver Island",
+      "src": "buoy",
+      "id": "45002"
+    }
+  ]
+}

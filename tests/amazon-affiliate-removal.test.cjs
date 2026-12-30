@@ -19,7 +19,7 @@ for(const [site,vrboCount] of [['906',11],['upnorth',8]]) {
     assert.match(privacy,/VRBO, are affiliate links/);
   });
   test(site+' retains all existing VRBO sponsored links',()=>{
-    const links=files(path.join(root,site)).filter(f=>f.endsWith('.html')).flatMap(f=>{
+    const links=files(path.join(root,site)).filter(f=>f.endsWith('.html')||f.endsWith('_pages.js')).flatMap(f=>{
       return fs.readFileSync(f,'utf8').match(/<a\b[^>]*href="https:\/\/vrbo\.com\/affiliates\/[^"]+"[^>]*>/gi)||[];
     });
     assert.equal(links.length,vrboCount);

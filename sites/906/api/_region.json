@@ -1,0 +1,379 @@
+{
+  "up": true,
+  "name": "906 Dashboard",
+  "domain": "906dashboard.com",
+  "region": "up",
+  "defaultTown": "marquette",
+  "towns": {
+    "marquette": {
+      "name": "Marquette",
+      "lat": 46.5436,
+      "lon": -87.3954,
+      "zone": "America/Detroit",
+      "station": "KSAW",
+      "grid": "MQT/153,70",
+      "radar": "KMQT",
+      "county": "Marquette"
+    },
+    "munising": {
+      "name": "Munising",
+      "lat": 46.4111,
+      "lon": -86.6471,
+      "zone": "America/Detroit",
+      "grid": "MQT/178,65",
+      "radar": "KMQT",
+      "station": "KP53",
+      "county": "Alger"
+    },
+    "houghton": {
+      "name": "Houghton",
+      "lat": 47.1219,
+      "lon": -88.569,
+      "zone": "America/Detroit",
+      "station": "KCMX",
+      "grid": "MQT/114,96",
+      "radar": "KMQT",
+      "county": "Houghton"
+    },
+    "sault": {
+      "name": "Sault Ste. Marie",
+      "lat": 46.4953,
+      "lon": -84.3453,
+      "zone": "America/Detroit",
+      "station": "KANJ",
+      "grid": "APX/65,131",
+      "radar": "KAPX",
+      "county": "Chippewa"
+    },
+    "escanaba": {
+      "name": "Escanaba",
+      "lat": 45.7452,
+      "lon": -87.0646,
+      "zone": "America/Detroit",
+      "station": "KESC",
+      "grid": "MQT/166,33",
+      "radar": "KMQT",
+      "county": "Delta"
+    },
+    "stignace": {
+      "name": "St. Ignace",
+      "lat": 45.8686,
+      "lon": -84.7278,
+      "zone": "America/Detroit",
+      "station": "KMCD",
+      "grid": "APX/54,100",
+      "radar": "KAPX",
+      "county": "Mackinac"
+    },
+    "ironmountain": {
+      "name": "Iron Mountain",
+      "lat": 45.8202,
+      "lon": -88.065,
+      "zone": "America/Chicago",
+      "station": "KIMT",
+      "grid": "MQT/133,35",
+      "radar": "KMQT",
+      "county": "Dickinson"
+    },
+    "ironwood": {
+      "name": "Ironwood",
+      "lat": 46.4547,
+      "lon": -90.171,
+      "zone": "America/Chicago",
+      "station": "KIWD",
+      "grid": "MQT/63,62",
+      "radar": "KDLH",
+      "county": "Gogebic"
+    },
+    "menominee": {
+      "name": "Menominee",
+      "lat": 45.1078,
+      "lon": -87.6143,
+      "zone": "America/Chicago",
+      "grid": "MQT/150,2",
+      "radar": "KGRB",
+      "station": "KMNM",
+      "county": "Menominee"
+    },
+    "copperharbor": {
+      "name": "Copper Harbor",
+      "lat": 47.4674,
+      "lon": -87.8896,
+      "zone": "America/Detroit",
+      "grid": "MQT/135,113",
+      "radar": "KMQT",
+      "station": "KP59",
+      "county": "Keweenaw"
+    }
+  },
+  "countyPoints": [
+    {
+      "name": "Alger",
+      "seat": "Munising",
+      "lat": 46.411,
+      "lon": -86.648,
+      "ct": false
+    },
+    {
+      "name": "Baraga",
+      "seat": "L'Anse",
+      "lat": 46.756,
+      "lon": -88.451,
+      "ct": false
+    },
+    {
+      "name": "Chippewa",
+      "seat": "Sault Ste. Marie",
+      "lat": 46.495,
+      "lon": -84.345,
+      "ct": false
+    },
+    {
+      "name": "Delta",
+      "seat": "Escanaba",
+      "lat": 45.745,
+      "lon": -87.064,
+      "ct": false
+    },
+    {
+      "name": "Dickinson",
+      "seat": "Iron Mountain",
+      "lat": 45.82,
+      "lon": -88.065,
+      "ct": true
+    },
+    {
+      "name": "Gogebic",
+      "seat": "Bessemer",
+      "lat": 46.481,
+      "lon": -90.053,
+      "ct": true
+    },
+    {
+      "name": "Houghton",
+      "seat": "Houghton",
+      "lat": 47.121,
+      "lon": -88.569,
+      "ct": false
+    },
+    {
+      "name": "Iron",
+      "seat": "Crystal Falls",
+      "lat": 46.098,
+      "lon": -88.334,
+      "ct": true
+    },
+    {
+      "name": "Keweenaw",
+      "seat": "Eagle River",
+      "lat": 47.412,
+      "lon": -88.298,
+      "ct": false
+    },
+    {
+      "name": "Luce",
+      "seat": "Newberry",
+      "lat": 46.355,
+      "lon": -85.51,
+      "ct": false
+    },
+    {
+      "name": "Mackinac",
+      "seat": "St. Ignace",
+      "lat": 45.868,
+      "lon": -84.728,
+      "ct": false
+    },
+    {
+      "name": "Marquette",
+      "seat": "Marquette",
+      "lat": 46.543,
+      "lon": -87.395,
+      "ct": false
+    },
+    {
+      "name": "Menominee",
+      "seat": "Menominee",
+      "lat": 45.108,
+      "lon": -87.614,
+      "ct": true
+    },
+    {
+      "name": "Ontonagon",
+      "seat": "Ontonagon",
+      "lat": 46.871,
+      "lon": -89.315,
+      "ct": false
+    },
+    {
+      "name": "Schoolcraft",
+      "seat": "Manistique",
+      "lat": 45.957,
+      "lon": -86.247,
+      "ct": false
+    }
+  ],
+  "roads": [
+    {
+      "route": "I-75",
+      "name": "I-75 — Mackinac Bridge to Sault",
+      "stations": [
+        "KPLN",
+        "KANJ"
+      ]
+    },
+    {
+      "route": "US-2",
+      "name": "US-2 — St. Ignace to Iron Mountain",
+      "stations": [
+        "KPLN",
+        "KIMT"
+      ]
+    },
+    {
+      "route": "M-28",
+      "name": "M-28 — Marquette to Newberry",
+      "stations": [
+        "KSAW",
+        "KANJ"
+      ]
+    },
+    {
+      "route": "US-41",
+      "name": "US-41 — Houghton to Copper Harbor",
+      "stations": [
+        "KCMX"
+      ]
+    },
+    {
+      "route": "US-2-W",
+      "name": "US-2 — Iron Mountain to Ironwood",
+      "stations": [
+        "KIMT",
+        "KIWD"
+      ]
+    },
+    {
+      "route": "US-2-E",
+      "name": "US-2 — Escanaba to Sault",
+      "stations": [
+        "KESC",
+        "KANJ"
+      ]
+    }
+  ],
+  "cams": [
+    {
+      "label": "I-75 @ Castle Rock",
+      "sub": "Mackinac County",
+      "url": "https://mdotjboss.state.mi.us/docs/drive/camfiles/rwis/711.jpg",
+      "lat": 45.9,
+      "lon": -84.73
+    },
+    {
+      "label": "Ashmun @ 12th Ave",
+      "sub": "Sault Ste. Marie",
+      "url": "https://mdotjboss.state.mi.us/docs/drive/camfiles/rwis/756.jpg",
+      "lat": 46.49,
+      "lon": -84.35
+    },
+    {
+      "label": "M-28 @ Marquette",
+      "sub": "Roadside Park",
+      "url": "https://mdotjboss.state.mi.us/docs/drive/camfiles/rwis/707.jpg",
+      "lat": 46.49,
+      "lon": -87.31
+    },
+    {
+      "label": "M-28 @ Seney",
+      "sub": "Schoolcraft County",
+      "url": "https://mdotjboss.state.mi.us/docs/drive/camfiles/rwis/710.jpg",
+      "lat": 46.34,
+      "lon": -85.95
+    },
+    {
+      "label": "US-2 @ Rapid River",
+      "sub": "Delta County",
+      "url": "https://mdotjboss.state.mi.us/docs/drive/camfiles/rwis/743.jpg",
+      "lat": 45.93,
+      "lon": -86.97
+    },
+    {
+      "label": "US-41 @ Houghton",
+      "sub": "Store St",
+      "url": "https://mdotjboss.state.mi.us/docs/drive/camfiles/rwis/740.jpg",
+      "lat": 47.12,
+      "lon": -88.57
+    },
+    {
+      "label": "US-2 @ Ironwood",
+      "sub": "Gogebic County",
+      "url": "https://mdotjboss.state.mi.us/docs/drive/camfiles/rwis/737.jpg",
+      "lat": 46.46,
+      "lon": -90.17
+    },
+    {
+      "label": "M-26 @ Poyhonen Rd",
+      "sub": "Houghton County",
+      "url": "https://mdotjboss.state.mi.us/docs/drive/camfiles/rwis/712.jpg",
+      "lat": 47.04,
+      "lon": -88.55
+    }
+  ],
+  "bridge": [
+    {
+      "label": "Admin Building",
+      "sub": "St. Ignace looking south",
+      "url": "https://www.mackinacbridge.org/wp-content/camimages/MacBridge_image1_medium.jpg",
+      "lat": 45.85,
+      "lon": -84.73
+    },
+    {
+      "label": "St. Ignace Dock",
+      "sub": "Looking south",
+      "url": "https://www.mackinacbridge.org/wp-content/camimages/MacBridge_image2_large.jpg",
+      "lat": 45.85,
+      "lon": -84.73
+    },
+    {
+      "label": "Bridge View Park",
+      "sub": "St. Ignace",
+      "url": "https://www.mackinacbridge.org/wp-content/camimages/MacBridge_image3_medium.jpg",
+      "lat": 45.85,
+      "lon": -84.73
+    },
+    {
+      "label": "Mackinaw City",
+      "sub": "Looking north",
+      "url": "https://www.mackinacbridge.org/wp-content/camimages/MacBridge_image4_medium.jpg",
+      "lat": 45.78,
+      "lon": -84.73
+    },
+    {
+      "label": "US-2 / I-75",
+      "sub": "St. Ignace interchange",
+      "url": "https://www.mackinacbridge.org/wp-content/camimages/MacBridge_image5_large.jpg",
+      "lat": 45.85,
+      "lon": -84.73
+    }
+  ],
+  "lakes": [
+    {
+      "name": "Lake Superior",
+      "coops": "9099004",
+      "mean_ft": 600.7
+    },
+    {
+      "name": "Lake Michigan",
+      "coops": "9087031",
+      "mean_ft": 577.5
+    },
+    {
+      "name": "Lake Huron",
+      "coops": "9075035",
+      "mean_ft": 577.5
+    }
+  ],
+  "ferries": [],
+  "beaches": []
+}

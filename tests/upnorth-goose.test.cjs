@@ -32,7 +32,7 @@ test('the displayed observation must have a fresh timestamp and temperature',()=
   assert.equal(observation({...base,temperature:{value:null}},'KTVC',now),null);
 });
 test('the existing dashboard converts station wind and gust units',()=>{
-  const fs=require('node:fs');const vm=require('node:vm');const html=fs.readFileSync(path.join(siteRoot,'index.html'),'utf8');
+  const fs=require('node:fs');const vm=require('node:vm');const html=fs.readFileSync(path.join(siteRoot,'api/_feeds.js'),'utf8');
   const match=html.match(/function nwsWindToMph\(measurement\) \{[\s\S]*?\n\}/);assert.ok(match);
   const convert=vm.runInNewContext('('+match[0]+')');
   assert.equal(convert({value:16.0934,unitCode:'wmoUnit:km_h'}),10);

@@ -42,7 +42,7 @@ test('observations must contain a fresh timestamp and temperature',()=>{
 
 test('the existing dashboard converts the actual NWS wind units',()=>{
   const fs=require('node:fs');const vm=require('node:vm');
-  const html=fs.readFileSync(path.join(siteRoot,'index.html'),'utf8');
+  const html=fs.readFileSync(path.join(siteRoot,'api/_feeds.js'),'utf8');
   const match=html.match(/function nwsWindToMph\(measurement\) \{[\s\S]*?\n\}/);
   assert.ok(match,'dashboard converter is present');
   const convert=vm.runInNewContext('('+match[0]+')');

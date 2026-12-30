@@ -19,5 +19,54 @@
         }
       ]
     }
+  ],
+  "redirects": [
+    {
+      "source": "/index.html",
+      "destination": "/",
+      "permanent": false
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/",
+      "destination": "/api/dashboard?view=today"
+    },
+    {
+      "source": "/roads.html",
+      "destination": "/api/dashboard?view=roads"
+    },
+    {
+      "source": "/weather.html",
+      "destination": "/api/dashboard?view=weather"
+    },
+    {
+      "source": "/cameras.html",
+      "destination": "/api/dashboard?view=cameras"
+    },
+    {
+      "source": "/bridge.html",
+      "destination": "/api/dashboard?view=bridge"
+    },
+    {
+      "source": "/boats.html",
+      "destination": "/api/dashboard?view=boats"
+    },
+    {
+      "source": "/outdoors.html",
+      "destination": "/api/dashboard?view=outdoors"
+    },
+    {
+      "source": "/plan.html",
+      "destination": "/api/dashboard?view=plan"
+    },
+    {
+      "source": "/sources.html",
+      "destination": "/api/dashboard?view=sources"
+    },
+    {
+      "source": "/health.json",
+      "destination": "/api/dashboard?view=health"
+    }
   ]
 }
