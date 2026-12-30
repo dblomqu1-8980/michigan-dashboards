@@ -1,0 +1,109 @@
+/* The long-form guides keep their topic colors. Navigation follows the device. */
+.guide{font-family:var(--family);font-size:16px;line-height:1.55}
+.guide .topbar a{letter-spacing:normal;text-transform:none;text-shadow:none}
+.guide .topbar .identity{letter-spacing:-.045em}
+.guide .topbar,.guide .topbar>div{flex-wrap:nowrap}
+.guide .topbar nav{margin:0;border:0}
+.guide .topbar svg{height:20px;width:20px}
+.guide .topbar .identity svg{height:34px;width:34px}
+.guide .topbar a:hover{color:var(--accent)}
+.guide :is(.hero,.hero-title,.hero-title *,.hero h1){overflow-wrap:anywhere}
+.guide #main{height:0}
+.guide :target{scroll-margin-top:86px}
+.guide .hunt-fold :target{scroll-margin-top:130px}
+.guide :is(input,button,select){font-family:inherit}
+.guide .topbar :is(a,select){min-height:44px}
+.guide .hero:not(header){color:#fff}
+.guide[data-guide="aurora"] header.hero{padding:28px 0}
+.guide[data-guide="aurora"] header.hero h1{font-size:clamp(26px,4vw,40px);line-height:1.12}
+.guide[data-guide="aurora"] .outlook{margin-top:18px}
+.guide[data-guide="aurora"] .chip{font-size:14px}
+.guide[data-guide="aurora"] .outlook .ok{min-width:85px}
+.guide[data-guide="aurora"] .outlook-head{flex-wrap:wrap;gap:6px}
+.guide[data-guide="aurora"] .outlook .ov{font-size:15px}
+.guide .reports article{min-width:0}
+.guide[data-guide="hunting"] .wrap{max-width:1020px;padding:20px}
+.hunt-title{margin:0 0 14px;font-size:clamp(23px,4vw,34px);font-weight:775;line-height:1.16;letter-spacing:-.03em}
+.guide .picker{border-left-width:3px;padding:12px 16px;margin:0 0 14px;gap:10px;justify-content:space-between}
+.guide .picker-lbl,.guide .section-eyebrow{font-size:13px}
+.guide .picker select{min-height:44px;font-size:16px;max-width:100%;text-overflow:ellipsis}
+.guide .picker>div:first-child{min-width:0;flex:1}
+.guide .picker>div:nth-child(2){max-width:100%}
+.guide .hunt-share{min-height:44px;cursor:pointer;font-size:14px}
+.guide .hunt-share-status:empty{display:none}
+.guide #today-title{font-size:22px;margin:0 0 2px;line-height:1.25}
+.guide #today-lead{font-size:15px;margin:0 0 12px}
+.guide .light-card{padding:16px;gap:16px;align-items:center}
+.guide .light-times{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.guide .light-status,.guide .lt-lbl{letter-spacing:.035em;font-size:14px}
+.guide .lt-item{padding:10px}
+.guide .lt-val{font-size:22px}
+.guide .lt-note,.guide .light-sub{font-size:14px}
+.guide .model-note{font-size:15px;line-height:1.45;margin-bottom:12px;padding:12px}
+.guide .model-note a{text-decoration:underline;text-underline-offset:2px}
+.guide .hunt-fold{border-top:1px solid var(--border);margin:0}
+.guide .hunt-fold>summary{padding:14px 2px;font-size:17px;line-height:1.3;font-weight:660;cursor:pointer;color:var(--text)}
+.hunt-fold>summary::marker{color:var(--blaze)}
+.hunt-fold[open]{padding-bottom:18px}
+.hunt-fold[open]>summary{color:var(--blaze)}
+.guide .hunt-fold>div,.guide .hunt-fold>section{margin-top:0!important}
+.guide .hunt-fold :is(p,td,button){font-size:15px}
+.guide .hunt-fold .hours-tbl{min-width:0}
+.guide .hunt-fold .tbl-wrap{overflow:auto}
+.guide .hunt-fold :is(.hr-rule,.hr-name,.lt-note){font-size:14px}
+.guide[data-guide="hunting"] footer,.guide[data-guide="hunting"] footer span{opacity:1!important;font-size:14px!important}
+@media(prefers-color-scheme:light){
+ .guide{
+  --bg:var(--paper);--bg2:#e8f1f6;--surface:var(--panel);--surf2:#ecf3f7;--border:var(--rule);
+  --card:var(--panel);--card2:#eef4f8;--line:var(--rule);--text:var(--type);--ink:var(--type);--muted:var(--dim);
+  --green:#146343;--yellow:#805000;--red:#a3182b;--blue:#155c9e;--orange:#8d3c08;--blaze:#a33b05;--pine:#145b3c;--teal:#08695d;--purple:#6742a0;
+  background:var(--paper);color:var(--type)
+ }
+ .guide :is(.model-note,.section-lead,.card-body,.faq-a,.road-body,.stat-sub,.picker-note,.stamp,.region,.weather-time,.metrics dt,.updated,.sub,.fine){color:var(--dim)}
+ .guide :is(.model-note.warn,.model-note.warn a,.model-note.warn b){color:#734500}
+ .guide :is(.notices summary,.notices a,.reports a,main a,footer a,.winter-heading a,.hunt-local a){color:var(--accent)}
+ .guide .notices,.guide .reports article{color:var(--type);background:var(--panel)}
+ .guide[data-guide="aurora"] header.hero{background:linear-gradient(115deg,var(--mist),var(--paper))}
+ .guide[data-guide="aurora"] header.hero :is(h1,.outlook-lede,.ov){color:var(--type)}
+ .guide[data-guide="aurora"] header.hero h1{-webkit-text-fill-color:var(--type)}
+ .guide[data-guide="aurora"] .pill{color:#fff!important}
+ .guide[data-guide="aurora"] .chip:not(.clear,.mixed,.cloudy){background:var(--paper);color:var(--dim)}
+ .guide[data-guide="aurora"] .chip b,.guide[data-guide="aurora"] .chip{color:var(--type)}
+ .guide[data-guide="aurora"] :is(.chip.clear,.chip.mixed,.chip.cloudy){background:var(--paper)}
+ .guide[data-guide="aurora"] .chip.clear b{color:var(--green)}
+ .guide[data-guide="aurora"] .chip.cloudy b{color:var(--red)}
+ .guide .hero:not(header) :is(h1,.hero-title,.hero-subtitle,.hero-meta,.hero-eyebrow){color:#fff;text-shadow:0 1px 5px #091621}
+ .guide .hero:not(header){background-color:#153249}
+ .guide :is(.winter-tile,.winter-panel,.harvest-map-card){--muted:#c4d7e5;--text:#f4f8ff;--green:#6de1a9;--yellow:#f9d780;--red:#ffabb7;--blaze:#ffb078}
+ .guide .winter-panel a{color:#99dfff}
+}
+@media(max-width:870px){
+ .guide .topbar nav{border-top:1px solid var(--rule)}
+ .guide .topbar nav svg{display:block}
+ .guide[data-guide="hunting"] .light-card{display:flex;flex-direction:column;align-items:stretch}
+ .guide .light-times{order:-1}
+ .guide .light-count{font-size:25px}
+ .guide .light-main{border:0;padding:0}
+ .guide .hunt-fold>div{max-width:100%;overflow-wrap:anywhere}
+ .guide .hunt-fold .plan-section{padding:12px!important}
+ .guide .hunt-fold .hours-tbl{min-width:535px}
+ .guide .hunt-fold .tbl-wrap{max-width:100%}
+}
+@media(max-width:560px){
+ .guide[data-guide="hunting"] .wrap{padding:16px 12px}
+ .guide .picker{padding:8px;gap:6px}
+ .guide .picker-lbl{display:none}
+ .guide .hunt-share{padding:7px;margin:0}
+ .guide .picker select{font-size:15px;padding-inline:5px;min-width:0;width:100%}
+ .guide #today-title{font-size:18px}
+ .guide .light-card{gap:12px;padding:12px}
+ .guide .lt-item{padding:8px}
+ .guide .lt-lbl{font-size:13px;letter-spacing:0}
+ .guide .lt-val{font-size:20px}
+ .guide[data-guide="aurora"] .wrap{padding:0 12px}
+ .guide[data-guide="aurora"] .outlook{padding:14px}
+ .guide[data-guide="aurora"] .outlook .orow{gap:5px;padding-inline:9px}
+ .guide[data-guide="aurora"] .outlook .ok{font-size:14px}
+ .guide .topbar .identity svg{height:28px;width:28px}
+}
+@media(max-width:360px){.guide .picker>div:first-child{flex-basis:100%}.guide .picker{flex-wrap:wrap}.guide .lt-val{font-size:18px}}

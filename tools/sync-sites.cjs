@@ -26,3 +26,28 @@ for(const site of ['906','upnorth'])for(const [name,body] of Object.entries(file
     fs.writeFileSync(dest,body);
   }
 }
+
+// Generate the same brand header for standalone guides without requiring a
+// client-side render. Select a saved town before guide initializers run.
+for(const site of ['906','upnorth']){
+  const dir=path.resolve('sites',site);
+  const {header}=require(path.join(dir,'api/_pages.js'));
+  const r=require(path.join(dir,'api/_region.json'));
+  const nav=header('outdoors',r.defaultTown);
+  const initial=`<script>
+  (function(){
+    const sel=document.querySelector('.topbar select');
+    let stored;
+    try{stored=localStorage.getItem('${r.up?'906-yooper-city':'upnorth-goose-city'}')}catch{}
+    const key=new URLSearchParams(location.search).get('town')||stored;
+    if(sel&&key&&Array.from(sel.options).some(o=>o.value===key))sel.value=key;
+  })();
+</script>`;
+  for(const file of fs.readdirSync(dir).filter(n=>n.endsWith('.html'))){
+    const name=path.join(dir,file),current=fs.readFileSync(name,'utf8');
+    const next=current.replace(/<!-- navigation -->[\s\S]*?<!-- \/navigation -->/,()=>`<!-- navigation -->\n${nav}\n${initial}\n<!-- /navigation -->`);
+    if(next===current)continue;
+    if(process.argv.includes('--check'))throw Error('Run node tools/sync-sites.cjs to update '+name);
+    fs.writeFileSync(name,next);
+  }
+}

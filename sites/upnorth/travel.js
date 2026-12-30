@@ -19,7 +19,7 @@
   if(valid(town)){
     select.value=town;
     if(town!==saved)pref.write(townKey,town);
-  }else if(valid(saved)){
+  }else if(valid(saved)&&view!=="county"){
     if(key&&key!==saved&&view!=="county"){
       url.searchParams.set('town',saved);location.replace(url);return;
     }
@@ -48,6 +48,21 @@
       }
     });
   }
+  // Keep official closures above the nearest-first regional club reports.
+  const reports=q('.reports'),point=select?.selectedOptions[0]?.dataset;
+  if(reports&&point?.lat){
+    const distance=el=>Math.hypot((point.lat-el.dataset.lat)*69,(point.lon-el.dataset.lon)*48);
+    [...reports.querySelectorAll('article[data-report][data-lat][data-lon]')]
+      .sort((a,b)=>distance(a)-distance(b)).forEach(el=>reports.append(el));
+  }
+  function showSection(){
+    if(!location.hash)return;
+    const node=document.getElementById(location.hash.slice(1));
+    const fold=node?.closest('details.hunt-fold');
+    if(fold){fold.open=true;requestAnimationFrame(()=>node.scrollIntoView())}
+  }
+  showSection();
+  addEventListener('hashchange',showSection);
   const dialog=q('#zoom'),list=[...document.querySelectorAll('[data-camera]')];
   function missing(img){
     if(img.closest('.film')){

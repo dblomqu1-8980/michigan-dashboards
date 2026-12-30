@@ -15,7 +15,7 @@ function bridgeNotice(html) {
     return result('warning','partial','Vehicle restrictions in effect. Check the Authority notice.');
   if(/\b(?:closed|closure)\b/i.test(status)) return result('danger','closed','Check the Authority before crossing.');
   if(/escort/i.test(status)) return result('warning','escort','Check escort instructions for your vehicle.');
-  if(/warning|watch|advisory|center lane|wind|fog|ice|restriction(?!s$)/i.test(status) ||
+  if(/warning|watch|advisory|center lane|wind|fog|\bice\b|icy|restriction(?!s$)/i.test(status) ||
       (/restrictions/i.test(status) && !/^no restrictions$/i.test(status)))
     return result('caution','warning','Read the Authority’s current instructions before crossing.');
   if(/^all clear(?:$|[,!.\s])|^(?:normal|normal traffic|open|no restrictions|normal conditions)$/i.test(status))

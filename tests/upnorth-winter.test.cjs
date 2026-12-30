@@ -5,7 +5,7 @@ const read=file=>fs.readFileSync(path.join(dir,file),'utf8');
 const scripts=page=>[...read(page+'.html').matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/gi)].filter(m=>!m[1].includes('src='));
 function fake(){
  const nodes={},element=()=>({style:{},classList:{add(){},remove(){},toggle(){}},children:[],appendChild(child){this.children.push(child)},dataset:{},setAttribute(){},addEventListener(k,f){this[k]=f}});
- const document={getElementById:id=>nodes[id]??=element(),createElement:element,createElementNS:element,querySelectorAll:()=>[],addEventListener(){}};
+ const document={querySelector:()=>null,getElementById:id=>nodes[id]??=element(),createElement:element,createElementNS:element,querySelectorAll:()=>[],addEventListener(){}};
  const ctx={document,console,URL,URLSearchParams,AbortSignal,location:{search:'',href:'https://upnorthdashboard.com/'},window:{dispatchEvent(){},addEventListener(){}},setInterval(){},clearInterval(){},fetch:async()=>{throw Error('Offline')},localStorage:{getItem(){}},navigator:{}};
  vm.createContext(ctx);
  return {ctx,run:js=>vm.runInContext(js,ctx),el:document.getElementById};

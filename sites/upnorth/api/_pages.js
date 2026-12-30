@@ -114,6 +114,10 @@ function guides(){
     [[m===9||m===10?'Fall colors':'Boats & lakes',m===9||m===10?'/fall.html':'/boats.html'],['Outdoor guides','/outdoors.html']];
   return group([...links,['Hunting hours','/hunting.html'],['Northern lights','/aurora.html']]);
 }
+function stationLabel(code){
+  const location={KMCD:'Mackinac Island',KLDM:'Ludington',KPLN:'Pellston',KSAW:'Sawyer',KCMX:'Houghton County Airport'}[code];
+  return location?location+' ('+code+')':code;
+}
 function today(d,t){
   const b=d.bridge,o=d.observation,items=d.alerts?.items,road=roadState(d,t);
   const outfit=o?(/rain|drizzle/i.test(o.desc)?'rain':o.temp<=45?'winter':o.wind>=18||o.temp<=62?'wind':'summer'):(+calendar().slice(5,7)<4||+calendar().slice(5,7)>10?'winter':'summer');
@@ -129,7 +133,7 @@ function today(d,t){
   ${row('bridge','Bridge',bridgeLine(b),b?'Mackinac · '+clock(b.at):'Status unconfirmed','/bridge.html',b?.level||'check')}
   ${row('roads','Roads',road.label,road.explain+(d.roads?' · '+clock(d.roads.at):''),'/roads.html',road.level)}
   ${row('alerts','Alerts',label,items?.length?String(items[0].area||items[0].headline||"Regional warning").slice(0,80):d.alerts?'NWS · '+clock(d.alerts.at):'Feed unavailable','/weather.html#alerts',!items?'check':items[0]?.severe?'danger':items.length?'caution':'')}
-  ${row('weather','Weather',observed,(o?o.station+' · '+clock(o.at,t.zone)+(wx?' · ':''):'')+wx,'/weather.html',o?'':'check')}
+  ${row('weather','Weather',observed,(o?stationLabel(o.station)+' · '+clock(o.at,t.zone)+(wx?' · ':''):'')+wx,'/weather.html',o?'':'check')}
   </section>
   <div id="changes" data-snapshot="${e(JSON.stringify(snap))}" hidden></div>${season(d,t)}
   </div><aside class="right"><div class="media"><h2>Road cameras ${a('/cameras.html','All '+(r.cams.length+r.bridge.length)+' →')}</h2>${cameras(focus,true)}</div>
@@ -171,7 +175,7 @@ function weatherPage(d,t){
   const alerts=d.alerts?.items.map(p=>`<details class="${p.severe?'danger':'caution'}" ${p.severe?'open':''}><summary>${e(p.event)} · ${e(p.area)}</summary><p>${e(p.headline)}</p><p>${e(p.instruction)}</p><small>Expires ${stamp(p.expires,t.zone)}</small></details>`).join('');
   const rows=f?.periods.map(p=>`<details><summary>${e(p.name)} · ${p.temperature}°F <span>${e(p.shortForecast)}</span></summary><p>${e(p.detailedForecast)}</p></details>`).join('');
   return `${card('Regional weather alerts',`<p>${d.alerts?'NWS · '+stamp(d.alerts.at,t.zone):'Alerts unavailable. Check the NWS directly.'}</p>${alerts||(d.alerts?'<p>No active regional alerts listed.</p>':'')}${group([['Local NWS forecast and warnings',nws(t)],['Storm alert services','https://www.weather.gov/subscribe/'],['Utility outage maps','/plan.html#power']])}`,'alerts')}
-  <div class="pair">${card(t.name+' weather',`<p>${o?`<strong>${o.temp}°F · ${e(o.desc||'Station observation')}</strong>${o.wind==null?'':' · Wind '+o.wind+' mph'}<small>${o.station} · ${stamp(o.at,t.zone)}</small>`:'Weather station unavailable.'}</p>${radarMap(t)}`)}
+  <div class="pair">${card(t.name+' weather',`<p>${o?`<strong>${o.temp}°F · ${e(o.desc||'Station observation')}</strong>${o.wind==null?'':' · Wind '+o.wind+' mph'}<small>Observation from ${stationLabel(o.station)} · ${stamp(o.at,t.zone)}</small>`:'Weather station unavailable.'}</p>${radarMap(t)}`)}
   ${card('Next few days',`<small>${f?'NWS forecast · '+stamp(f.at,t.zone):'Forecast unavailable'}</small>${rows||''}${a(nws(t),'Full NWS forecast →')}`)}</div>
   ${'snow' in d?card('New snow by town',`<p>${d.snow?'NWS reports received in the last 24 hours · '+stamp(d.snow.at,t.zone):'Snow reports unavailable.'} Each spotter may measure a different interval. An absent report does not mean zero snow.</p>
    ${d.snow?.items.map(p=>`<div class="reading"><b>${e(p.place)} · ${p.amount==='T'?'Trace':e(p.amount)+'″'}</b><small>${stamp(p.at,t.zone)}</small></div>`).join('')||(d.snow?'<p>No recent local reports in this feed.</p>':'')}
@@ -220,7 +224,7 @@ function feeds(d,t){
     ['Bridge Authority',MBA,d.bridge,'Confirm directly before crossing.'],
     ['MDOT road notices',MDOT,d.roads,'Use the state map.'],
     ['NWS regional alerts',nws(t),d.alerts,'Check local NWS warnings.'],
-    ['NWS observations · '+t.station,nws(t),d.observation,'No old measurements are carried forward.'],
+    ['NWS observations · '+stationLabel(t.station),nws(t),d.observation,'No old measurements are carried forward.'],
     ['NWS forecast',nws(t),d.forecast,'Open the town forecast.'],
     ['Straits wind','https://tidesandcurrents.noaa.gov/stationhome.html?id=9075080',d.wind,'Use the bridge notice for restrictions.'],
     ['NOAA aurora forecast',SWPC,d.kp!=null?{}:null,'No featured viewing recommendation.']
