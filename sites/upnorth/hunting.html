@@ -347,7 +347,8 @@
 <script defer src="/ga4.js"></script>
   <script defer src="/winter-season.js"></script>
   <script src="/weather-source.js"></script>
-<script defer src="/winter.js"></script></head>
+<script defer src="/winter.js"></script>  <script src="/sun.js"></script>
+</head>
 <body>
 
 <!-- ═══ HEADER ═══ -->
@@ -403,7 +404,7 @@
     </div>
     <div><button class="hunt-share" id="hunt-share" type="button">Share this county</button><span class="hunt-share-status" id="hunt-share-status" role="status" aria-live="polite"></span><input class="hunt-share-url" id="hunt-share-url" aria-label="County link to copy" readonly></div>
     <div class="picker-note" id="picker-note">
-      Everything below re-computes for the county you pick — legal hours, weather, road incidents, antlerless
+      Everything below re-computes for the county you pick — estimated hours, weather, road incidents, antlerless
       limits and disease-testing priority. Your choice is saved on this device.
     </div>
   </div>
@@ -418,12 +419,13 @@
 
   <div id="alert-strip" class="alert-strip"></div>
 
+  <aside class="model-note warn"><b>DNR correction · Dec 1, 2026.</b> Michigan corrected the sunrise and sunset data used for 2026 hunting hours. Use the <a href="https://www.michigan.gov/dnr/managing-resources/laws/regulations">online regulations for your species</a> and zone. <a href="https://content.govdelivery.com/accounts/MIDNR/bulletins/433ed2c">Read the notice</a>.</aside>
   <aside class="model-note warn"><b>Check your season and zone.</b> These estimates use the county seat. Island rules vary. DMUs 145 and 245 are excluded from early and late antlerless firearm seasons. Confirm the species, unit, license and official time adjustment in the <a href="https://www.michigan.gov/dnr/managing-resources/laws/regulations/deer">DNR deer hours table and zone map →</a></aside>
   <div class="light-card">
     <div class="light-main">
       <div class="light-status" id="light-status">Checking estimated hours…</div>
       <div class="light-count" id="light-count">—</div>
-      <div class="light-sub" id="light-sub">Pulling today's sunrise and sunset for your county from Open-Meteo.</div>
+      <div class="light-sub" id="light-sub">Calculating local sunrise and sunset…</div>
     </div>
     <div class="light-times">
       <div class="lt-item">
@@ -450,11 +452,7 @@
   </div>
 
   <div class="model-note">
-    <b>These times are computed, not copied from the DNR table.</b> We take today's actual sunrise and sunset
-    at your county's coordinates and apply the DNR's species-specific offset — which is why woodcock, waterfowl
-    and deer show three different closing times below. The DNR's printed Zone A table plus the zone-offset map
-    is the legal authority, and a computed minute can differ from a printed one. If you are hunting the edge of
-    legal light, use the table in your digest.
+    <b>Planning estimates only.</b> We calculate sunrise and sunset for the location above and apply the offset for each species. Check the corrected DNR table, zone adjustment and season before hunting.
     <a href="https://www.michigan.gov/dnr/managing-resources/laws/regulations/deer" target="_blank" rel="noopener">DNR deer hours table →</a>
   </div>
 
@@ -751,7 +749,7 @@
 <!-- ═══ FOOTER ═══ -->
 <footer>
   Up North Dashboard · Northern Lower Michigan · <a href="/">Main Dashboard</a> · <a href="fall.html">Fall Colors</a> · <a href="aurora.html">Aurora</a> · <a href="https://906dashboard.com/hunting.html">UP Hunting</a> · <a href="ski.html">Skiing</a> · <a href="https://blomblog.com/stories/">Guides</a> · <a href="privacy.html">Privacy &amp; Disclosure</a><br>
-  <span style="font-size:10px;opacity:.6;margin-top:6px;display:inline-block;">2026–27 season guide · Deer dates checked Dec 21, 2026 · Estimated hours based on Open-Meteo sunrise/sunset — the DNR's printed hours table is the legal authority · This page is a summary, not the digest · ©2026</span>
+  <span style="font-size:10px;opacity:.6;margin-top:6px;display:inline-block;">2026–27 season guide · Deer dates checked Dec 21, 2026 · Local estimates · Check the corrected online DNR tables for legal hours · ©2026</span>
 </footer>
 
 <!-- ═══ JAVASCRIPT ═══ -->
@@ -1063,7 +1061,7 @@ async function fetchWeather(c) {
     + '&current=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,weather_code,'
     + 'wind_speed_10m,wind_direction_10m,wind_gusts_10m,pressure_msl,snow_depth'
     + '&hourly=pressure_msl'
-    + '&daily=sunrise,sunset,snowfall_sum,precipitation_sum,temperature_2m_max,temperature_2m_min'
+    + '&daily=snowfall_sum,precipitation_sum,temperature_2m_max,temperature_2m_min'
     + '&past_days=1&forecast_days=3'
     + '&temperature_unit=fahrenheit&wind_speed_unit=mph&precipitation_unit=inch&timezone='+(c.ct?'America/Chicago':'America/Detroit');
   const r = await fetch(url,{signal:AbortSignal.timeout(10000)});
@@ -1087,18 +1085,12 @@ async function fetchRoads() {
 }
 
 // ═══ RENDER: legal light ═══
-function renderLight(c, wx) {
-  const off = wx.utc_offset_seconds || 0;
-  const tz = 'America/Detroit';
-  const days = wx.daily || {};
-  const dates = days.time || [];
+function renderLight(c) {
+  const tz = c.ct ? 'America/Chicago' : 'America/Detroit';
   const todayISO = todayISOIn(tz);
-  let idx = dates.indexOf(todayISO);
-  if (idx < 0) throw Error('No current sunrise data');
-
-  const sunrise = parseLocalISO((days.sunrise || [])[idx], off);
-  const sunset  = parseLocalISO((days.sunset  || [])[idx], off);
-  const nextSunrise = parseLocalISO((days.sunrise || [])[idx + 1], off);
+  const day = new Date(todayISO+'T00:00:00Z');
+  const {sunrise,sunset} = sunTimes(day,c.lat,c.lon);
+  const nextSunrise = sunTimes(new Date(+day+86400000),c.lat,c.lon).sunrise;
 
   const g = HOURS.general;
   const openAt  = sunrise ? new Date(sunrise.getTime() + g.open  * 60000) : null;
@@ -1120,7 +1112,7 @@ function renderLight(c, wx) {
   if (!openAt || !closeAt) {
     st.className = 'light-status'; st.textContent = 'Hours unavailable';
     ct.textContent = '—';
-    sb.textContent = 'Sunrise and sunset did not come back from Open-Meteo. Use the hours table in your digest.';
+    sb.textContent = 'Check the corrected DNR online tables.';
   } else if (now < openAt) {
     st.className = 'light-status soon'; st.textContent = 'Before estimated hours';
     ct.textContent = durHuman(openAt - now);
@@ -1139,7 +1131,7 @@ function renderLight(c, wx) {
       : 'Closed for the day. Firearms unloaded and arrows quivered while afield outside legal hours.';
   }
 
-  return { tz, off, idx, sunrise, sunset, todayISO };
+  return { tz, sunrise, sunset, todayISO };
 }
 
 // ═══ RENDER: hours by species ═══
@@ -1174,7 +1166,7 @@ function renderConditions(c, wx, air, ctx) {
   const cur = wx.current || {};
   const units = wx.current_units || {};
   const daily = wx.daily || {};
-  const idx = ctx.idx;
+  const idx = (daily.time||[]).indexOf(ctx.todayISO);
   const cards = [];
 
   const t = cur.temperature_2m, feels = cur.apparent_temperature;
@@ -1427,37 +1419,21 @@ async function loadCounty(county) {
   });
   fetchRoads().catch(()=>null).then(data=>{if(request===countyRequest)renderRoads(county,data);});
   document.getElementById('today-title').textContent = 'Estimated hours & conditions — ' + county.name + ' County';
-  document.getElementById('today-lead').textContent =
-    'Computed for ' + county.seat + ', ' + county.name + ' County. Loading live feeds…';
-
+  document.getElementById('today-lead').textContent = 'Based on ' + county.seat + ' · ' + (county.ct ? 'Central Time' : 'Eastern Time');
+  const ctx=renderLight(county);
+  renderHoursTable(ctx);
   renderRules(county);
-
-  let ctx = null;
+  countdownTimer=setInterval(()=>{
+    if(todayISOIn(ctx.tz)!==ctx.todayISO) loadCounty(county);
+    else renderLight(county);
+  },30000);
   try {
-    const wx = await fetchWeather(county);
+    const wx=await fetchWeather(county);
     if(request!==countyRequest)return;
-    ctx = renderLight(county, wx);
-    renderHoursTable(ctx);
-    renderSeasons(ctx.todayISO);
-    document.getElementById('today-lead').textContent =
-      'Computed for ' + county.seat + ', ' + county.name + ' County. Sunrise and sunset are today’s actual times at these coordinates.';
-
-    if (countdownTimer) clearInterval(countdownTimer);
-    countdownTimer = setInterval(() => { try { if(todayISOIn(ctx.tz)!==ctx.todayISO)loadCounty(county);else renderLight(county, wx); } catch(e) {} }, 30000);
-
-    let air = null;
-    try { air = await fetchAir(county); } catch(e) { /* AQI is optional */ }
-    if(request===countyRequest)renderConditions(county, wx, air, ctx);
-  } catch (e) {
-    if(request!==countyRequest)return;
-    document.getElementById('today-lead').textContent =
-      'Live weather did not load (' + e.message + '). Season dates and rules below are unaffected.';
-    document.getElementById('light-status').textContent = 'Hours unavailable';
-    document.getElementById('light-sub').textContent =
-      'Open-Meteo did not respond. Use the printed hours table in your DNR digest.';
-    renderSeasons(todayISOIn('America/Detroit'));
-    document.getElementById('hours-tbl').innerHTML =
-      '<tbody><tr><td class="skel">Sunrise/sunset unavailable — see the hours table in your digest.</td></tr></tbody>';
+    const air=await fetchAir(county).catch(()=>null);
+    if(request===countyRequest) renderConditions(county,wx,air,ctx);
+  } catch {
+    if(request===countyRequest) document.getElementById('cond-grid').textContent='Weather unavailable. The hours above are calculated locally.';
   }
 
 }

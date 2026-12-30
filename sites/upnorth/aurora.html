@@ -53,7 +53,7 @@
     {
       "@type": "Question",
       "name": "What time of night do the northern lights appear?",
-      "acceptedAnswer": {"@type": "Answer", "text": "Activity most often peaks between 10 PM and 2 AM local time, arriving in substorm waves 20 to 40 minutes apart. Give your eyes 20 to 30 minutes to dark-adapt and plan to stay at least an hour."}
+      "acceptedAnswer": {"@type": "Answer", "text": "Activity most often peaks between 10 PM and 2 AM Eastern time, arriving in substorm waves 20 to 40 minutes apart. Give your eyes 20 to 30 minutes to dark-adapt and plan to stay at least an hour."}
     },
     {
       "@type": "Question",
@@ -223,6 +223,7 @@
 <script defer src="/_vercel/insights/script.js"></script>
 <script defer src="/ga4.js"></script>
   <script defer src="/winter-season.js"></script>
+<script src="/night.js"></script>
 </head>
 <body>
 
@@ -535,7 +536,7 @@
     </details>
     <details>
       <summary>What time do the lights usually appear?</summary>
-      <p>Most activity peaks between 10 PM and 2 AM local time, arriving in substorm waves 20–40 minutes apart. Give your eyes 20–30 minutes to dark-adapt and plan to stay at least an hour — leaving early is the most common way to miss it.</p>
+      <p>Most activity peaks between 10 PM and 2 AM Eastern time, arriving in substorm waves 20–40 minutes apart. Give your eyes 20–30 minutes to dark-adapt and plan to stay at least an hour — leaving early is the most common way to miss it.</p>
     </details>
     <details>
       <summary>What's the best time of year?</summary>
@@ -581,7 +582,7 @@
   function el(id){ return document.getElementById(id); }
 
   function fmtHour(d){
-    return d.toLocaleTimeString([], {hour:"numeric"}).replace(/:00/, "");
+    return d.toLocaleTimeString("en-US", {timeZone:ZONE, hour:"numeric"}).replace(/:00/, "");
   }
 
   // ISO-8601 interval -> ms, e.g. "PT1H", "PT30M", "P1DT3H"
@@ -642,7 +643,7 @@
 
   function applyOutlook(state){
     var kp = Math.max(state.peakKp || 0, state.nowKp || 0);
-    var v = verdict(state.peakKp, state.nowKp);
+    var v = state.peakKp == null ? {pill:"NO FORECAST",color:"var(--muted)",text:"Tonight’s NOAA forecast is unavailable."} : verdict(state.peakKp, state.nowKp);
 
     var pill = el("verdict-pill");
     pill.textContent = v.pill;
@@ -650,14 +651,14 @@
     pill.style.color = "#08101f";
     el("verdict-text").textContent = v.text;
 
-    el("ol-window").textContent = state.window || "10 PM – 2 AM (typical)";
+    el("ol-window").textContent = state.window || "10 PM – 2 AM ET (typical)";
     el("ol-kp").textContent = kp ? kp.toFixed(1) + " (" + kpWord(kp) + ")" : "—";
     el("ol-kp").style.color = kp ? kpColor(kp) : "";
 
     var best = state.best;
     el("ol-region").textContent = best ? best.name + " · " + best.pct + "% cloud" : "—";
 
-    el("verdict-why").textContent = verdictLine(kp, best, state.window);
+    el("verdict-why").textContent = state.peakKp == null ? "Check NOAA before planning a trip." : verdictLine(kp, best, state.window);
   }
 
   function kpWord(kp){
@@ -676,9 +677,11 @@
       .then(function(data){
         var last = data[data.length - 1];
         var kp = parseFloat(last.Kp);
+        const age=Date.now()-Date.parse(last.time_tag+'Z');
+        if(!Number.isFinite(kp)||!(age>=-60000&&age<21600000))throw Error('Old Kp');
         el("kp-now").textContent = kp.toFixed(2);
         el("kp-now").style.color = kpColor(kp);
-        el("kp-now-note").textContent = "As of " + new Date(last.time_tag + "Z").toLocaleString([], {month:"short", day:"numeric", hour:"numeric", minute:"2-digit"}) + " ET";
+        el("kp-now-note").textContent = "As of " + new Date(last.time_tag + "Z").toLocaleString("en-US", {timeZone:ZONE, month:"short", day:"numeric", hour:"numeric", minute:"2-digit"}) + " ET";
         return kp;
       })
       .catch(function(){ el("kp-now").textContent = "n/a"; return 0; });
@@ -690,12 +693,9 @@
       .then(function(r){ return r.json(); })
       .then(function(data){
         var future = data.filter(function(d){ return d.observed !== "observed"; });
-        if(!future.length) future = data.slice(-24);
-
-        var now = new Date();
-        var tonightStart = new Date(now); tonightStart.setHours(18,0,0,0);
-        if(now.getHours() < 6){ tonightStart.setDate(tonightStart.getDate() - 1); }
-        var tonightEnd = new Date(tonightStart); tonightEnd.setHours(tonightEnd.getHours() + 12);
+        const {start:tonightStart,end:tonightEnd}=tonightET().kp;
+        future=future.filter(d=>Number.isFinite(d.kp) && +new Date(d.time_tag+'Z')+10800000>Date.now());
+        if(!future.some(d=>{const t=+new Date(d.time_tag+'Z');return t+10800000>tonightStart && t<tonightEnd})) throw Error('No forecast for this night');
 
         var peak = 0, gMax = null;
         var gOrder = {"G1":1,"G2":2,"G3":3,"G4":4,"G5":5};
@@ -707,9 +707,9 @@
 
         future.forEach(function(d){
           var t = new Date(d.time_tag + "Z");
-          if(t >= tonightStart && t <= tonightEnd){
+          if(+t+10800000 > tonightStart && t < tonightEnd){
             if(d.kp > peak) peak = d.kp;
-            var h = t.getHours();
+            var h = easternParts(t).hour;
             if((h >= 21 || h < 5) && d.kp > darkPeak){ darkPeak = d.kp; darkPeakStart = t; }
           }
           if(d.noaa_scale && (!gMax || gOrder[d.noaa_scale] > gOrder[gMax])) gMax = d.noaa_scale;
@@ -718,10 +718,10 @@
         var windowText = null;
         if(darkPeakStart){
           var wEnd = new Date(darkPeakStart.getTime() + 3 * 3600 * 1000);
-          windowText = fmtHour(darkPeakStart) + " – " + fmtHour(wEnd);
+          windowText = fmtHour(darkPeakStart) + " – " + fmtHour(wEnd) + " ET";
         }
 
-        el("kp-peak").textContent = peak ? peak.toFixed(1) : "—";
+        el("kp-peak").textContent = peak.toFixed(1);
         el("kp-peak").style.color = kpColor(peak);
         el("g-scale").textContent = gMax ? gMax + " expected" : "None";
         el("g-scale").style.color = gMax ? "var(--orange)" : "var(--green)";
@@ -738,12 +738,12 @@
               '<span class="kpv" style="color:' + kpColor(d.kp) + '">' + d.kp.toFixed(1) + '</span>' +
               '<div class="bar" style="height:' + pct + '%;background:' + kpColor(d.kp) + '"></div>' +
             '</div>' +
-            '<span class="kpt">' + t.toLocaleString([], {weekday:"short", hour:"numeric"}) + '</span>';
+            '<span class="kpt">' + t.toLocaleString("en-US", {timeZone:ZONE, weekday:"short", hour:"numeric"}) + '</span>';
           bars.appendChild(div);
         });
         return {peak: peak, window: windowText};
       })
-      .catch(function(){ el("kp-peak").textContent = "n/a"; return {peak: 0, window: null}; });
+      .catch(function(){ el("kp-peak").textContent = "n/a"; el("kp-bars").replaceChildren(); el("g-scale").textContent="—"; return {peak:null,window:null}; });
   }
 
   // ---------- moon phase (approximation) ----------
@@ -781,10 +781,7 @@
   ];
 
   function nightWindow(){
-    var now = new Date();
-    var start = new Date(now); start.setHours(22,0,0,0);
-    if(now.getHours() < 6) start.setDate(start.getDate() - 1);
-    return {start: start, end: new Date(start.getTime() + 4 * 3600 * 1000)};
+    return tonightET().dark;
   }
 
   // Mean skyCover across the window, weighted by how long each value applies.

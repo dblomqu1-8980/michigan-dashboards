@@ -519,7 +519,8 @@
   <link rel="stylesheet" href="/home-refresh.css">
   <script defer src="/winter-season.js"></script>
   <script src="/weather-source.js"></script>
-<link rel="stylesheet" href="/winter.css"><script defer src="/winter.js?v=20261230-north"></script></head>
+<link rel="stylesheet" href="/winter.css"><script defer src="/winter.js?v=20261230-north"></script>  <script src="/bridge.js"></script>
+</head>
 <body>
 
 <!-- ═══ HEADER ═══ -->
@@ -1652,32 +1653,14 @@ function buildBeaches(buoyData, lakeData, weather, beachAlerts) {
 // the same parse the 906 dashboard uses.
 async function fetchBridge(stations){
   const kpln = stations.find(s=>s.station==='KPLN');
-  let mbaStatus=null, mbaWindRange=null;
   try {
-    const res = await fetch('https://www.mackinacbridge.org/wp-json/wp/v2/pages?slug=conditions&per_page=1',{signal:AbortSignal.timeout(8500)});
-    const data = await res.json();
-    if(data && data[0]){
-      const raw = (data[0].content?.rendered||'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
-      const sm  = raw.match(/Status:\s*(.+?)(?:\s+(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday),)/i);
-      if(sm) mbaStatus = sm[1].trim();
-      const wm = raw.match(/\((\d+)\s*[-–]\s*(\d+)\s*mph\)/);
-      if(wm) mbaWindRange = `${wm[1]}–${wm[2]} mph`;
-    }
-  } catch(e){ console.warn('MBA status fetch failed:', e.message); }
-
-  let restr='unknown', detail='', level='unknown';
-  if(mbaStatus){
-    const s = mbaStatus.toLowerCase();
-    if (/^(?:all clear|normal|normal traffic|open|no restrictions|normal conditions)$/.test(s)) [restr,detail,level]=['none','See the current Authority notice before crossing','clear'];
-    else if(s.includes('closed'))                                [restr,detail,level]=['closed',     'Bridge closed — all traffic',                      'danger' ];
-    else if(s.includes('escort'))                                [restr,detail,level]=['escort',     'High-profile vehicles: mandatory escort',           'warning'];
-    else if(s.includes('center')||s.includes('restriction'))     [restr,detail,level]=['center_lane','High-profile vehicles: center lanes only',          'caution'];
-    else if(s.includes('warning')||s.includes('watch')||s.includes('advisory')) [restr,detail,level]=['warning','Review the current Bridge Authority instructions before crossing','caution'];
-  }
-  return {ok:level!=='unknown', mba_status:mbaStatus||'Unknown', mba_wind_range:mbaWindRange,
-    wind_mph:kpln?.wind_mph, wind_gust_mph:kpln?.wind_gust_mph,
-    wind_dir:kpln?.wind_dir, temp_f:kpln?.temp_f, visibility_mi:kpln?.visibility_mi,
-    restriction:restr, restriction_detail:detail, level, timestamp:kpln?.timestamp};
+    const res=await fetch('https://www.mackinacbridge.org/wp-json/wp/v2/pages?slug=conditions&per_page=1',{signal:AbortSignal.timeout(6500)});
+    if(!res.ok) throw Error('Status unavailable');
+    const data=await res.json();
+    return {...bridgeNotice(data?.[0]?.content?.rendered),wind_mph:kpln?.wind_mph,
+      wind_gust_mph:kpln?.wind_gust_mph,wind_dir:kpln?.wind_dir,temp_f:kpln?.temp_f,
+      visibility_mi:kpln?.visibility_mi,timestamp:kpln?.timestamp};
+  } catch {return bridgeNotice(null);}
 }
 
 // ── Ferries ──
@@ -2026,7 +2009,7 @@ function renderBridge(data){
   const statusColor= {clear:'var(--green)',caution:'var(--yellow)',warning:'var(--orange)',danger:'var(--red)'}[lvl]||'var(--muted)';
   const glyph = {clear:'🌉',caution:'⚠️',warning:'🚧',danger:'🚫'}[lvl]||'🌉';
   const badgeCls = {clear:'bg-green',caution:'bg-yellow',warning:'bg-orange',danger:'bg-red'}[lvl]||'bg-muted';
-  const labelMap = {clear:'Normal traffic',caution:'Restrictions',warning:'Escort Required',danger:'BRIDGE CLOSED'};
+  const labelMap = {clear:'Normal traffic',caution:'Restrictions',warning:'Vehicle restrictions',danger:'BRIDGE CLOSED'};
   badge.textContent = labelMap[lvl]||'Unknown'; badge.className='badge '+badgeCls;
   updateStatusBar('bridge', `${glyph} ${labelMap[lvl]||'Unknown'}`, {clear:'green',caution:'yellow',warning:'yellow',danger:'red'}[lvl]||'');
 

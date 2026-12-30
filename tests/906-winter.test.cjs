@@ -12,6 +12,7 @@ function fake(){
 }
 function load(page){
  const box=fake(), js=scripts(page).map(m=>m[2]).sort((a,b)=>b.length-a.length)[0];
+ if(page==='index')box.run(read('bridge.js'));
  box.run(js.split(page==='index'?'initAdminMode();':'(function init()')[0]);
  return box;
 }
@@ -31,7 +32,7 @@ test('unavailable feeds, valid zero and partial routes',async()=>{
  assert.match(el('sbv-roads').textContent,/difficult/);
  run("renderTraffic(deriveTraffic({stations:NWS_STATIONS.map(s=>({...s,ok:true,visibility_mi:10,temp_f:65,wind_mph:3,description:'Sunny'}))}))");
  assert.equal(el('sbv-roads').textContent,'Lower weather risk');
- for(const [status,level] of [['no status','unknown'],['High Wind Warning','caution'],['Closed','danger'],['All Clear','clear']]){
+ for(const [status,level] of [['no status','unknown'],['High Wind Warning','caution'],['Closed','danger'],['All Clear','clear'],['All Clear, Have a Pleasant Trip!','clear'],['All Clear, High Wind Warning','caution'],['Partial Closure','warning']]){
   ctx.fetch=async()=>({ok:true,json:async()=>[{content:{rendered:'Status: '+status+' Monday, Dec 21'}}]});
   assert.equal((await run('fetchBridge([])')).level,level);
  }
