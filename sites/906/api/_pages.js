@@ -31,11 +31,11 @@ const brand=`<a class="identity" href="/"><svg viewBox="0 0 40 40" aria-hidden="
 function header(view,key){
   const links=navItems.map(([label,href,id])=>`<a href="${href}"${id===view?' aria-current="page"':''}>${icon(id)}${label}</a>`).join('');
   return `<a class="skip" href="#main">Skip to content</a><header class="topbar"><div>${brand}<nav aria-label="Main">${links}</nav>
-    <form method="get" class="town"><label>${icon('pin')}<select name="town" aria-label="Choose your town">${Object.entries(r.towns).map(([k,v])=>`<option value="${k}" ${key===k?'selected':''}>${e(v.name)}</option>`).join('')}</select></label><noscript><button>Show</button></noscript></form></div></header>`;
+    <form method="get" class="town"><label>${icon('pin')}<select name="town" aria-label="Choose your town">${Object.entries(r.towns).map(([k,v])=>`<option value="${k}" data-county="${e(v.county)}" data-lat="${v.lat}" data-lon="${v.lon}" ${key===k?'selected':''}>${e(v.name)}</option>`).join('')}</select></label><noscript><button>Show</button></noscript></form></div></header>`;
 }
-const signup=a('/aurora.html#alerts','Aurora emails')+a('/bridge.html#alerts','Bridge texts')+a('https://www.weather.gov/subscribe/','Storm alerts');
+const signup=a('/plan.html#power','Power outages')+a('/aurora.html#alerts','Aurora emails')+a('/bridge.html#alerts','Bridge texts')+a('https://www.weather.gov/subscribe/','Storm alerts');
 const join=`<div class="notify"><strong>Get alerts</strong>${signup}</div>`;
-const footer=`<footer>${a('/sources.html','Data & feed status')}${a('/plan.html#widgets','Widgets for your site')}${a('/privacy.html','Privacy & disclosure')}${a(r.up?'https://upnorthdashboard.com/':'https://906dashboard.com/',r.up?'Up North Dashboard ↗':'906 Dashboard ↗')}</footer>`;
+const footer=`<footer>${a('/sources.html','Data & feed status')}${a('/plan.html#widgets','Widgets for your site')}${a('/privacy.html','Privacy & disclosure')}${a(r.up?'https://upnorthdashboard.com/':'https://906dashboard.com/',r.up?'Up North Dashboard →':'906 Dashboard →')}</footer>`;
 const titles={
  today:r.up?'UP Roads, Mackinac Bridge & Weather | 906 Dashboard':'Northern Michigan Roads, Bridge & Weather | Up North',
  bridge:'Mackinac Bridge Status, Wind, Cameras & Closure Alerts',
@@ -51,10 +51,10 @@ function sortedCams(t){
   return r.cams.concat(r.bridge).map(c=>({...c,miles:distance(t,c)})).sort((a,b)=>a.miles-b.miles);
 }
 function cameras(list,compact=false){
-  return `<div class="shots${compact?' compact':''}">${list.map(c=>`<a href="${e(c.url)}" data-camera="${e(c.label+' · '+c.sub)}"><div class="film"><img loading="lazy" src="${e(c.url)}" alt="${e(c.label+' · '+c.sub)}"><span hidden>Try source ↗</span></div><b>${e(c.label)}</b>${compact?'':'<small>'+e(c.sub)+'</small>'}</a>`).join('')}</div>`;
+  return `<div class="shots${compact?' compact':''}">${list.map(c=>`<a href="${e(c.url)}" data-camera="${e(c.label+' · '+c.sub)}"><div class="film"><img loading="lazy" src="${e(c.url)}" alt="${e(c.label+' · '+c.sub)}"><span hidden>Try source →</span></div><b>${e(c.label)}</b>${compact?'':'<small>'+e(c.sub)+'</small>'}</a>`).join('')}</div>`;
 }
 function radarMap(t){
-  return `<a class="radar" href="${radar(t)}"><img src="https://radar.weather.gov/ridge/standard/${t.radar}_0.gif" alt="NWS precipitation radar for ${e(t.name)}"><b>${t.radar} · Open radar loop ↗</b></a>`;
+  return `<a class="radar" href="${radar(t)}"><img src="https://radar.weather.gov/ridge/standard/${t.radar}_0.gif" alt="NWS precipitation radar for ${e(t.name)}"><b>${t.radar} · Open radar loop →</b></a>`;
 }
 function cameraPage(t){
   return `<p>Sorted by approximate distance from ${e(t.name)}. Tap a view to enlarge it. Images reload every minute while visible. Check the timestamp on each image.</p>
@@ -87,12 +87,13 @@ function headline(d,t){
   const b=d.bridge,alert=d.alerts?.items[0],road=roadState(d,t);
   if(b&&b.level!=='clear')return 'Mackinac Bridge · '+b.mba_status;
   if(alert?.severe)return alert.event+(alert.local?' for '+t.county+' County':' in the region');
+  if(road.level==='caution'&&road.jobs?.some(j=>j.blocked))return 'Plan around the '+road.label.replace(' · ',' in ').replace(' Co.',' County')+'.';
   if(road.level==='caution')return road.label;
   if(!b)return 'Confirm bridge conditions before crossing.';
   if(!d.alerts||!d.roads)return 'Check missing travel reports before leaving.';
   if(alert)return alert.event+' in the region';
   if(!d.observation)return 'Bridge open. Check the local forecast.';
-  return d.observation.desc?d.observation.desc+' in '+t.name+'. Bridge open.':'Bridge open. No regional alerts listed.';
+  return d.observation.desc?d.observation.desc.charAt(0)+d.observation.desc.slice(1).toLowerCase()+' in '+t.name+'. Bridge open.':'Bridge open. No regional alerts listed.';
 }
 function row(id,title,info,detail,url,level=''){
   return `<a class="status-row ${level}" href="${url}">${icon(id)}<strong>${e(title)}</strong><span>${e(info)}<small>${e(detail)}</small></span>${icon('arrow')}</a>`;
@@ -100,10 +101,18 @@ function row(id,title,info,detail,url,level=''){
 function season(d,t){
   const m=+calendar().slice(5,7);
   const snow=d.snow?.items[0];
-  if(d.kp>=(r.up?5:6))return `<section class="season aurora"><b>Tonight’s northern lights</b><p>NOAA forecasts Kp ${d.kp.toFixed(1)}. Check cloud cover before heading out.</p>${a('/aurora.html','Viewing windows & sky cover →')}</section>`;
+  const night=d.forecast?.periods.find(p=>!p.isDaytime);
+  if(d.kp>=(r.up?5:6)&&night&&!/overcast|mostly cloudy|fog|rain|snow|thunderstorm|^cloudy/i.test(night.shortForecast))return `<section class="season aurora"><b>Tonight’s northern lights</b><p>NOAA forecasts Kp ${d.kp.toFixed(1)}. Check cloud cover before heading out.</p>${a('/aurora.html','Viewing windows & sky cover →')}</section>`;
   if(m===12||m<=3)return `<section class="season"><b>${icon('snow')} Winter near ${e(t.name)}</b><p id="winter-line">${snow?e(snow.place+' · '+snow.amount+'″ reported '+stamp(snow.at,t.zone)):'Check today’s resort reports and trail restrictions.'}</p>${group([['Skiing','/ski.html'],['Snowmobiling','/snowmobiling.html'],['New snow','/weather.html#snow']])}</section>`;
   const [title,url]=m===11?['Check hunting hours by county','/hunting.html']:m===9||m===10?['Find fall color and cider stops','/fall.html']:m>=5?['Lake conditions and shore reports','/boats.html']:r.up?['Explore waterfalls and access guides','/waterfalls.html']:['Plan a spring trip','/outdoors.html'];
   return `<section class="season">${a(url,title+' →')}</section>`;
+}
+function guides(){
+  const m=+calendar().slice(5,7);
+  const winter=m===12||m<=3;
+  const links=winter?[['Ski reports','/ski.html'],['Snowmobile trails','/snowmobiling.html']]:
+    [[m===9||m===10?'Fall colors':'Boats & lakes',m===9||m===10?'/fall.html':'/boats.html'],['Outdoor guides','/outdoors.html']];
+  return group([...links,['Hunting hours','/hunting.html'],['Northern lights','/aurora.html']]);
 }
 function today(d,t){
   const b=d.bridge,o=d.observation,items=d.alerts?.items,road=roadState(d,t);
@@ -119,22 +128,22 @@ function today(d,t){
   <section id="conditions" class="rows" aria-label="Travel conditions">
   ${row('bridge','Bridge',bridgeLine(b),b?'Mackinac · '+clock(b.at):'Status unconfirmed','/bridge.html',b?.level||'check')}
   ${row('roads','Roads',road.label,road.explain+(d.roads?' · '+clock(d.roads.at):''),'/roads.html',road.level)}
-  ${row('alerts','Alerts',label,items?.length?items[0].area.slice(0,80):d.alerts?'NWS · '+clock(d.alerts.at):'Feed unavailable','/weather.html#alerts',!items?'check':items[0]?.severe?'danger':items.length?'caution':'')}
-  ${row('weather','Weather',observed,(o?o.station+' · '+clock(o.at,t.zone)+'  ':'')+wx,'/weather.html',o?'':'check')}
+  ${row('alerts','Alerts',label,items?.length?String(items[0].area||items[0].headline||"Regional warning").slice(0,80):d.alerts?'NWS · '+clock(d.alerts.at):'Feed unavailable','/weather.html#alerts',!items?'check':items[0]?.severe?'danger':items.length?'caution':'')}
+  ${row('weather','Weather',observed,(o?o.station+' · '+clock(o.at,t.zone)+(wx?' · ':''):'')+wx,'/weather.html',o?'':'check')}
   </section>
   <div id="changes" data-snapshot="${e(JSON.stringify(snap))}" hidden></div>${season(d,t)}
   </div><aside class="right"><div class="media"><h2>Road cameras ${a('/cameras.html','All '+(r.cams.length+r.bridge.length)+' →')}</h2>${cameras(focus,true)}</div>
   <div class="media"><h2>Weather radar ${a('/weather.html','Full forecast →')}</h2>${radarMap(t)}</div></aside></div>
   ${join}
-  <section class="shortcuts" id="trip-planning"><h2>Plan a trip</h2>${group([['Outdoor guides','/outdoors.html'],['Boats & lakes','/boats.html'],['Power outages','/plan.html#power'],['Travel guides','/plan.html']])}</section>`;
+  <section class="shortcuts" id="trip-planning"><h2>Plan a trip</h2>${guides()}</section>`;
 }
 
 function bridgePage(d){
   const b=d.bridge,w=d.wind;
   return `<section class="card emphasis ${b?.level||'check'}"><span class="eyebrow">Mackinac Bridge Authority</span>
-    <h2>${e(bridgeLine(b))}</h2><p>${b?e(b.mba_status+' · '+stamp(b.at)):'Crossing status unavailable. Check directly before traveling.'}</p>${a(MBA,'Read the current Authority notice ↗')}</section>
-    <div class="pair">${card('Wind at the Straits',`<p>${w?`<strong>${Math.round(w.value)} mph ${e(w.dir)}</strong>${Number.isFinite(w.gust)?' · Gusts '+Math.round(w.gust)+' mph':''}<small>NOAA Mackinaw City · ${stamp(w.at)}</small>`:'No recent reading.'}</p><p>This gauge is on shore. The Authority measures conditions on the bridge and sets restrictions.</p>${a('https://tidesandcurrents.noaa.gov/stationhome.html?id=9075080','NOAA station 9075080 ↗')}`)}
-    ${card('Get closure texts',`<p>Text <strong>MacBridge</strong> to <strong>67283</strong> to subscribe through Mackinac County 911. Your carrier’s messaging fees may apply.</p>${a('https://www.mackinacbridge.org/ufaqs/where-can-i-get-current-conditions-at-the-mackinac-bridge/','Official signup instructions ↗')}`,'alerts')}</div>
+    <h2>${e(bridgeLine(b))}</h2><p>${b?e(b.mba_status+' · '+stamp(b.at)):'Crossing status unavailable. Check directly before traveling.'}</p>${a(MBA,'Read the current Authority notice →')}</section>
+    <div class="pair">${card('Wind at the Straits',`<p>${w?`<strong>${Math.round(w.value)} mph ${e(w.dir)}</strong>${Number.isFinite(w.gust)?' · Gusts '+Math.round(w.gust)+' mph':''}<small>NOAA Mackinaw City · ${stamp(w.at)}</small>`:'No recent reading.'}</p><p>This gauge is on shore. The Authority measures conditions on the bridge and sets restrictions.</p>${a('https://tidesandcurrents.noaa.gov/stationhome.html?id=9075080','NOAA station 9075080 →')}`)}
+    ${card('Get closure texts',`<p>Text <strong>MacBridge</strong> to <strong>67283</strong> to subscribe through Mackinac County 911. Your carrier’s messaging fees may apply.</p>${a('https://www.mackinacbridge.org/ufaqs/where-can-i-get-current-conditions-at-the-mackinac-bridge/','Official signup instructions →')}`,'alerts')}</div>
     ${card('Crossing with a trailer',`<p>Campers and many trucks and trailers count as high-profile vehicles. Follow the posted signs and current instructions, even if restrictions begin below these typical sustained wind speeds.</p>
       <dl><dt>Advisory · 20–35 mph</dt><dd>High-profile vehicles should slow to 20 mph or less.</dd>
       <dt>Escort · 35–50 mph</dt><dd>High-profile vehicles must wait for an escort.</dd>
@@ -151,9 +160,9 @@ function roadsPage(d,t){
     const flags=obs.map(roadRisk);
     const level=flags.includes('Difficult weather')?'Difficult weather':flags.includes('Use caution')?'Use caution':obs.length!==route.stations.length?'Incomplete weather data':'Lower weather risk';
     const closest=sortedCams(t).find(c=>c.label.includes(route.route.replace(/-[EWS]$/,'')));
-    return `<details><summary>${e(route.name)} <span>${level}</span></summary>${obs.map(o=>`<p>${o.station} · ${o.temp}°F ${e(o.desc)}${o.wind==null?'':' · Wind '+o.wind+' mph'}${o.visibility==null?'':' · Visibility '+o.visibility.toFixed(1)+' mi'} <small>${stamp(o.at)}</small></p>`).join('')}${closest?a(closest.url,closest.label+' camera ↗'):a(MDOT,'Check Mi Drive ↗')}</details>`;
+    return `<details><summary>${e(route.name)} <span>${level}</span></summary>${obs.map(o=>`<p>${o.station} · ${o.temp}°F ${e(o.desc)}${o.wind==null?'':' · Wind '+o.wind+' mph'}${o.visibility==null?'':' · Visibility '+o.visibility.toFixed(1)+' mi'} <small>${stamp(o.at)}</small></p>`).join('')}${closest?a(closest.url,closest.label+' camera →'):a(MDOT,'Check Mi Drive →')}</details>`;
   }).join('');
-  return `<p>${a('/bridge.html','Mackinac Bridge · '+bridgeLine(d.bridge))}</p>${card('Incidents and road work',`<p>${d.roads?'MDOT · '+stamp(d.roads.at):'No current MDOT report. Check the state map.'}</p>${jobs||(d.roads?'<p>No incidents or road work listed for this region.</p>':'')}${a(MDOT,'Open the Mi Drive map ↗')}`)}
+  return `<p>${a('/bridge.html','Mackinac Bridge · '+bridgeLine(d.bridge))}</p>${card('Incidents and road work',`<p>${d.roads?'MDOT · '+stamp(d.roads.at):'No current MDOT report. Check the state map.'}</p>${jobs||(d.roads?'<p>No incidents or road work listed for this region.</p>':'')}${a(MDOT,'Open the Mi Drive map →')}`)}
     ${card('Cameras near '+t.name,cameras(sortedCams(t).slice(0,3),true)+a('/cameras.html','See all cameras →'))}
     ${card('Weather along your route','<p>Based on nearby station reports. Pavement can be icy even when weather risk is lower. Use Mi Drive for road surface reports.</p>'+risks)}`;
 }
@@ -163,7 +172,7 @@ function weatherPage(d,t){
   const rows=f?.periods.map(p=>`<details><summary>${e(p.name)} · ${p.temperature}°F <span>${e(p.shortForecast)}</span></summary><p>${e(p.detailedForecast)}</p></details>`).join('');
   return `${card('Regional weather alerts',`<p>${d.alerts?'NWS · '+stamp(d.alerts.at,t.zone):'Alerts unavailable. Check the NWS directly.'}</p>${alerts||(d.alerts?'<p>No active regional alerts listed.</p>':'')}${group([['Local NWS forecast and warnings',nws(t)],['Storm alert services','https://www.weather.gov/subscribe/'],['Utility outage maps','/plan.html#power']])}`,'alerts')}
   <div class="pair">${card(t.name+' weather',`<p>${o?`<strong>${o.temp}°F · ${e(o.desc||'Station observation')}</strong>${o.wind==null?'':' · Wind '+o.wind+' mph'}<small>${o.station} · ${stamp(o.at,t.zone)}</small>`:'Weather station unavailable.'}</p>${radarMap(t)}`)}
-  ${card('Next few days',`<small>${f?'NWS forecast · '+stamp(f.at,t.zone):'Forecast unavailable'}</small>${rows||''}${a(nws(t),'Full NWS forecast ↗')}`)}</div>
+  ${card('Next few days',`<small>${f?'NWS forecast · '+stamp(f.at,t.zone):'Forecast unavailable'}</small>${rows||''}${a(nws(t),'Full NWS forecast →')}`)}</div>
   ${'snow' in d?card('New snow by town',`<p>${d.snow?'NWS reports received in the last 24 hours · '+stamp(d.snow.at,t.zone):'Snow reports unavailable.'} Each spotter may measure a different interval. An absent report does not mean zero snow.</p>
    ${d.snow?.items.map(p=>`<div class="reading"><b>${e(p.place)} · ${p.amount==='T'?'Trace':e(p.amount)+'″'}</b><small>${stamp(p.at,t.zone)}</small></div>`).join('')||(d.snow?'<p>No recent local reports in this feed.</p>':'')}
    ${group([['NWS snowfall map','https://www.weather.gov/source/crh/snowmap.html?sid='+t.grid.slice(0,3).toLowerCase()],['Ski reports','/ski.html'],['Snowmobile trails','/snowmobiling.html']])}`,'snow'):''}`;
@@ -177,14 +186,14 @@ function boatsPage(d){
       ${level?`<p>Water level ${level.value.toFixed(2)} ft · ${stamp(level.at)}</p>`:''}
       ${temp?`<p>Water ${temp.value.toFixed(1)}°F · ${stamp(temp.at)}</p>`:''}
       ${Number.isFinite(wave?.wave_height_ft)?`<p>Waves ${wave.wave_height_ft.toFixed(1)} ft · ${stamp(wave.time)}</p>`:''}
-      ${a('https://tidesandcurrents.noaa.gov/stationhome.html?id='+c.coops,'NOAA gauge '+c.coops+' ↗')}</div>`;
+      ${a('https://tidesandcurrents.noaa.gov/stationhome.html?id='+c.coops,'NOAA gauge '+c.coops+' →')}</div>`;
   }).join('');
   const map=(name,loc,id,links)=>card(name,`<iframe title="${name} vessel map" loading="lazy" src="https://www.marinetraffic.com/en/ais/embed/${loc}/maptype:4/shownames:true/mmsi:0/imo:0/vtypes:/showmenu:false/remember:false"></iframe><p>MarineTraffic AIS · Check the time of each vessel’s last known position.</p>${group(links)}`,id);
-  return card('Great Lakes water levels',`<p>NOAA shore gauges · Elevation above IGLD 1985. Readings older than three hours are withheld.</p>${lakes||'Check NOAA for the latest readings.'}${a('https://www.weather.gov/greatlakes/','Great Lakes marine forecasts & warnings ↗')}`,'water')+
+  return card('Great Lakes water levels',`<p>NOAA shore gauges · Elevation above IGLD 1985. Readings older than three hours are withheld.</p>${lakes||'Check NOAA for the latest readings.'}${a('https://www.weather.gov/greatlakes/','Great Lakes marine forecasts & warnings →')}`,'water')+
     (m?.beaches.length?card('Shore and offshore temperatures',m.beaches.map(c=>`<p>${e(c.name)} · ${c.water.value.toFixed(1)}°F <small>${e(c.sub)} · ${stamp(c.water.at)}</small></p>`).join(''),'beaches'):'')+
     (r.up?map('Soo Locks','zoom:13/centery:46.5008/centerx:-84.3542','locks',[['USACE lock notices','https://www.lre.usace.army.mil/'],['Blomblog · Winter closure guide','https://blomblog.com/stories/when-do-the-soo-locks-close-for-winter/']])+
     map('Marquette Ore Dock','zoom:12/centery:46.5378/centerx:-87.37','oredock',[['Upper Harbor on VesselFinder','https://www.vesselfinder.com/?bbox=-87.55,46.45,-87.20,46.65'],['Port details','https://www.marinetraffic.com/en/ais/details/ports/2156']]):
-    card('Ferry schedules','<p>Confirm sailings with the operator. Service can change with weather and ice.</p>'+r.ferries.map(f=>`<p>${a(f.url,f.name+' ↗')}<small>${f.route}</small></p>`).join(''),'ferries'));
+    card('Ferry schedules','<p>Confirm sailings with the operator. Service can change with weather and ice.</p>'+r.ferries.map(f=>`<p>${a(f.url,f.name+' →')}<small>${f.route}</small></p>`).join(''),'ferries'));
 }
 function planPage(){
   const outage=r.up?[['UPPCO','https://www.uppco.com/outage-center/'],['Marquette BLP','https://outage.mblp.org/'],['Cloverland','https://www.cloverland.com/outages-safety/outage-center/'],['Alger Delta','https://www.algerdelta.com/outage-map/'],['We Energies','https://www.we-energies.com/outagemapext/']]:
@@ -192,7 +201,7 @@ function planPage(){
   const guide=r.up?'how-to-plan-a-winter-weekend-in-michigans-upper-peninsula':'can-you-visit-sleeping-bear-dunes-in-winter';
   return card('Before you go',group([['Bridge & trailer rules','/bridge.html'],['Roads & cameras','/roads.html'],['Forecast & radar','/weather.html'],['Boats & lakes','/boats.html']])+join)+
     card('Power outage maps',group(outage.concat([['More Michigan utilities','https://www.michigan.gov/mpsc/consumer/be-informed/preparing-for-and-responding-to-power-outages']])),'power')+
-    card('Regional guides',group([[r.up?'Winter weekends in the U.P.':'Sleeping Bear Dunes in winter','https://blomblog.com/stories/'+guide+'/'],['Mackinac Bridge high winds','https://blomblog.com/stories/does-the-mackinac-bridge-close-in-high-winds/'],['All Blomblog guides','https://blomblog.com/stories/']])+'<p><a rel="sponsored noopener" href="https://vrbo.com/affiliates/vrbo-home.CMuA2K2">Find a stay on Vrbo ↗</a> · Affiliate link. We may earn a commission.</p>')+
+    card('Regional guides',group([[r.up?'Winter weekends in the U.P.':'Sleeping Bear Dunes in winter','https://blomblog.com/stories/'+guide+'/'],['Mackinac Bridge high winds','https://blomblog.com/stories/does-the-mackinac-bridge-close-in-high-winds/'],['All Blomblog guides','https://blomblog.com/stories/']])+'<p><a rel="sponsored noopener" href="https://vrbo.com/affiliates/vrbo-home.CMuA2K2">Find a stay on Vrbo →</a> · Affiliate link. We may earn a commission.</p>')+
     card('Suggest a local event',`<p>Chambers, venues and organizers can submit an event for review. Include a public listing and date so we can verify it.</p>
      <form id="event-form" class="suggest"><label>Event name<input required name="event" maxlength="100"></label><label>Event date<input required type="date" name="when" min="${calendar()}"></label><label>Town and venue<input required name="venue" maxlength="120"></label><label>Public event link<input required type="url" name="url" pattern="https?://.+" maxlength="450"></label><button>Prepare email for review</button><small>Opens your email app. You choose whether to send.</small></form><p>${a('mailto:dblomqu1@gmail.com?subject=Local%20event','Or email an event directly')}</p>`,'events')+
     card('Widgets for your website',`<p>Give guests local conditions before they head out. Try the weather, aurora, hunting and ski widgets for lodges, outfitters and visitor centers.</p>${group([['Try the widget demos','https://widgets.906dashboard.com/demo.html'],['Ask about a widget','mailto:dblomqu1@gmail.com?subject='+encodeURIComponent(r.name+' widget inquiry')]])}`,'widgets');
@@ -201,7 +210,7 @@ function outdoorsPage(){
   const links=[['Ski areas & Nordic trails','/ski.html'],['Snowmobile conditions','/snowmobiling.html'],['Hunting hours & rules','/hunting.html'],['Northern lights','/aurora.html'],['Fall color & cider','/fall.html'],['Boats & lakes','/boats.html']];
   if(r.up)links.push(['Waterfalls','/waterfalls.html'],['Mountain biking','/trails.html']);
   return card('Choose an activity',group(links))+
-    card('Trail closures and reroutes',`<p id="trails-badge">Checking DNR notices…</p><div id="trails-body">${a('https://www.michigan.gov/dnr/about/newsroom/closures','Check DNR closures ↗')}</div>`,'trails')+
+    card('Trail closures and reroutes',`<p id="trails-badge">Checking DNR notices…</p><div id="trails-body">${a('https://www.michigan.gov/dnr/about/newsroom/closures','Check DNR closures →')}</div>`,'trails')+
     card('Bring conditions to your visitors',group([['See the widgets','https://widgets.906dashboard.com/demo.html'],['Inquire about widgets','/plan.html#widgets'],['Suggest an event','/plan.html#events']]));
 }
 
@@ -220,7 +229,7 @@ function feeds(d,t){
   return out.map(([name,url,value,help])=>({name,url,ok:!!value,at:value?.at||null,help}));
 }
 function sourcesPage(d,t){
-  return `<p>Checked ${stamp(Date.now())} for ${e(t.name)}. Times below show source readings or forecast updates when available. Conditions can change before the next check.</p>${card('Travel feeds',feeds(d,t).map(s=>`<div class="reading">${a(s.url,s.name+' ↗')} <b class="${s.ok?'good':'warn'}">${s.ok?'Available':'Check source'}</b><small>${s.at?stamp(s.at)+' · ':''}If unavailable, ${e(s.help[0].toLowerCase()+s.help.slice(1))}</small></div>`).join(''))}
+  return `<p>Checked ${stamp(Date.now())} for ${e(t.name)}. Times below show source readings or forecast updates when available. Conditions can change before the next check.</p>${card('Travel feeds',feeds(d,t).map(s=>`<div class="reading">${a(s.url,s.name+' →')} <b class="${s.ok?'good':'warn'}">${s.ok?'Available':'Check source'}</b><small>${s.at?stamp(s.at)+' · ':''}${e(s.help)}</small></div>`).join(''))}
   ${card('Other reports',`<div id="report-status"><p>${a('/outdoors.html','DNR notices and operator reports →')}</p></div><p>We separate dated resort and club bulletins from automatic readings. Missing notices do not establish a reopening.</p><p>Camera timestamps come from each provider. We hide winter buoy gaps and omit stale readings. See ${a('/boats.html','lake gauges')} and ${a('/cameras.html','camera sources')}.</p>
   <p>Estimated hunting hours are calculated on your device. The DNR publishes official times. Seasonal guides also use Open-Meteo estimates and NOAA forecasts.</p>`)}
   ${card('Report a problem',a('mailto:dblomqu1@gmail.com?subject='+encodeURIComponent(r.name+' source issue'),'Send a correction'))}`;
@@ -246,7 +255,7 @@ function render(view,key,d,county){
   ${view==='outdoors'?'<script defer src="/trail-notices.js"></script>':''}
   </head><body class="travel" data-view="${view}" data-key="${key}" data-rendered="${Date.now()}">
   ${header(view,key)}<main id="main">${view==='today'||county?'':`<div class="intro"><span class="eyebrow">${r.up?'Upper Peninsula':'Northern Michigan'}</span><h1>${e(title.split(' | ')[0])}</h1></div>`}
-  ${content}</main>${footer}<dialog id="zoom"><form method="dialog"><button autofocus>Close</button></form><img alt=""><p></p><a target="_blank" rel="noopener">Open source image ↗</a></dialog></body></html>`;
+  ${content}</main>${footer}<dialog id="zoom"><form method="dialog"><button autofocus>Close</button></form><img alt=""><p></p><a target="_blank" rel="noopener">Open source image →</a></dialog></body></html>`;
 }
 const slug=name=>name.toLowerCase().replaceAll(' ','-');
-module.exports={render,feeds,slug,titles,headline,roadState,tomorrow,sortedCams};
+module.exports={header,render,feeds,slug,titles,headline,roadState,tomorrow,sortedCams};

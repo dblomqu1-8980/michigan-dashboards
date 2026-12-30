@@ -18,6 +18,7 @@
   }
   if(valid(town)){
     select.value=town;
+    if(town!==saved)pref.write(townKey,town);
   }else if(valid(saved)){
     if(key&&key!==saved&&view!=="county"){
       url.searchParams.set('town',saved);location.replace(url);return;
@@ -30,12 +31,23 @@
     const next=view==='county'?new URL('/',location):new URL(location.href);
     next.searchParams.set('town',chosen);
     const config=select.selectedOptions[0].dataset;
-    if(location.pathname==='/hunting.html'&&config.county){
+    if(config.county&&(up||config.county!=='Mackinac'))pref.write(up?'up906-hunt-county':'upnorth-hunt-county',config.county);
+    try{localStorage.removeItem(up?'ski_area_906':'ski_area_upnorth')}catch{}
+    if(location.pathname==='/hunting.html'&&config.county&&(up||config.county!=='Mackinac')){
       next.searchParams.set('county',config.county);pref.write(up?'up906-hunt-county':'upnorth-hunt-county',config.county);
     }
     if(location.pathname==='/ski.html')next.searchParams.delete('area');
     location.assign(next);
   });
+  if(valid(select?.value)&&(valid(town)||valid(saved))){
+    document.querySelectorAll('a[href^="/"]').forEach(link=>{
+      const dest=new URL(link.href);
+      if(dest.origin===location.origin&&/^\/(?:|(?:roads|cameras|weather|sources|bridge|boats|outdoors|plan)\.html)$/.test(dest.pathname)){
+        dest.searchParams.set('town',select.value);
+        link.href=dest.href;
+      }
+    });
+  }
   const dialog=q('#zoom'),list=[...document.querySelectorAll('[data-camera]')];
   function missing(img){
     if(img.closest('.film')){
