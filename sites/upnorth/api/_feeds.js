@@ -5,20 +5,21 @@ const {tonightET}=require('../night');
 const ET='America/Detroit', HOUR=3600000, NWS='https://api.weather.gov', MDOT='https://up906-mdot-proxy.blomblog.workers.dev';
 const SWPC='https://services.swpc.noaa.gov/products/noaa-planetary-k-index-forecast.json';
 const LSR='https://www.weather.gov/source/crh/lsr_snow.geojson';
+const CONDITIONS='https://www.mackinacbridge.org/fares-traffic/conditions/';
 const STATUS='https://www.mackinacbridge.org/wp-json/wp/v2/pages?slug=conditions&per_page=1';
 const recent=(iso,age=3*HOUR,now=Date.now())=>{const elapsed=now-Date.parse(iso);return elapsed>=-600000&&elapsed<age};
 const calendar=(time=Date.now(),zone=ET)=>new Date(time).toLocaleDateString('en-CA',{timeZone:zone});
 const distance=(a,b)=>Math.hypot((b.lat-a.lat)*69,(b.lon-a.lon)*48);
 const memory=new Map();
 // Only allow fixed sources derived from the region file. Coalesce parallel requests.
-async function get(url,ttl=90000){
+async function get(url,ttl=90000,timeout=3800){
   const entry=memory.get(url);
   if(entry?.expires>Date.now())return entry.promise;
   const promise=(async()=>{
     try{
-      const r=await fetch(url,{headers:{'User-Agent':region.name+' (https://'+region.domain+')'},signal:AbortSignal.timeout(3800)});
+      const r=await fetch(url,{headers:{'User-Agent':region.name+' (https://'+region.domain+')'},signal:AbortSignal.timeout(timeout)});
       if(!r.ok)return null;
-      return {data:await r.json(),checked:new Date().toISOString()};
+      return {data:url===CONDITIONS?await r.text():await r.json(),checked:new Date().toISOString()};
     }catch{return null}
   })();
   const next={expires:Date.now()+ttl,promise};
@@ -55,7 +56,8 @@ async function forecast(town){
   return {at:p.updateTime||p.generatedAt,periods:periods.slice(0,10)};
 }
 function parseBridge(reply){
-  const b=bridgeNotice(reply?.data?.[0]?.content?.rendered);
+  const html=typeof reply?.data==='string'?reply.data:reply?.data?.[0]?.content?.rendered;
+  const b=bridgeNotice(html);
   // The WordPress modification time belongs to the page template. Use the
   // Authority's printed time and infer the year across New Year's Eve.
   const m=b.issued?.match(/, (\w+) (\d+)\s*[-–]\s*(\d+):(\d+)\s*([AP]M)/i);
@@ -67,8 +69,20 @@ function parseBridge(reply){
     const daylight=new Date(wall+5*HOUR).toLocaleTimeString('en-US',{timeZone:ET,timeZoneName:'short'}).endsWith('EDT');
     return wall+(daylight?4:5)*HOUR;
   });
-  const at=dates.find(t=>t<=Date.now()+600000 && Date.now()-t<3*HOUR);
+  const at=dates.find(t=>t<=Date.now()+600000 && Date.now()-t<30*60000);
   return b.ok&&at?{...b,at:new Date(at).toISOString(),checked:reply.checked}:null;
+}
+async function authorityStatus(request=get){
+  // WordPress and its public conditions page are both maintained by MBA.
+  // Do not replace an unfamiliar, ambiguous or stale posted notice with a
+  // potentially contradictory clear indication from another representation.
+  const reply=await request(STATUS,60000,7500);
+  const html=reply?.data?.[0]?.content?.rendered;
+  if(typeof html==='string'&&/\bStatus:/i.test(html))return parseBridge(reply);
+  const fallback=await request(CONDITIONS,60000,5500);
+  if(typeof fallback?.data!=='string')return null;
+  const section=fallback.data.match(/<h2\b[^>]*class=["']status["'][^>]*>\s*Status:\s*<\/h2>\s*<h3\b[^>]*class=["']status["'][^>]*>[\s\S]{1,210}?<\/h3>\s*<div\b[^>]*class=["']date["'][^>]*>[^<]{1,90}<\/div>/i);
+  return section?parseBridge({data:section[0],checked:fallback.checked}):null;
 }
 function roads(data){
   if(!data?.ok||data.region!==region.region||!recent(data.updated,30*60000)||
@@ -152,7 +166,7 @@ async function marine(){
 }
 async function load(view,town){
   const jobs={},full=['today','sources','health'].includes(view),month=+calendar().slice(5,7);
-  if(full||view==='bridge'||view==='roads')jobs.bridge=get(STATUS,60000).then(parseBridge);
+  if(full||view==='bridge'||view==='roads')jobs.bridge=authorityStatus();
   if(full||view==='roads'||view==='weather') {
     jobs.observation=current(town.station);
     jobs.alerts=get(NWS+'/alerts/active?area=MI',90000).then(r=>parseAlerts(r,town));
@@ -173,4 +187,4 @@ async function load(view,town){
   }
   return data;
 }
-module.exports={region,ET,HOUR,calendar,distance,recent,nwsWindToMph,observation,parseBridge,roads,parseAlerts,roadRisk,snowReports,aurora,load};
+module.exports={region,ET,HOUR,calendar,distance,recent,nwsWindToMph,observation,parseBridge,authorityStatus,roads,parseAlerts,roadRisk,snowReports,aurora,load};

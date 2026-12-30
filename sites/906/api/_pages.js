@@ -198,16 +198,25 @@ function boatsPage(d){
       ${Number.isFinite(wave?.wave_height_ft)?`<p>Waves ${wave.wave_height_ft.toFixed(1)} ft · ${stamp(wave.time)}</p>`:''}
       ${a('https://tidesandcurrents.noaa.gov/stationhome.html?id='+c.coops,'NOAA gauge '+c.coops+' →')}</div>`;
   }).join('');
-  const map=(name,loc,id,links)=>card(name,`<iframe title="${name} vessel map" loading="lazy" src="https://www.marinetraffic.com/en/ais/embed/${loc}/maptype:4/shownames:true/mmsi:0/imo:0/vtypes:/showmenu:false/remember:false"></iframe><p>MarineTraffic AIS · Check the time of each vessel’s last known position.</p>${group(links)}`,id);
+  const map=(name,loc,id,links,tip)=>card(name,`<p>${e(tip)}</p>${group(links)}
+    <details><summary>Show the MarineTraffic map</summary>
+    <p>Check the time of each vessel’s last position. If the map is blocked, use the links above.</p>
+    <iframe title="${name} vessel map" loading="lazy" src="https://www.marinetraffic.com/en/ais/embed/${loc}/maptype:4/shownames:true/mmsi:0/imo:0/vtypes:/showmenu:false/remember:false"></iframe></details>`,id);
   return card('Great Lakes water levels',`<p>NOAA shore gauges · Elevation above IGLD 1985. Readings older than three hours are withheld.</p>${lakes||'Check NOAA for the latest readings.'}${a('https://www.weather.gov/greatlakes/','Great Lakes marine forecasts & warnings →')}`,'water')+
     (m?.beaches.length?card('Shore and offshore temperatures',m.beaches.map(c=>`<p>${e(c.name)} · ${c.water.value.toFixed(1)}°F <small>${e(c.sub)} · ${stamp(c.water.at)}</small></p>`).join(''),'beaches'):'')+
-    (r.up?map('Soo Locks','zoom:13/centery:46.5008/centerx:-84.3542','locks',[['USACE lock notices','https://www.lre.usace.army.mil/'],['Blomblog · Winter closure guide','https://blomblog.com/stories/when-do-the-soo-locks-close-for-winter/']])+
-    map('Marquette Ore Dock','zoom:12/centery:46.5378/centerx:-87.37','oredock',[['Upper Harbor on VesselFinder','https://www.vesselfinder.com/?bbox=-87.55,46.45,-87.20,46.65'],['Port details','https://www.marinetraffic.com/en/ais/details/ports/2156']]):
+    (r.up?map('Soo Locks','zoom:13/centery:46.5008/centerx:-84.3542','locks',[
+      ['Lock passages','https://ais.boatnerd.com/passage/port/soo-locks'],['River cameras','https://famoussoolocks.com/live-webcams/'],
+      ['Blomblog · Winter closure guide','https://blomblog.com/stories/when-do-the-soo-locks-close-for-winter/']],
+      'Compare recent passages with the St. Marys River cameras to see which freighters are approaching the locks.')+
+    map('Marquette Ore Dock','zoom:12/centery:46.579/centerx:-87.38','oredock',[
+      ['Great Lakes vessel map','https://ais.boatnerd.com/'],['Harbor cameras','https://wzmq19.com/weather/cameras/'],
+      ['Where to see the docks','https://www.travelmarquette.com/things-to-do/arts-culture/ore-docks/']],
+      'Look for working freighters at the Upper Harbor dock by Presque Isle. The downtown waterfront camera shows the historic Lower Harbor dock.'):
     card('Ferry schedules','<p>Confirm sailings with the operator. Service can change with weather and ice.</p>'+r.ferries.map(f=>`<p>${a(f.url,f.name+' →')}<small>${f.route}</small></p>`).join(''),'ferries'));
 }
 function planPage(){
   const outage=r.up?[['UPPCO','https://www.uppco.com/outage-center/'],['Marquette BLP','https://outage.mblp.org/'],['Cloverland','https://www.cloverland.com/outages-safety/outage-center/'],['Alger Delta','https://www.algerdelta.com/outage-map/'],['We Energies','https://www.we-energies.com/outagemapext/']]:
-    [['Consumers Energy','https://www.consumersenergy.com/Outagemap'],['Great Lakes Energy','https://www.gtlakes.com/power-outages/'],['Traverse City Light & Power','https://outages.tclp.org/'],['Cherryland','https://secure.cecelec.com/maps/external/OutageWebMap/'],['Alpena Power','https://www.alpenapower.com/outage-center/'],['Presque Isle','https://pieg.com/outage-center/']];
+    [['Consumers Energy','https://www.consumersenergy.com/Outagemap'],['Great Lakes Energy','https://www.gtlakes.com/power-outages/'],['Traverse City Light & Power','https://outages.tclp.org/'],['Cherryland','https://secure.cecelec.com/maps/external/OutageWebMap/'],['Alpena Power','https://weboutageviewer.alpenapower.com/'],['Presque Isle','https://pieg.com/outage-center/']];
   const guide=r.up?'how-to-plan-a-winter-weekend-in-michigans-upper-peninsula':'can-you-visit-sleeping-bear-dunes-in-winter';
   return card('Before you go',group([['Bridge & trailer rules','/bridge.html'],['Roads & cameras','/roads.html'],['Forecast & radar','/weather.html'],['Boats & lakes','/boats.html']])+join)+
     card('Power outage maps',group(outage.concat([['More Michigan utilities','https://www.michigan.gov/mpsc/consumer/be-informed/preparing-for-and-responding-to-power-outages']])),'power')+

@@ -124,3 +124,23 @@ test('unusable alert messages never get presented as a clear report',()=>{
  const row={properties:{event:'Storm',expires:'unknown',status:'Actual'}};
  assert.equal(api.parseAlerts({data:{features:[row]}},town),null);
 });
+
+test('Authority fallback requires a current official status block and preserves restrictions',async()=>{
+ const api=require('../sites/906/api/_feeds');
+ const when=new Date().toLocaleString('en-US',{timeZone:'America/Detroit',weekday:'long',month:'short',day:'numeric'})+' - '+new Date().toLocaleTimeString('en-US',{timeZone:'America/Detroit',hour:'numeric',minute:'2-digit'});
+ const template=(status,at=when)=>'<h2 class="status">Status:</h2><h3 class="status">'+status+'</h3><div class="date">'+at+'</div>';
+ const page=data=>({data,checked:new Date().toISOString()});
+ const attempt=(backup,first=null)=>api.authorityStatus(async url=>url.includes('/wp-json/')?first:page(backup));
+ const clear=template('All Clear, Have a Pleasant Trip!');
+ assert.equal((await attempt(clear))?.level,'clear');
+ assert.equal((await attempt(template('Partial Closure')))?.level,'warning');
+ assert.equal((await attempt(template('All Clear, High Wind Warning')))?.level,'caution');
+ assert.equal(await attempt('<p>Status: All Clear '+when+'</p>'),null);
+ const expired=new Date(Date.now()-86400000).toLocaleString('en-US',{timeZone:'America/Detroit',weekday:'long',month:'short',day:'numeric'})+' - 11:30 AM';
+ assert.equal(await attempt(template('All Clear',expired)),null);
+ for(const [msg,level] of [['Closed','danger'],['Escort required','warning'],['Unrecognized status',undefined]]){
+  assert.equal((await attempt(clear,page([{content:{rendered:template(msg)}}])))?.level,level);
+ }
+ assert.equal(await attempt(clear,page([{content:{rendered:template('Closed',expired)}}])),null);
+ assert.equal(await api.authorityStatus(async()=>null),null);
+});
