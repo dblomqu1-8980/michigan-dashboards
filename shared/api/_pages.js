@@ -24,7 +24,7 @@ const paths={
  alerts:'M4 17h16l-2-4V9A6 6 0 0 0 6 9v4ZM10 20q2 3 4 0M12 2V1',
  weather:'M7 19a4 4 0 0 1 0-8 6 6 0 0 1 12 1 3.5 3.5 0 0 1 0 7ZM3 7H1M5 4 4 3M9 3V1',
  pin:'M20 10q0 5-8 12Q4 15 4 10a8 8 0 0 1 16 0M15 10a3 3 0 1 0-6 0 3 3 0 1 0 6 0',
- arrow:'m9 5 7 7-7 7',snow:'M12 2v20M3 7l18 10M3 17 21 7M9 4l3 3 3-3M9 20l3-3 3 3M4 11l3-2-1-4m12 14-1-4 3-2M4 13l3 2-1 4M18 5l-1 4 3 2'
+ repeat:'M20 10a8 8 0 1 0-1 6M20 4v6h-6',arrow:'m9 5 7 7-7 7',snow:'M12 2v20M3 7l18 10M3 17 21 7M9 4l3 3 3-3M9 20l3-3 3 3M4 11l3-2-1-4m12 14-1-4 3-2M4 13l3 2-1 4M18 5l-1 4 3 2'
 };
 const icon=name=>`<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[name]}"/></svg>`;
 const brand=`<a class="identity" href="/"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="var(--accent)"/><path d="M12 25V10m16 15V10M5 23h30M5 21q6-2 7-10 8 14 16 0 1 8 7 10M7 29q3-2 6 0t6 0t6 0t7 0" stroke="var(--on-accent)" stroke-linecap="round" fill="none" stroke-width="2"/></svg>${r.up?'906':'Up North'}<span>Dashboard</span></a>`;
@@ -124,9 +124,40 @@ function stationLabel(code){
   const location={KMCD:'Mackinac Island',KLDM:'Ludington',KPLN:'Pellston',KSAW:'Sawyer',KCMX:'Houghton County Airport'}[code];
   return location?location+' ('+code+')':code;
 }
+// The same observation drives the quick update, weather row and character.
+// Snow showers take precedence over the generic "showers" report.
+function buddyLook(o,t){
+  const moose=r.up;
+  const cold=moose?'It is cold outside, eh?':'I’ve got my own down jacket!';
+  if(!o)return {outfit:'wind',scene:'unknown',lines:['Ope! Waiting on the weather.',moose?'Antlers out. Ears up!':'I’ll keep watch, eh?']};
+  const desc=o.desc||'';
+  if(/snow|sleet|blizzard|flurr|ice pellets/i.test(desc))return {outfit:'winter',scene:'snow',
+    lines:[moose?'Ope! Here come the flakes!':'Snow on my beak again!',o.temp<=45?cold:'Snow in this weather, eh?',moose?'Snow up to my antlers yet?':'Webbed feet. Built-in snowshoes!']};
+  if(/rain|drizzle|shower|thunder/i.test(desc))return {outfit:'rain',scene:'rain',
+    lines:[moose?'Got your umbrella, eh?':'Even I need an umbrella!',moose?'Try fitting antlers under this!':'Water off a goose’s back!','Save a dry seat for me.']};
+  const chilly=o.temp<=45;
+  if(o.wind>=18||o.gust>=25||/windy|breezy|gust/i.test(desc))return {outfit:chilly?'winter':'wind',scene:'wind',
+    lines:['Hold onto your hat, eh?',chilly?cold:'There goes my scarf!',moose?'Even my antlers are whistling!':'I’m flying in place!']};
+  const now=Date.now();
+  const {sunrise,sunset}=sunTimes(new Date(calendar(now,t.zone)+'T12:00Z'),t.lat,t.lon);
+  const scene=/cloud|overcast|fog|haze|mist/i.test(desc)?'cloud':!/clear|fair|sunn/i.test(desc)?'calm':now>=sunrise&&now<sunset?'sun':'moon';
+  if(chilly)return {outfit:'winter',scene,lines:[cold,moose?'My antlers need mittens!':'Brrr! Where’s my other sock?',moose?'Hot pasty, anyone?':'Time for hot cocoa, eh?']};
+  if(o.temp<=62)return {outfit:'wind',scene,lines:['Flannel weather, eh?',moose?'Plaid goes with antlers.':'Even my feathers need layers!',moose?'Where’s my thermos?':'I packed an extra scarf!']};
+  return {outfit:'summer',scene,lines:[moose?'A fine time to be a Yooper!':'Life is good Up North!',moose?'How do you like my shades?':'Fancy feathers, eh?',moose?'Who’s up for ice cream?':'I call dibs on the lake!']};
+}
+function weatherBuddy(o,t){
+  const {outfit,scene,lines}=buddyLook(o,t);
+  const animal=r.up?'moose':'goose';
+  const clothes={rain:'in a raincoat with an umbrella',winter:'in a winter coat and hat',wind:'in flannel and a scarf',summer:'in sunglasses'};
+  const action='Tap the '+animal+' for another saying';
+  const quotes=lines.map((line,i)=>`<span aria-hidden="${i!==0}">“${e(line)}”</span>`).join('');
+  return `<button class="buddy" type="button" disabled aria-label="${action}" aria-describedby="buddy-line buddy-look" title="${action}">
+    <span class="speech"><span id="buddy-line" aria-live="polite" aria-atomic="true">${quotes}</span>${icon('repeat')}</span>
+    <span class="scene ${scene}"><img id="buddy-look" alt="${r.up?'Moose':'Goose'} ${clothes[outfit]}" src="/${r.up?'yooper-buddy/moose':'goose-buddy/goose'}-${outfit}.webp"></span>
+  </button>`;
+}
 function today(d,t){
   const b=d.bridge,o=d.observation,items=d.alerts?.items,road=roadState(d,t);
-  const outfit=o?(/rain|drizzle/i.test(o.desc)?'rain':o.temp<=45?'winter':o.wind>=18||o.temp<=62?'wind':'summer'):(+calendar().slice(5,7)<4||+calendar().slice(5,7)>10?'winter':'summer');
   const stampNow=stamp(Date.now(),t.zone);
   const focus=sortedCams(t).filter(c=>!c.url.includes('mackinacbridge.org')).slice(0,2).concat(r.bridge[2]);
   const label=items?.length?items[0].event+(items.length>1?' + '+(items.length-1)+' more':''):items?'No active regional alerts':'Check NWS alerts';
@@ -134,7 +165,7 @@ function today(d,t){
   const wx=tomorrow(d.forecast,t);
   const snap={day:calendar(Date.now(),t.zone),bridge:b?.mba_status||null,alerts:items?.map(x=>x.event+' · '+(x.area||'Regional alert')),roads:road.jobs?.map(x=>x.route+' · '+(x.county||'')+' '+(x.blocked?'closure':x.group)+' · '+x.description.slice(0,110))};
   return `<div class="overview"><div class="left">
-  <section class="brief"><div><span class="eyebrow">Today in ${e(t.name)}</span><h1>${e(headline(d,t))}</h1><small>Checked ${stampNow}</small></div><img alt="" src="/${r.up?'yooper-buddy/moose':'goose-buddy/goose'}-${outfit}.webp"></section>
+  <section class="brief"><div><span class="eyebrow">Today in ${e(t.name)}</span><h1>${e(headline(d,t))}</h1><small>Checked ${stampNow}</small></div>${weatherBuddy(o,t)}</section>
   <section id="conditions" class="rows" aria-label="Travel conditions">
   ${row('bridge','Bridge',bridgeLine(b),b?'Mackinac · '+clock(b.at):'Status unconfirmed','/bridge.html',b?.level||'check')}
   ${row('roads','Roads',road.label,road.explain+(d.roads?' · '+clock(d.roads.at):''),'/roads.html',road.level)}

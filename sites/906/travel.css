@@ -50,10 +50,52 @@ body .topbar>div{justify-content:space-between;gap:12px;height:72px}
 .overview>* , .pair>*{min-width:0}
 .left,.right{display:flex;flex-direction:column;gap:14px}
 .brief,.rows,.season,.media,.travel .card,.notify,.shortcuts,#changes{border-radius:18px;border:1px solid var(--rule);background:var(--panel);box-shadow:0 2px 3px #112e4504}
-.brief{display:flex;align-items:center;justify-content:space-between;padding:19px 12px 19px 22px;position:relative;overflow:hidden;min-height:146px;background:linear-gradient(111deg,var(--mist) 45%,var(--sky));border:0}
-.brief>div{max-width:76%;position:relative;z-index:1}
+.brief{--stage:min(36%,194px);padding:17px 24px 14px 18px;position:relative;overflow:hidden;min-height:146px;background:linear-gradient(111deg,var(--mist) 45%,var(--sky));border:0}
+.brief>div,.travel button.buddy{width:calc(100% - var(--stage))}
 .brief h1{font-size:clamp(23px,2.15vw,30px);margin:6px 0;color:var(--dark);line-height:1.14}
-.brief img{position:absolute;right:0;bottom:-3%;width:28%;height:98%;object-fit:contain;object-position:center bottom}
+/* One control for the speech bubble and the character, clear of the travel headline. */
+.travel button.buddy{display:flex;align-items:center;justify-content:flex-end;background:none;border:0;padding:0;margin:10px 0 0;text-align:left;text-decoration:none}
+.travel button.buddy:disabled{cursor:default}
+.travel button.buddy:focus-visible{outline:none}
+.buddy:focus-visible .speech{outline:3px solid var(--accent);outline-offset:2px}
+/* Reserve space for every saying so the rows below never jump when tapped. */
+#buddy-line{display:grid;text-align:center;align-items:center}
+#buddy-line span{grid-area:1/1}
+#buddy-line [aria-hidden="true"]{visibility:hidden}
+.buddy:disabled svg{display:none}
+.speech{position:relative;display:flex;align-items:center;gap:9px;color:var(--dark);background:var(--panel);box-shadow:0 2px 6px #05294514;border-radius:16px;padding:9px 12px;font:650 15px/1.24 var(--family);text-wrap:balance}
+.speech::after{content:"";position:absolute;right:-10px;top:40%;border:7px solid transparent;border-left:12px solid var(--panel);border-right:0;transform:skewY(-18deg)}
+.speech svg{width:16px;height:16px;color:var(--accent)}
+.buddy:enabled:hover .speech{color:var(--accent);box-shadow:0 3px 9px #0529452b}
+.buddy:active .speech{transform:translateY(1px)}
+.scene{position:absolute;inset:0 0 0 auto;width:var(--stage);overflow:hidden;pointer-events:auto}
+.scene img{position:absolute;z-index:1;width:100%;height:98%;right:0;bottom:0;object-fit:contain;object-position:center bottom;transform-origin:50% 100%}
+[data-region="up"] .scene img{bottom:-3%}
+[data-region="up"] .scene.rain img{bottom:-6%}
+[data-region="nlp"] .scene img{width:116%;right:-8%;height:93%}
+.scene::before,.scene::after{content:"";position:absolute;pointer-events:none}
+.scene.sun::before,.scene.moon::before{width:32px;height:32px;right:16%;top:10%;border-radius:50%;background:#ffcd55;box-shadow:0 0 0 6px #ffdb6e55,0 0 0 14px #ffe89433}
+.scene.moon::before{background:none;box-shadow:-9px 4px #fff8d9;transform:rotate(-26deg)}
+.scene.cloud::before{height:16px;width:62px;background:white;border-radius:12px;right:10%;top:17%;box-shadow:0 4px #aecde433}
+.scene.cloud::after{height:26px;width:26px;border-radius:50%;right:calc(10% + 10px);top:calc(17% - 18px);background:white;box-shadow:-17px 4px 0 -2px white}
+.scene:is(.rain,.snow,.wind)::before,.scene:is(.snow,.rain)::after{inset:-96px -96px 0 0;background-size:96px 96px}
+.scene.rain::before,.scene.rain::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96'%3E%3Cpath d='M11 10l-3 9m30 13-4 12m27-40-3 9m28 11-3 9M19 61l-4 12m37-15-3 9m27-15-4 12M40 80l-2 6m56-9-3 9' stroke='%23448fc9' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E")}
+.scene.snow::before,.scene.snow::after{background-image:radial-gradient(circle at 10% 12%,white 3px,transparent 3.6px),radial-gradient(circle at 48% 36%,white 2.5px,transparent 3px),radial-gradient(circle at 76% 16%,white 2px,transparent 3px),radial-gradient(circle at 23% 68%,white 2px,transparent 3px),radial-gradient(circle at 83% 74%,white 3px,transparent 4px)}
+.scene:is(.snow,.rain)::after{z-index:2;background-position:19px 43px;opacity:.55;mask-image:linear-gradient(to right,black,transparent 31%,transparent 70%,black)}
+.scene.wind::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96'%3E%3Cpath d='M12 23h46a7 7 0 1 0-7-7M27 31h49M53 40h12a6 6 0 1 1-6 6M4 77h37m12-5h26' stroke='white' stroke-width='3' stroke-linecap='round' fill='none'/%3E%3C/svg%3E");opacity:.8}
+/* Leave the weather visible when motion stops, including with reduced motion. */
+@media(prefers-reduced-motion:no-preference){
+ .scene.snow::before{animation:flakes 2.4s linear 2 both}
+ .scene.snow::after{animation:flakes 4.8s linear both}
+ .scene.rain::before{animation:drops .6s linear 8 both}
+ .scene.rain::after{animation:drops .8s linear 6 both}
+ .scene.wind::before{animation:gust 1.6s linear 3 both}
+ .scene img{animation:nod 1.6s ease-in-out 3 both}
+}
+@keyframes flakes{50%{transform:translate(-9px,48px)}100%{transform:translateY(96px)}}
+@keyframes drops{from{transform:skewX(-16deg)}to{transform:skewX(-16deg) translateY(96px)}}
+@keyframes gust{from{transform:translateX(-96px)}to{transform:translateX(0)}}
+@keyframes nod{50%{transform:rotate(1.5deg) translateY(-2px)}}
 .rows{overflow:hidden}
 .travel .status-row{display:grid;align-items:center;grid-template-columns:24px 74px 1fr 15px;gap:12px;color:var(--type);font-size:16px;padding:14px 18px;min-height:75px;line-height:1.34}
 .status-row+ .status-row{border-top:1px solid var(--rule)}
@@ -134,8 +176,6 @@ body .topbar>div{justify-content:space-between;gap:12px;height:72px}
  .overview,.pair{display:block}.right{margin-top:14px}
  .travel main,.travel footer,.topbar>div{padding-inline:16px;max-width:680px}
  .travel main{margin-top:14px}
- .brief{min-height:122px}
- .brief img{max-width:148px}
  .radar{min-height:0;aspect-ratio:1.55}
  .shortcuts .links{grid-template-columns:1fr 1fr}
  .travel :target{scroll-margin-top:12px}
@@ -147,6 +187,9 @@ body .topbar>div{justify-content:space-between;gap:12px;height:72px}
  .travel .status-row{grid-template-columns:20px 70px 1fr 12px;gap:8px;font-size:15px;padding:12px;min-height:72px}
  .travel .status-row small{font-size:13px}.status-row>svg:first-child{width:19px}
  .brief,.media,.season,.travel .card,.notify{padding:15px}
+ .brief{padding:13px 20px 11px 15px}
+ .travel button.buddy{margin-top:7px;min-height:51px}
+ .speech{font-size:14px;gap:6px;padding:8px 10px}
  .brief h1{font-size:22px}.brief .eyebrow{font-size:12px}
  .left,.right{gap:11px}.shots.compact{gap:8px}.compact b{font-size:13px}
  .notify{font-size:14px;gap:8px 14px}.notify strong{flex-basis:100%;font-size:17px}

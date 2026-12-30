@@ -48,6 +48,19 @@
       }
     });
   }
+  const buddy=q('.brief .buddy');
+  if(buddy){
+    const lines=q('#buddy-line').children;
+    let index=0;
+    buddy.addEventListener('click',()=>{
+      lines[index].setAttribute('aria-hidden','true');
+      index=(index+1)%lines.length;
+      lines[index].setAttribute('aria-hidden','false');
+      // Replay the short weather animation only when requested.
+      buddy.getAnimations?.({subtree:true}).forEach(animation=>{animation.currentTime=0;animation.play()});
+    });
+    buddy.disabled=false;
+  }
   // Keep official closures above the nearest-first regional club reports.
   const reports=q('.reports'),point=select?.selectedOptions[0]?.dataset;
   if(reports&&point?.lat){
