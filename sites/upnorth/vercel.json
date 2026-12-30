@@ -67,6 +67,14 @@
     {
       "source": "/health.json",
       "destination": "/api/dashboard?view=health"
+    },
+    {
+      "source": "/hunting/otsego.html",
+      "destination": "/api/dashboard?view=county&county=otsego"
+    },
+    {
+      "source": "/hunting/grand-traverse.html",
+      "destination": "/api/dashboard?view=county&county=grand-traverse"
     }
   ]
 }

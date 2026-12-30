@@ -107,3 +107,5 @@
  .guide .topbar .identity svg{height:28px;width:28px}
 }
 @media(max-width:360px){.guide .picker>div:first-child{flex-basis:100%}.guide .picker{flex-wrap:wrap}.guide .lt-val{font-size:18px}}
+.county-links{display:flex;gap:10px;flex-wrap:wrap}
+.guide .county-links a{font-size:16px;font-weight:650;display:block;padding:11px 14px;color:var(--accent);background:var(--mist);border-radius:10px;text-decoration:underline;text-underline-offset:3px}

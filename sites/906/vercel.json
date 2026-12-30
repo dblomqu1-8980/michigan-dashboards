@@ -98,6 +98,18 @@
     {
       "source": "/health.json",
       "destination": "/api/dashboard?view=health"
+    },
+    {
+      "source": "/hunting/marquette.html",
+      "destination": "/api/dashboard?view=county&county=marquette"
+    },
+    {
+      "source": "/hunting/houghton.html",
+      "destination": "/api/dashboard?view=county&county=houghton"
+    },
+    {
+      "source": "/hunting/dickinson.html",
+      "destination": "/api/dashboard?view=county&county=dickinson"
     }
   ]
 }

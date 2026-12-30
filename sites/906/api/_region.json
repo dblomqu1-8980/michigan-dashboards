@@ -375,5 +375,10 @@
     }
   ],
   "ferries": [],
-  "beaches": []
+  "beaches": [],
+  "pilot": [
+    "Marquette",
+    "Houghton",
+    "Dickinson"
+  ]
 }

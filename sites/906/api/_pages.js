@@ -214,6 +214,7 @@ function outdoorsPage(){
   const links=[['Ski areas & Nordic trails','/ski.html'],['Snowmobile conditions','/snowmobiling.html'],['Hunting hours & rules','/hunting.html'],['Northern lights','/aurora.html'],['Fall color & cider','/fall.html'],['Boats & lakes','/boats.html']];
   if(r.up)links.push(['Waterfalls','/waterfalls.html'],['Mountain biking','/trails.html']);
   return card('Choose an activity',group(links))+
+    card('County hunting hours',group(r.pilot.map(name=>[name+' County','/hunting/'+slug(name)+'.html'])))+
     card('Trail closures and reroutes',`<p id="trails-badge">Checking DNR notices…</p><div id="trails-body">${a('https://www.michigan.gov/dnr/about/newsroom/closures','Check DNR closures →')}</div>`,'trails')+
     card('Bring conditions to your visitors',group([['See the widgets','https://widgets.906dashboard.com/demo.html'],['Inquire about widgets','/plan.html#widgets'],['Suggest an event','/plan.html#events']]));
 }
@@ -235,10 +236,41 @@ function feeds(d,t){
 function sourcesPage(d,t){
   return `<p>Checked ${stamp(Date.now())} for ${e(t.name)}. Times below show source readings or forecast updates when available. Conditions can change before the next check.</p>${card('Travel feeds',feeds(d,t).map(s=>`<div class="reading">${a(s.url,s.name+' →')} <b class="${s.ok?'good':'warn'}">${s.ok?'Available':'Check source'}</b><small>${s.at?stamp(s.at)+' · ':''}${e(s.help)}</small></div>`).join(''))}
   ${card('Other reports',`<div id="report-status"><p>${a('/outdoors.html','DNR notices and operator reports →')}</p></div><p>We separate dated resort and club bulletins from automatic readings. Missing notices do not establish a reopening.</p><p>Camera timestamps come from each provider. We hide winter buoy gaps and omit stale readings. See ${a('/boats.html','lake gauges')} and ${a('/cameras.html','camera sources')}.</p>
-  <p>Estimated hunting hours are calculated on your device. The DNR publishes official times. Seasonal guides also use Open-Meteo estimates and NOAA forecasts.</p>`)}
+  <p>Hunting estimates use local sunrise and sunset calculations for the county seat. The DNR publishes official times. Seasonal guides also use Open-Meteo estimates and NOAA forecasts.</p>`)}
   ${card('Report a problem',a('mailto:dblomqu1@gmail.com?subject='+encodeURIComponent(r.name+' source issue'),'Send a correction'))}`;
 }
+const countyNotes={
+  Marquette:'Heading inland from Marquette toward Ishpeming on US-41? Compare the shoreline forecast with the airport reading near Sawyer. Snow and visibility can vary between the lake and the higher ground.',
+  Houghton:'The hours here use Houghton, south of the Portage Lake Lift Bridge. If you cross into Hancock or continue up US-41, check the cameras on both sides and confirm your hunting zone for the spot you plan to use.',
+  Dickinson:'Iron Mountain runs on Central Time. If you drive west from the Eastern Time part of the U.P. on US-2, these estimates already include the one-hour change. Check the zone for the place you will hunt.',
+  Otsego:'For a trip into the Gaylord area, compare I-75 cameras with the forecast for M-32. A clear interstate gives little information about snow depth on a forest road. Check the DNR access map for the last part of your trip.',
+  'Grand Traverse':'Traverse City is the reference point for these estimates. Heading south toward Kingsley or the Boardman River area? Check local access and weather before leaving US-31. Conditions along Grand Traverse Bay can differ from those inland.'
+};
+function countyPage(c){
+  const zone=c.ct?'America/Chicago':ET;
+  const day=new Date(calendar(Date.now(),zone)+'T12:00Z');
+  const key=Object.keys(r.towns).find(k=>r.towns[k].county===c.name);
+  const detail='/hunting.html?county='+encodeURIComponent(c.name);
+  const times=[0,1].map(i=>{
+    const date=new Date(+day+i*24*HOUR);
+    const {sunrise,sunset}=sunTimes(date,c.lat,c.lon);
+    const label=(i?'Tomorrow':'Today')+' · '+date.toLocaleDateString('en-US',{timeZone:zone,weekday:'short',month:'short',day:'numeric'});
+    return card(label,`<p class="sun-span"><strong>${clock(+sunrise-HOUR/2,zone)}</strong> to <strong>${clock(+sunset+HOUR/2,zone)}</strong></p><small>Sunrise ${clock(sunrise,zone)} · Sunset ${clock(sunset,zone)}</small>`);
+  }).join('');
+  const table='https://www.michigan.gov/dnr/managing-resources/laws/regulations/deer';
+  const rules='https://www.michigan.gov/dnr/managing-resources/laws/regulations';
+  const bulletin='https://content.govdelivery.com/accounts/MIDNR/bulletins/433ed2c';
+  return `<div class="intro"><span class="eyebrow">${e(c.seat)} · ${c.ct?'Central':'Eastern'} Time</span>
+    <h1>${e(c.name)} County hunting hours</h1>
+    <p>General estimates at ${e(c.seat)}, Michigan, from 30 minutes before sunrise to 30 minutes after sunset. Check your season, species and zone before hunting.</p></div>
+    <div class="pair">${times}</div>
+    ${card('Confirm legal hours',`<p>The DNR corrected its 2026 tables on December 1. These local calculations may differ from the official times and do not establish an open season.</p><p>${a(bulletin,'Read the correction →')}</p>${group([['DNR deer hours & zone map',table],['Rules by species',rules],['Compare species',detail+'#species']])}`)}
+    ${card('Planning around '+c.seat,`<p>${e(countyNotes[c.name])}</p>${group([['Local forecast','/weather.html?town='+key],['Road reports','/roads.html?town='+key],['Nearby cameras','/cameras.html?town='+key],['Access & public land',detail+'#access']])}`)}
+    ${card('More hunting resources',group([['Choose a county',detail],['Hunting seasons',detail+'#seasons'],['Harvest map',detail+'#season-so-far'],['Find hunting land','https://www.michigan.gov/dnr/things-to-do/hunting/where']]))}`;
+}
+
 function render(view,key,d,county){
+  if(county)key=Object.keys(r.towns).find(k=>r.towns[k].county===county.name)||key;
   const t=r.towns[key];
   const part={today,bridge:bridgePage,roads:roadsPage,weather:weatherPage,cameras:()=>cameraPage(t),boats:boatsPage,plan:planPage,outdoors:outdoorsPage,sources:sourcesPage};
   const title=county?county.name+' County Hunting Hours | '+r.name:titles[view];
@@ -258,7 +290,7 @@ function render(view,key,d,county){
   <script defer src="/_vercel/insights/script.js"></script><script defer src="/ga4.js"></script>
   ${view==='outdoors'?'<script defer src="/trail-notices.js"></script>':''}
   </head><body class="travel" data-view="${view}" data-key="${key}" data-rendered="${Date.now()}">
-  ${header(view,key)}<main id="main">${view==='today'||county?'':`<div class="intro"><span class="eyebrow">${r.up?'Upper Peninsula':'Northern Michigan'}</span><h1>${e(title.split(' | ')[0])}</h1></div>`}
+  ${header(county?"outdoors":view,key)}<main id="main">${view==='today'||county?'':`<div class="intro"><span class="eyebrow">${r.up?'Upper Peninsula':'Northern Michigan'}</span><h1>${e(title.split(' | ')[0])}</h1></div>`}
   ${content}</main>${footer}<dialog id="zoom"><form method="dialog"><button autofocus>Close</button></form><img alt=""><p></p><a target="_blank" rel="noopener">Open source image →</a></dialog></body></html>`;
 }
 const slug=name=>name.toLowerCase().replaceAll(' ','-');

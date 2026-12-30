@@ -54,3 +54,45 @@ for(const name of ['906','upnorth']){
   assert.equal(pages.sortedCams(town).length,r.up?13:51);
  });
 }
+
+const fs=require('node:fs');
+for(const name of ['906','upnorth']){
+ const root=path.join(__dirname,'../sites',name);
+ const {region:r}=require(root+'/api/_feeds'),pages=require(root+'/api/_pages');
+ const file=p=>fs.readFileSync(path.join(root,p),'utf8');
+ test(name+' links only the county pilot, with locally calculated times, no dependence on weather and explicit DNR links',async()=>{
+   const rewrites=JSON.parse(file('vercel.json')).rewrites;
+   assert.equal(r.pilot.length,r.up?3:2);
+   for(const county of r.pilot){
+     const c=r.countyPoints.find(c=>c.name===county);
+     const slug=pages.slug(county),url='/hunting/'+slug+'.html';
+     assert.equal(rewrites.find(x=>x.source===url).destination,'/api/dashboard?view=county&county='+slug);
+     for(const text of [file('sitemap.xml'),file('hunting.html'),pages.render('outdoors',r.defaultTown,{})])assert.ok(text.includes(url));
+     const html=pages.render('county',r.defaultTown,{},c);
+     assert.ok(html.includes('<link rel="canonical" href="https://'+r.domain+url+'">'));
+     assert.ok(html.includes('<h1>'+county+' County hunting hours</h1>'));
+     assert.match(html,c.ct?/AM C[SD]T/:/AM E[SD]T/);
+     assert.equal((html.match(/class="sun-span"/g)||[]).length,2);
+     assert.match(html,/Confirm legal hours/);assert.match(html,/433ed2c/);
+     assert.doesNotMatch(html,/undefined|NaN|Invalid Date|season is open/i);
+     assert.ok(html.includes('county='+encodeURIComponent(county)+'#access'));
+   }
+   const res={status(code){this.code=code;return this},send(data){this.data=data;return this}};
+   await require(root+'/api/dashboard')({query:{view:'county',county:'missing'}},res);
+   assert.equal(res.code,404);
+ });
+ test(name+' guide navigation, disclosure sections and official signup destinations',()=>{
+   for (const guide of ['hunting','aurora','snowmobiling','fall','ski','privacy']){
+    const src=file(guide+'.html');
+    assert.ok(src.includes(pages.header('outdoors',r.defaultTown)));
+    assert.match(src,/\/guides\.css/);
+   }
+   const hunt=file('hunting.html');
+   assert.ok(hunt.indexOf('id="lt-open"')<hunt.indexOf('<details class="hunt-fold"'));
+   assert.ok((hunt.match(/<details class="hunt-fold"/g)||[]).length>=10);
+   assert.match(hunt,/433ed2c/);
+   assert.match(hunt,/\/sun.js/);
+   const home=pages.render('today',r.defaultTown,{});
+   for(const url of ['/bridge.html#alerts','/aurora.html#alerts','https://www.weather.gov/subscribe/'])assert.ok(home.includes(url));
+ });
+}
