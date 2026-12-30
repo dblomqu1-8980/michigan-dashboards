@@ -51,11 +51,26 @@
   const buddy=q('.brief .buddy');
   if(buddy){
     const lines=q('#buddy-line').children;
+    const production=view==='today'&&url.hostname.replace(/^www\./,'')===(up?'906dashboard.com':'upnorthdashboard.com');
+    // The site's GA4 tag loads after this deferred script. Preserve early taps
+    // without delaying the saying or requesting any additional scripts.
+    const ready=new Promise(resolve=>{
+      if(document.readyState==='complete')resolve();
+      else document.addEventListener('DOMContentLoaded',resolve,{once:true});
+    });
+    function recordTap(event){
+      if(!production||!event.isTrusted)return;
+      const method=event.target.closest('.scene')?'character':event.target.closest('.speech')?'speech_bubble':'button';
+      ready.then(()=>{
+        try{window.gtag?.('event','mascot_tap',{content_type:up?'moose':'goose',method})}catch{}
+      });
+    }
     let index=0;
-    buddy.addEventListener('click',()=>{
+    buddy.addEventListener('click',event=>{
       lines[index].setAttribute('aria-hidden','true');
       index=(index+1)%lines.length;
       lines[index].setAttribute('aria-hidden','false');
+      recordTap(event);
       // Replay the short weather animation only when requested.
       buddy.getAnimations?.({subtree:true}).forEach(animation=>{animation.currentTime=0;animation.play()});
     });
