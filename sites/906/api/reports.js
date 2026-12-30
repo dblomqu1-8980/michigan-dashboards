@@ -178,10 +178,10 @@ function parse(id,html,now=Date.now()){
     if(runs.length)return {date,runs:runs.slice(0,24)};
   }
   if(id==='brule'){
-    const report=t.match(/UPDATE:\s*((?:[A-Za-z]+ \d{1,2}(?:\s*[&–-]\s*\d{1,2})?, 20\d\d).{0,1500})/i)?.[1];
+    const report=t.match(/UPDATE:\s*((?:[A-Za-z]+ \d{1,2}(?:,\s*\d{1,2}){0,5}(?:,?\s*[&–-]\s*\d{1,2})?, 20\d\d).{0,1500})/i)?.[1];
     if(!report)return;
     // A combined holiday bulletin is dated by its first day, not the later day.
-    const dated=report.match(/^([A-Za-z]+ \d{1,2})(?:\s*[&–-]\s*(\d{1,2}))?, (20\d\d)/i);
+    const dated=report.match(/^([A-Za-z]+ \d{1,2})(?:,\s*\d{1,2}){0,5}(?:,?\s*[&–-]\s*(\d{1,2}))?, (20\d\d)/i);
     if(!dated)return;
     const date=dateFrom(dated[1]+', '+dated[3],zone,now);
     if(!date)return;

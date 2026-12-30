@@ -869,5 +869,62 @@
   "pilot": [
     "Otsego",
     "Grand Traverse"
+  ],
+  "skiAreas": [
+    {
+      "id": "boyne",
+      "lat": 45.1636,
+      "lon": -84.9308
+    },
+    {
+      "id": "highlands",
+      "lat": 45.4767,
+      "lon": -84.9297
+    },
+    {
+      "id": "nubs",
+      "lat": 45.4831,
+      "lon": -84.9111
+    },
+    {
+      "id": "crystal",
+      "lat": 44.5197,
+      "lon": -85.9822
+    },
+    {
+      "id": "shanty",
+      "lat": 44.9092,
+      "lon": -85.1936
+    },
+    {
+      "id": "caberfae",
+      "lat": 44.2589,
+      "lon": -85.7392
+    },
+    {
+      "id": "otsego",
+      "lat": 45.0439,
+      "lon": -84.6606
+    },
+    {
+      "id": "treetops",
+      "lat": 45.0733,
+      "lon": -84.5828
+    },
+    {
+      "id": "hanson",
+      "lat": 44.6489,
+      "lon": -84.7481
+    },
+    {
+      "id": "mcsauba",
+      "lat": 45.3253,
+      "lon": -85.2597
+    },
+    {
+      "id": "snowsnake",
+      "lat": 43.9591,
+      "lon": -84.7809
+    }
   ]
 }

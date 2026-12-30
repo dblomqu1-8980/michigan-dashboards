@@ -904,8 +904,15 @@
 
   // ---------- boot ----------
   function refresh(){
+    let checked=el('outlook-time');
+    if(!checked){
+      checked=document.createElement('small');
+      checked.id='outlook-time';
+      el('verdict-why').parentElement.after(checked);
+    }
     return Promise.all([loadCurrentKp(), loadForecast(), loadClouds()])
       .then(function(vals){
+        checked.textContent='Forecast checked '+new Date().toLocaleString('en-US',{timeZone:ZONE,month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'});
         applyOutlook({
           nowKp:  vals[0],
           peakKp: vals[1].peak,

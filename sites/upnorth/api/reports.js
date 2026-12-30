@@ -19,7 +19,7 @@ const sources={
     "forbush": "https://www.nordicskiracer.com/trail-reports.php",
     "hanson": "https://hansonhills.org/",
     "treetops": "https://www.treetops.com/live/",
-    "mcsauba": "https://charlevoixmi.gov/331/Mt-McSauba",
+    "mcsauba": "https://www.charlevoixmi.gov/331/Mt-McSauba",
     "xchq": "https://www.crosscountryski.com/"
 },
   sled:{

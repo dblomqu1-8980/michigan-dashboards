@@ -109,3 +109,32 @@
 @media(max-width:360px){.guide .picker>div:first-child{flex-basis:100%}.guide .picker{flex-wrap:wrap}.guide .lt-val{font-size:18px}}
 .county-links{display:flex;gap:10px;flex-wrap:wrap}
 .guide .county-links a{font-size:16px;font-weight:650;display:block;padding:11px 14px;color:var(--accent);background:var(--mist);border-radius:10px;text-decoration:underline;text-underline-offset:3px}
+
+/* Keep the selected ski report within the first phone screen. */
+.guide[data-guide="ski"] .hero{min-height:0;padding:26px 16px}
+.guide[data-guide="ski"] .hero-eyebrow{margin-bottom:8px;letter-spacing:.09em}
+.guide[data-guide="ski"] .hero-title{font-size:clamp(23px,3vw,32px);margin:0}
+.guide[data-guide="ski"] .hero-subtitle{margin:10px auto 0}
+.guide[data-guide="ski"] .hero-meta{display:none}
+.guide[data-guide="ski"] .picker-note{font-size:14px;line-height:1.4}
+.guide[data-guide="ski"] .picker select{width:100%}
+.guide[data-guide="ski"] :is(.winter-note,.winter-note small,.winter-panel small,.area-desc,.area-town,.area-link,.area-chip){font-size:14px}
+.guide #outlook-time{display:block;font-size:14px;margin-top:8px;color:var(--muted)}
+@media(max-width:700px){
+ .guide[data-guide="ski"] .hero{padding:17px 14px}
+ .guide[data-guide="ski"] .hero-subtitle{display:none}
+ .guide[data-guide="ski"] .wrap{padding:14px 12px}
+ .guide[data-guide="ski"] .picker{display:grid;grid-template-columns:minmax(0,1fr);padding:10px 12px}
+ .guide[data-guide="ski"] .picker-note{min-width:0}
+}
+@media(prefers-color-scheme:light){
+ .guide[data-guide="ski"]{--frost:var(--accent)}
+ .guide[data-guide="ski"] :is(.winter-panel,.winter-tile,.winter-note){background:var(--panel);color:var(--type);border-color:var(--rule);--muted:var(--dim);--text:var(--type)}
+ .guide[data-guide="ski"] .winter-panel{border-left-color:var(--accent)}
+ .guide[data-guide="ski"] :is(.winter-note,.winter-tile,.winter-panel) :is(a,b){color:var(--accent)}
+ .guide[data-guide="ski"] :is(.winter-note,.winter-tile,.winter-panel) strong{color:var(--ok)}
+ .guide[data-guide="ski"] :is(.winter-panel small,.winter-note small,.area-desc,.picker-note b,.type-chip,.winter-tile small){color:var(--dim)}
+ .guide[data-guide="ski"] .winter-alert{background:var(--gold-bg);color:var(--gold)}
+ .guide[data-guide="ski"] .winter-alert.is-closed{background:var(--rose-bg);color:var(--rose)}
+ .guide[data-guide="ski"] .winter-alert :is(b,strong){color:inherit}
+}

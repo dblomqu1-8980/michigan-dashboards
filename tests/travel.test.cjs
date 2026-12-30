@@ -96,3 +96,31 @@ for(const name of ['906','upnorth']){
    for(const url of ['/bridge.html#alerts','/aurora.html#alerts','https://www.weather.gov/subscribe/'])assert.ok(home.includes(url));
  });
 }
+
+test('long projects outside the selected area stay on the Roads row while local risk leads',()=>{
+ const p=require('../sites/upnorth/api/_pages'),r=require('../sites/upnorth/api/_region.json');
+ const emmet={route:'M-119',lat:45.62,lon:-85.07,description:'Long-term detour',county:'Emmet',blocked:true,group:'Road work'};
+ const data={bridge:{level:'clear'},roads:{items:[emmet]},observation:{desc:'Snow'},alerts:{items:[]}};
+ assert.match(p.roadState(data,r.towns.alpena).label,/M-119 closure/);
+ assert.match(p.headline(data,r.towns.alpena),/Use caution near Alpena/);
+ assert.match(p.headline(data,r.towns.petoskey),/M-119 closure in Emmet County/);
+ data.alerts.items=[{severe:true,event:'Winter Storm Warning',local:true}];
+ assert.equal(p.headline(data,r.towns.alpena),'Winter Storm Warning for Alpena County');
+ data.bridge={level:'danger',mba_status:'Closed'};
+ assert.equal(p.headline(data,r.towns.petoskey),'Mackinac Bridge · Closed');
+});
+test('Ski Brule multi-day holiday report preserves first date and actual board totals',()=>{
+ const {parse}=require('../sites/906/api/reports');
+ const text='UPDATE: December 28, 29 &amp; 30, 2026 | Trail Report · 12 of 17 Open Lift Report · 8 of 11 Open';
+ const r=parse('brule',text,Date.parse('2026-12-30T18:00Z'));
+ assert.equal(r.date,'2026-12-28');
+ assert.equal(r.boardDate,'2026-12-30');
+ assert.match(r.headline,/12 of 17/);
+ assert.match(r.liftHeadline,/8 of 11/);
+ assert.equal(parse('brule',text,Date.parse('2026-12-27T18:00Z')),undefined);
+});
+test('unusable alert messages never get presented as a clear report',()=>{
+ const api=require('../sites/906/api/_feeds'),town=api.region.towns.marquette;
+ const row={properties:{event:'Storm',expires:'unknown',status:'Actual'}};
+ assert.equal(api.parseAlerts({data:{features:[row]}},town),null);
+});

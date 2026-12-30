@@ -14,6 +14,27 @@ site root, not because a blocklist remembers to exclude them.
 
 ---
 
+## Travel dashboard releases
+
+The repository contains a shared renderer and two deployable copies. Edit the files in `shared/` for travel pages, source handling, navigation and guide styles. Town, station, camera, route, ski area and county configuration is in `sites/<site>/api/_region.json`. Each site keeps its existing regional reports and editorial updates. The homepage is rendered by `api/dashboard.js`. Its URL and the individual travel pages are mapped in each project’s `vercel.json`.
+
+Run these commands from the repository root after changing shared files, regional configuration, the widget solar calculation or the aurora time helpers.
+
+```sh
+node tools/sync-sites.cjs
+node tools/sync-sites.cjs --check
+node --test tests/*.test.cjs
+```
+
+Commit the shared changes and generated copies together. The sync command updates only the marked navigation block in each standalone guide. Keep the existing ski and snowmobile bulletin workflow. Check a preview for each project before promoting the same revision to main.
+
+- Verify `/health.json` on each host. Read each feed’s `ok` flag and timestamp. A successful HTTP request alone does not mean all sources are working. Use `/sources.html` to inspect individual operator groups.
+- Verify the bridge message against the Authority. Missing or stale status must direct visitors to the source. Only the Authority sets restrictions.
+- Check the local date and time, including Dickinson County in Central Time. County pages are estimates. Update season-specific rules against the corrected Michigan DNR tables before publishing a new season.
+- When adding a county page, include local travel guidance, a route, a sitemap entry and links in the hunting guide. Check a direct visit and a link back to the selected county.
+- Test town changes on a phone in both color schemes. Check the home, roads, cameras, hunting, ski and snowmobile pages. Keep the official bridge and weather alert destinations separate from aurora subscriptions.
+
+
 ## ⚠️ Read this before touching DNS
 
 **All three domains carry live IONOS email.** As of 2026-08-22:

@@ -81,7 +81,7 @@ const countyNames=new Set(region.countyPoints.map(c=>c.name.toLowerCase()));
 if(region.up)countyNames.add('mackinac');
 function parseAlerts(reply,town){
   const feed=reply?.data;
-  if(!Array.isArray(feed?.features)||feed.features.some(x=>!x?.properties?.event||!x.properties.expires)||
+  if(!Array.isArray(feed?.features)||feed.features.some(x=>!x?.properties?.event||!Number.isFinite(Date.parse(x.properties.expires))||!x.properties.status)||
      (feed.updated&&!recent(feed.updated,30*60000)))return null;
   const items=feed.features.map(f=>f.properties).filter(p=>Date.parse(p.expires)>Date.now()&&p.status==='Actual'&&p.messageType!=='Cancel')
     .map(p=>{
@@ -128,7 +128,7 @@ function snowReports(feed,town){
 function aurora(feed){
   if(!Array.isArray(feed))return null;
   const night=tonightET().kp;
-  const levels=feed.filter(x=>{const t=Date.parse(x.time_tag+'Z');return x.observed!=='observed'&&Number.isFinite(x.kp)&&t<night.end&&t+3*HOUR>Math.max(Date.now(),+night.start)});
+  const levels=feed.filter(x=>{const t=Date.parse(x?.time_tag+'Z');return x&&x.observed!=='observed'&&Number.isFinite(x.kp)&&t<night.end&&t+3*HOUR>Math.max(Date.now(),+night.start)});
   return levels.length?Math.max(...levels.map(x=>x.kp)):null;
 }
 async function marine(){
@@ -159,13 +159,18 @@ async function load(view,town){
   }
   if(full||view==='weather')jobs.forecast=forecast(town);
   if(full||view==='roads')jobs.roads=get(MDOT+'/events?region='+region.region,120000).then(r=>roads(r?.data));
-  if(full||view==='weather')jobs.kp=get(SWPC,600000).then(r=>aurora(r?.data));
+  if(full||view==='weather')jobs.sky=get(SWPC,600000);
   if(full||view==='bridge')jobs.wind=gauge('9075080','wind');
   if((full||view==='weather')&&(month<=4||month>=11))jobs.snow=get(LSR,600000).then(r=>snowReports(r?.data,town));
   if(view==='boats')jobs.marine=marine();
   if(view==='roads')jobs.stations=Promise.all([...new Set(region.roads.flatMap(r=>r.stations))].map(current));
   const data={};
   await Promise.all(Object.keys(jobs).map(async k=>{try{data[k]=await jobs[k]}catch{data[k]=null}}));
+  if('sky' in data){
+    data.kp=aurora(data.sky?.data);
+    data.kpChecked=data.sky?.checked;
+    delete data.sky;
+  }
   return data;
 }
 module.exports={region,ET,HOUR,calendar,distance,recent,nwsWindToMph,observation,parseBridge,roads,parseAlerts,roadRisk,snowReports,aurora,load};

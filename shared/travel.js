@@ -117,39 +117,66 @@
     let history={};
     try{history=JSON.parse(pref.read(storage))||{}}catch{}
     const yesterday=new Date(Date.parse(now.day+'T12:00Z')-86400000).toISOString().slice(0,10);
-    const prev=history[yesterday],diff=[];
-    if(prev){
-      if(prev.bridge&&now.bridge&&prev.bridge!==now.bridge)diff.push('Bridge notice changed to '+now.bridge);
-      for(const k of ['roads','alerts']){
-        if(!Array.isArray(prev[k])||!Array.isArray(now[k]))continue;
-        for(const item of new Set(now[k]))if(!prev[k].includes(item))diff.push('New listing · '+item);
-        for(const item of new Set(prev[k]))if(!now[k].includes(item))diff.push('No longer listed · '+item+'. Check the source before traveling.');
+    const prev=history[yesterday],today=history[now.day]||{};
+    function compare(){
+      const diff=[];
+      if(prev){
+        if(prev.bridge&&now.bridge&&prev.bridge!==now.bridge)diff.push('Bridge notice changed to '+now.bridge);
+        for(const k of ['alerts','roads','trails']){
+          if(!Array.isArray(prev[k])||!Array.isArray(now[k]))continue;
+          for(const item of new Set(now[k]))if(!prev[k].includes(item))diff.push('New listing · '+item);
+          for(const item of new Set(prev[k]))if(!now[k].includes(item)){
+            diff.push('No longer listed · '+item+(k==='trails'?'. Check the DNR map and local signs before using the trail.':'. Check the source before traveling.'));
+          }
+        }
       }
       if(diff.length){
         changes.hidden=false;
         const title=document.createElement('strong');title.textContent='Changes since your visit yesterday';
-        changes.append(title);
+        changes.replaceChildren(title);
         for(const line of diff.slice(0,5)){const p=document.createElement('p');p.textContent=line;changes.append(p)}
+        if(diff.length>5){
+          const more=document.createElement('details'),summary=document.createElement('summary');
+          summary.textContent='See '+(diff.length-5)+' more changes';more.append(summary);
+          for(const line of diff.slice(5)){const p=document.createElement('p');p.textContent=line;more.append(p)}
+          changes.append(more);
+        }
       }
+      // Only compare complete snapshots. Retain good readings across temporary gaps.
+      for(const k of ['bridge','roads','alerts','trails'])if(now[k]!=null)today[k]=now[k];
+      pref.write(storage,JSON.stringify({[yesterday]:prev,[now.day]:today}));
     }
-    for(const k of ['bridge','roads','alerts'])if(now[k]==null)now[k]=history[now.day]?.[k];
-    pref.write(storage,JSON.stringify({[yesterday]:prev,[now.day]:now}));
+    compare();
+    report('trails').then(({reports,checked})=>{
+      const age=Date.now()-Date.parse(checked);
+      if(!(age>=-600000&&age<=3600000)||![reports.closures,reports.reroutes].every(Array.isArray))return;
+      const names=reports.closures.concat(reports.reroutes)
+        .filter(n=>n.county===point?.county&&n.status!=='caution'&&n.trail&&n.use)
+        .map(n=>n.trail+' · '+n.use+' · '+n.county+' County · '+n.status);
+      now.trails=[...new Set(names)];
+      compare();
+    }).catch(()=>{});
   }
+
   async function report(group){
     const res=await fetch('/api/reports?group='+group,{signal:AbortSignal.timeout(12000)});
     if(!res.ok)throw Error();
     return res.json();
   }
+  const labels={marquette:'Marquette Mountain',brule:'Ski Brule',snowriver:'Snowriver',powderhorn:'Big Powderhorn',ripley:'Mont Ripley',boyne:'Boyne Mountain',crystal:'Crystal Mountain',caberfae:'Caberfae',nubs:"Nub’s Nob",shanty:'Shanty Creek',snowsnake:'Snow Snake',hanson:'Hanson Hills',treetops:'Treetops',highlands:'The Highlands',mcsauba:'Mt. McSauba',forbush:'Forbush Corner',xchq:'Cross Country Ski HQ',work:'Marquette operations'};
   const winter=q('#winter-line');
   if(winter&&winter.textContent.startsWith('Check')){
-    const labels={marquette:'Marquette Mountain',brule:'Ski Brule',snowriver:'Snowriver',powderhorn:'Big Powderhorn',ripley:'Mont Ripley',boyne:'Boyne Mountain',crystal:'Crystal Mountain',caberfae:'Caberfae',nubs:"Nub’s Nob",shanty:'Shanty Creek',snowsnake:'Snow Snake',hanson:'Hanson Hills'};
     report('ski').then(({reports})=>{
-      const id=Object.keys(labels).find(id=>{
+      const id=winter.dataset.areas.split(',').find(id=>{
         const zone=['brule','snowriver','powderhorn'].includes(id)?'America/Chicago':'America/Detroit';
         const day=new Date().toLocaleDateString('en-CA',{timeZone:zone});
-        return reports[id]?.date===day&&reports[id]?.headline&&reports[id].headline.length<75;
+        return labels[id]&&!reports[id]?.undated&&(reports[id]?.boardDate||reports[id]?.date)===day&&reports[id]?.headline&&reports[id].headline.length<75;
       });
-      if(id)winter.textContent=labels[id]+' · '+reports[id].headline+' · '+new Date(reports[id].date+'T12:00Z').toLocaleDateString('en-US',{timeZone:'UTC',month:'short',day:'numeric'});
+      if(id){
+        const r=reports[id],asOf=r.boardDate||r.date;
+        const note=id==='marquette'&&/^Snowfield,/.test(r.headline)?'Trail report posted'+(r.hours?' · '+r.hours:''):r.headline;
+        winter.textContent=labels[id]+' · '+note+' · '+new Date(asOf+'T12:00Z').toLocaleDateString('en-US',{timeZone:'UTC',month:'short',day:'numeric'});
+      }
     }).catch(()=>{});
   }
   const panel=q('#report-status');
@@ -158,7 +185,13 @@
       const p=document.createElement('p');panel.append(p);p.textContent=label+' · Checking…';
       report(g).then(r=>{
         const n=Object.keys(r.reports).length,total=n+r.unavailable.length;
-        p.textContent=label+' · '+n+' of '+total+' sources returned data · '+new Date(r.checked).toLocaleString('en-US',{timeZone:'America/Detroit',timeZoneName:'short'});
+        const time=new Date(r.checked).toLocaleString('en-US',{timeZone:'America/Detroit',timeZoneName:'short'});
+        p.textContent=label+' · '+n+' of '+total+' sources returned data · '+time;
+        if(r.unavailable.length){
+          const missing=document.createElement('small');
+          missing.textContent='No automatic report from '+r.unavailable.map(id=>labels[id]||id).join(', ')+'. Use dated updates or check the source.';
+          p.append(missing);
+        }
       }).catch(()=>{p.textContent=label+' · Check source'});
     }
   }

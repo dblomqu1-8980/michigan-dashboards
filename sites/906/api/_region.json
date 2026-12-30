@@ -380,5 +380,57 @@
     "Marquette",
     "Houghton",
     "Dickinson"
+  ],
+  "skiAreas": [
+    {
+      "id": "bohemia",
+      "lat": 47.3833,
+      "lon": -88.0167
+    },
+    {
+      "id": "snowriver",
+      "lat": 46.4744,
+      "lon": -89.9548
+    },
+    {
+      "id": "powderhorn",
+      "lat": 46.4869,
+      "lon": -90.0854
+    },
+    {
+      "id": "ripley",
+      "lat": 47.1258,
+      "lon": -88.5636
+    },
+    {
+      "id": "marquette",
+      "lat": 46.5133,
+      "lon": -87.4197
+    },
+    {
+      "id": "brule",
+      "lat": 46.0155,
+      "lon": -88.6547
+    },
+    {
+      "id": "pine",
+      "lat": 45.8397,
+      "lon": -88.0956
+    },
+    {
+      "id": "porkies",
+      "lat": 46.8153,
+      "lon": -89.7392
+    },
+    {
+      "id": "norway",
+      "lat": 45.7897,
+      "lon": -87.9042
+    },
+    {
+      "id": "zion",
+      "lat": 46.4692,
+      "lon": -90.1719
+    }
   ]
 }
