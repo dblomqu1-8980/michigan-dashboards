@@ -463,3 +463,21 @@ test('Ski Brule combined holiday dates preserve planned openings and separate bo
  assert.equal(r.date,'2026-12-28');assert.equal(r.boardDate,'2026-12-29');assert.equal(r.headline,'12 of 17 trails listed open');assert.equal(r.liftHeadline,'8 of 11 lifts listed open');assert.equal(r.base,'36–60 in');assert.equal(r.making,'Whitewater, Spillway and the Rapids');assert.match(r.openingNote,/Timberdoodle was planned to open after 10 a.m. CT/);
  assert.equal(parse('brule',raw,Date.parse('2026-12-27T16:00Z')),undefined);
 });
+
+
+test('Dec 30 Nordic and downhill notes are explicitly dated, appear in cards and selected panel, and expire',async()=>{
+ const {ctx,el,run}=fake(),names=['abr','swedetown','pine','bohemia'],ids=['area-select','resort-report','winter-highlights','ski-body',...names.flatMap(id=>['card-'+id,'report-'+id])];
+ let now='2026-12-30T14:00Z';ctx.Date=class extends Date{constructor(...args){super(...(args.length?args:[now]))}};
+ ctx.document.getElementById=k=>ids.includes(k)?el(k):null;
+ for(const k of names)el('card-'+k).querySelector=()=>({textContent:k,href:'https://example.com'});
+ ctx.fetch=async()=>({ok:true,json:async()=>({checked:now,reports:{}})});
+ const sel=el('area-select');sel.value='abr';run(read('winter.js'));await new Promise(r=>setImmediate(r));
+ const card=id=>{sel.value=id;sel.change();return el('resort-report').innerHTML};
+ for(const [id,pattern] of [['abr',/Dec 29, 2026 · 7:05 p.m. CT.*Firm, fast skate deck.*limited classic tracks.*Grooming paused/],['swedetown',/Dec 29, 2026 · 11:47 p.m. ET.*Skate deck refreshed.*Pine Ridge and Mama Bear/],['pine',/Dec 29, 2026.*Hematite chair and Bunny Hill tow reported open.*Dec 29 hours were/],['bohemia',/Not yet open per Dec 27.*after Jan 3.*no confirmed date/]]){
+   assert.match(card(id),pattern);assert.match(el('report-'+id).innerHTML,pattern);
+ }
+ assert.doesNotMatch(card('pine'),/Scheduled · Dec 30/);
+ now='2026-12-31T14:00Z';
+ assert.doesNotMatch(card('abr'),/Firm, fast skate deck/);assert.doesNotMatch(card('swedetown'),/Skate deck refreshed/);assert.doesNotMatch(card('pine'),/Hematite chair/);
+ now='2027-01-04T14:00Z';assert.doesNotMatch(card('bohemia'),/regional outlook projects/);
+});

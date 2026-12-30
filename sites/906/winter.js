@@ -34,7 +34,9 @@
   let live={},checked='';
   function get(id){
     const r=live[id];
-    const snapshot=id==='ripley'&&new Date().getTime()>=Date.parse('2026-12-28T13:06:00Z')
+    const snapshot=id==='pine'&&new Date().getTime()>=Date.parse('2026-12-30T13:06:00Z')
+      ?{date:'2026-12-29',headline:'Hematite chair and Bunny Hill tow reported open',trails:'Dec 29 hours were 9 a.m.–4 p.m. CT; confirm today’s terrain and hours.'}
+      :id==='ripley'&&new Date().getTime()>=Date.parse('2026-12-28T13:06:00Z')
       ?{date:'2026-12-27',headline:'2 of 25 trails reported open',liftHeadline:'1 of 3 lifts reported open'}
       :id==='powderhorn'&&new Date().getTime()>=Date.parse('2026-12-26T13:06:00Z')
       ?{date:'2026-12-26',headline:'4 of 47 trails listed open',liftHeadline:'3 of 10 lifts listed open'}
@@ -92,6 +94,7 @@
     if(id==='zion'&&t<='2027-01-01')return 'Opening target · Jan 1, 2027 (tentative; college schedule). Tubing scheduled Jan 11. Opening unconfirmed.';
     if(id==='zion'&&t>='2027-01-02'&&t<='2027-01-07')return 'College schedule lists Jan 4 and Jan 6 closed. Confirm actual opening and hours.';
     if(id==='pine'&&t>='2026-12-24'&&t<='2026-12-26')return 'Resort-announced opening day · Dec 26 (operator site, checked Dec 24). Check the resort for open runs and lifts.';
+    if(id==='bohemia'&&t>='2026-12-30'&&t<='2027-01-03')return 'Not yet open per Dec 27 resort report. Dec 29 regional outlook projects opening after Jan 3, weather dependent; no confirmed date.';
     if(id==='bohemia'&&t>='2026-12-28'&&t<='2026-12-29')return 'Opening unconfirmed · resort reported Dec 27 that more natural snow is needed. Check the latest resort update.';
     if(id==='bohemia'&&t<='2026-12-27')return 'Opening target · Dec 29, weather permitting (U.P. Travel report, checked Dec 23). Check the resort for confirmation.';
     if(id==='powderhorn'&&t<='2026-12-26'&&get(id)?.openingTarget==='2026-12-26')return 'Opening scheduled · Dec 26 (Dec 22 groomers report). Terrain opening unconfirmed.';
@@ -121,7 +124,7 @@
       if(r.openingNote)bits.push('<span class="winter-alert">'+esc(r.openingNote)+'</span>');
       if(r.base)bits.push('<span>Resort base · '+esc(r.base)+'</span>');
       else if(board&&bulletin?.base&&age(bulletin.date,id)>=0&&age(bulletin.date,id)<=1)bits.push('<span>Resort base · '+esc(bulletin.base)+' · '+date(bulletin.date)+' report</span>');
-      if(full&&r.trails)bits.push('<span>'+esc(r.trails)+'</span>');
+      if((full||id==='pine')&&r.trails)bits.push('<span>'+esc(r.trails)+'</span>');
       if(r.making)bits.push('<span><b>Snowmaking'+(r.boardDate?' · '+date(r.date):'')+'</b> · '+esc(r.making)+'</span>');
     } else if(!closed) {
       bits.push('<small>'+(r?'Last report · '+date(r.date):'Operator information')+'</small><strong>'+(id==='bohemia'?'Natural snow only':'Check current operations')+'</strong>');
@@ -137,6 +140,8 @@
       if(id!=='bohemia'&&!r?.making&&!work&&present&&!closed&&!regionalSnow)bits.push('<span>Snowmaking details unavailable</span>');
       const verified=checked&&(board?live.work?.date===board.date:live[id]?.date===r?.date);
       if(id!=='bohemia')bits.push('<small>'+(verified?'Source checked '+checked+' · ':'')+'Confirm operations before driving. Snowmaking does not mean a run is open.</small>');
+      if(id==='bohemia'&&t>='2026-12-30'&&t<='2027-01-03')bits.push('<a href="https://www.visitkeweenaw.com/outdoors/winter-activities/snowfall-trail-conditions/">Dec 29 regional outlook →</a>');
+      if(id==='pine'&&present&&r.date==='2026-12-29')bits.push('<a href="https://www.skimichigan.com/ski-michigan-on-facebook/">Dec 29 resort bulletin (republished) →</a>');
       if((hours||notice)&&hoursLinks[id])bits.push('<a href="'+hoursLinks[id]+'">Operator schedule →</a>');
       if(regionalSnow||notice&&(['snowriver','norway'].includes(id)||id==='bohemia'&&t<'2026-12-28')||hours&&['snowriver','norway'].includes(id))bits.push('<a href="'+regional+'">U.P. Travel weekly ski report →</a>');
       bits.push('<a href="https://'+hills[id][1]+'" target="_blank" rel="noopener">Resort conditions &amp; hours →</a>');
@@ -146,6 +151,12 @@
   function nordic(id,full=false){
     const r=get(id),t=today(id);
     // Dated operator announcements are not live terrain or grooming confirmations.
+    if(id==='abr'&&new Date().getTime()>=Date.parse('2026-12-30T01:05:00Z')&&t<='2026-12-30'){
+      return '<small>Grooming report · Dec 29, 2026 · 7:05 p.m. CT</small><strong>Firm, fast skate deck · limited classic tracks on dog-friendly trails</strong><span>Grooming paused to preserve the base; confirm conditions before skiing.</span>'+(full?'<a href="https://abrtrails.com/blog/tuesday-december-29-705-pm/">Dec 29 operator update →</a>':'');
+    }
+    if(id==='swedetown'&&new Date().getTime()>=Date.parse('2026-12-30T04:47:00Z')&&t==='2026-12-30'){
+      return '<small>Club grooming report · Dec 29, 2026 · 11:47 p.m. ET</small><strong>Skate deck refreshed · thin base</strong><span>Best coverage: Valley, Cedar, Tamarack, Len’s and Tiger. Use caution on Pine Ridge and Mama Bear.</span>'+(full?'<a href="https://www.nordic-pulse.com/ski-areas/US/MI/Swedetown-Ski-Trails">Latest grooming board →</a>':'');
+    }
     if(id==='abr'&&new Date().getTime()>=Date.parse('2026-12-29T13:06:00Z')&&t==='2026-12-29'){
       return '<small>Grooming report · Dec 28, 2026 · 6:55 p.m. CT</small><strong>Previously groomed skate trails · no new grooming planned Dec 29</strong><span>Grooming paused to protect the base; classic tracks still need more snow. Confirm trail availability before skiing.</span>'+(full?'<a href="https://abrtrails.com/blog/monday-december-28-655-pm/">Dec 28 operator update →</a>':'');
     }

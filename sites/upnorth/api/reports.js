@@ -18,6 +18,8 @@ const sources={
     "shanty": "https://www.shantycreek.com/ski/conditions-cams/",
     "forbush": "https://www.nordicskiracer.com/trail-reports.php",
     "hanson": "https://hansonhills.org/",
+    "treetops": "https://www.treetops.com/live/",
+    "mcsauba": "https://charlevoixmi.gov/331/Mt-McSauba",
     "xchq": "https://www.crosscountryski.com/"
 },
   sled:{
@@ -91,6 +93,7 @@ function parse(id,html,now=Date.now()){
   if(id==='closures'||id==='reroutes')return trailNotices(html,now);
   const t=plain(html).replace(/&#0?34;|&rdquo;|&#8243;|&Prime;/gi,'"').replace(/&rsquo;/g,"'");
   const zone='America/Detroit';
+  const dateOnly=d=>new Date(d+'T12:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'});
   if(id==='harvest'){
     const m=t.match(/2026 Report Total\s+([\d,]{5,7})\s+(\d{1,2}\/\d{1,2}\/202[67])\s+(\d{1,2}:\d\d\s*[AP]M)/i);
     if(!m)return;
@@ -184,6 +187,41 @@ function parse(id,html,now=Date.now()){
     }
     if(date&&/working hard to get our downhill ski slopes ready/i.test(t))return {date,headline:'Downhill opening pending'};
   }
+  if(id==='treetops'){
+    const counts=t.match(/Slopes Open:\s*(\d{1,2})\s+Lifts Open:\s*(\d{1,2})\s+Magic Carpet Open:\s*(\d{1,2})\b/i);
+    if(!counts||+counts[1]>50||+counts[2]>15||+counts[3]>10)return;
+    const base=t.match(/(\d{1,3})(?:\s*[-–]\s*(\d{1,3}))?\s*"\s*Base depth/i);
+    const date=new Date(now).toLocaleDateString('en-CA',{timeZone:zone});
+    const result={date,undated:true,headline:counts[1]+' slopes · '+counts[2]+' lifts plus '+counts[3]+' carpet listed open'};
+    if(base&&+base[1]<=150&&(!base[2]||(+base[2]>=+base[1]&&+base[2]<=150)))result.base=base[1]+(base[2]?'–'+base[2]:'')+' in';
+    if(/Cross Country:\s*All trails are hiking currently/i.test(t))result.details='Nordic trails open for hiking, not confirmed for skiing.';
+    const hours=t.match(/Today['’]s Hours:\s*(\d{1,2}(?::\d{2})?\s*(?:am|pm))\s*[-–]\s*(\d{1,2}(?::\d{2})?\s*(?:am|pm))/i);
+    if(hours){
+      const format=h=>h.toLowerCase().replace(/\s*(am|pm)$/,(m,a)=>a==='am'?' a.m.':' p.m.');
+      result.todayHours=format(hours[1])+'–'+format(hours[2]);
+    }
+    return result;
+  }
+  if(id==='mcsauba'){
+    // A city notice without a report date is checked, not newly published.
+    if(/Mt\. McSauba is not yet open for the season/i.test(t))return {date:new Date(now).toLocaleDateString('en-CA',{timeZone:zone}),undated:true,headline:'Downhill skiing not yet open',details:'City says opening depends on weather; regular operating hours apply only when open.'};
+  }
+  if(id==='xchqNordic'){
+    const sections=[...t.matchAll(/\b(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun),\s*([A-Za-z]+ \d{1,2}, 20\d\d):/g)];
+    const month={Jan:'January',Feb:'February',Mar:'March',Apr:'April',May:'May',Jun:'June',Jul:'July',Aug:'August',Sep:'September',Oct:'October',Nov:'November',Dec:'December'};
+    for(let i=0;i<sections.length;i++){
+      const h=sections[i],date=dateFrom(h[1].replace(/^([A-Za-z]{3})\b/,m=>month[m]||m),zone,now);
+      const section=t.slice(h.index+h[0].length,sections[i+1]?.index||t.length);
+      const body=section.match(/Cross Country Ski Headquarters \(Roscommon, MI\) ((?:(?!Share!)[\s\S]){0,1200}?) - Cross Country Ski Headquarters(?=\s*(?:Share!|$))/i)?.[1];
+      if(!date||!body)continue;
+      if(/hills on the practice field will be covered by tomorrow morning/i.test(body)&&/begin making a training loop/i.test(body)&&/main trail network still has no snow.*open for nordic walking/i.test(body)){
+        const forDate=new Date(Date.parse(date+'T12:00:00Z')+86400000).toISOString().slice(0,10);
+        return {date,headline:'Machine-made practice field · main trails snow-free, open for walking',details:dateOnly(forDate)+' hills expected to have snow coverage; training loop still being prepared. Confirm actual coverage.',source:'nordic-bulletin'};
+      }
+      // Do not silently fall back to an older signed snapshot if a newer one exists.
+      return {date,headline:'New trail bulletin · check tracks and grooming',source:'nordic-bulletin'};
+    }
+  }
   if(id==='xchq'){
     const heading=t.match(/Cross Country Ski Report:\s*[a-z]+,\s*([a-z]+ \d{1,2})(?:st|nd|rd|th)?(?:,? (20\d\d))?/i);
     // The article's published timestamp corroborates a yearless heading.
@@ -223,6 +261,12 @@ function parse(id,html,now=Date.now()){
       // Stop at Share! so skier reviews or subsequent areas cannot supply facts.
       for(const m of section.matchAll(/Forbush Corner \(Frederic, MI\) ((?:(?!Share!)[\s\S]){0,700}?) - (?:MDB|Forbush Corner)(?=\s*(?:Share!|$))/gi)){
         const body=m[1];
+        if(date&&/only Linda['’]s Link and Ridge, about 1\.5k, will be available for skiing tomorrow/i.test(body)&&/snowmaking in progress/i.test(body)){
+          const forDate=new Date(Date.parse(date+'T12:00:00Z')+86400000).toISOString().slice(0,10);
+          const result={date,forDate,kind:'terrain-plan',headline:'Linda’s Link and Ridge planned · about 1.5 km',details:'Snowmaking continues; confirm available loops and grooming.'};
+          if(/Open 9 to 5 tomorrow through January 4th/i.test(body)&&forDate==='2026-12-30')result.hoursPlan={from:forDate,through:'2027-01-04',hours:'9 a.m.–5 p.m.'};
+          return result;
+        }
         if(date&&/240 Loop and Ridge will be available for skiing tomorrow, about 2\.8k\b/i.test(body)&&/Open 9 to 5/i.test(body)){
           const forDate=new Date(Date.parse(date+'T12:00:00Z')+86400000).toISOString().slice(0,10);
           return {date,forDate,kind:'terrain-plan',headline:'240 Loop and Ridge planned · about 2.8 km · 9 a.m.–5 p.m. ET',
@@ -236,7 +280,8 @@ function parse(id,html,now=Date.now()){
         if(forDate)return {date,forDate,headline:'About half the trail system closed for snowmaking · 9 a.m.–5 p.m. ET',details:'Ask at the shop which trails are open. Grooming and available distance may change.'};
       }
       const body=section.match(/Forbush Corner \(Frederic, MI\) ([\s\S]*?) - Forbush Corner(?: Share!)?/i)?.[1];
-      if(!date||!body)continue;
+      if(!date)continue;
+      if(!body){if(/Forbush Corner \(Frederic, MI\) (?:(?!Share!)[\s\S]){0,700}? - MDB(?=\s*(?:Share!|$))/i.test(section))return {date,headline:'New trail bulletin · check current conditions'};continue;}
       if(/2k man-made snow loop is in good shape/i.test(body)&&/Open 9 to 5/i.test(body))return {date,headline:'2 km machine-made loop skiable · 9 a.m.–5 p.m. ET',details:[/another 1\.3k to our skiable terrain soon/i.test(body)?'Additional 1.3 km on Ridge being prepared.':null,/Watch for ice under un-groomed snow/i.test(body)?'Watch for ice under ungroomed snow.':null].filter(Boolean).join(' ')||undefined};
       return {date,headline:'New trail bulletin · check current conditions'};
     }
@@ -274,11 +319,13 @@ async function handler(req,res){
   const group=req.query.group;
   if(typeof group!=='string'||!Object.hasOwn(sources,group))return res.status(400).json({error:'Unknown report group'});
   const reports={},unavailable=[];
+  let supplementalXchq;
   await Promise.all(Object.entries(sources[group]).map(async ([id,url])=>{
     try {
       const r=await fetch(url,{signal:AbortSignal.timeout(7000),headers:{'User-Agent':'UpNorthDashboard/1.0 (+https://upnorthdashboard.com)'}});
       if(!r.ok)throw Error();
       let html=await r.text();
+      if(id==='forbush')supplementalXchq=parse('xchqNordic',html);
       if(id==='xchq'){
         const link=html.match(/href=["'](https:\/\/www\.crosscountryski\.com\/cross-country-ski-report-[a-z0-9-]+\/)["']/i)?.[1];
         if(link){
@@ -290,6 +337,15 @@ async function handler(req,res){
       reports[id]=report;
     }catch{unavailable.push(id);}
   }));
+  // Forbush and Ski HQ staff post on the same trail bulletin board. Prefer the
+  // newer signed Ski HQ bulletin, without replacing a more specific same-day article.
+  if(group==='ski'&&supplementalXchq){
+    const prior=reports.xchq;
+    if(!prior||supplementalXchq.date>prior.date||supplementalXchq.date===prior.date&&prior.headline==='New trail bulletin · check tracks and grooming'){
+      reports.xchq=supplementalXchq;
+      const i=unavailable.indexOf('xchq');if(i>=0)unavailable.splice(i,1);
+    }
+  }
   // The club's listing can be missing while the same bulletin is present on the regional page.
   if(group==='sled'&&!reports.presque){
     try{

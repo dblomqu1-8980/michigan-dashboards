@@ -68,9 +68,11 @@ test('all county selections, 2025 DNR Table 7',()=>{
    assert.match(el('harvest-change').textContent,/2024/);
  }
 });
-test('all 17 area cards and zero natural snow',()=>{
+test('all 18 area cards and zero natural snow',()=>{
  const {el,run}=load('ski');
- assert.equal(run('AREAS.length'),17);
+ assert.equal(run('AREAS.length'),18);
+ assert.equal(run('DOWNHILL.length'),11);
+ assert.match(read('ski.html'),/11 downhill resorts/);
  run("renderDirectories();renderSnow(DOWNHILL[0],{current:{time:'2026-12-21T10:00',snow_depth:0},daily:{time:['2026-12-21']}})");
  assert.match(el('snow-status').textContent,/natural/);assert.equal(el('st-fc').textContent,'—');
  assert.match(el('downhill-grid').innerHTML,/boynemountain.com/);
@@ -548,8 +550,55 @@ test('Dec 29 live and fallback updates render on panels, plans expire, and newer
  for(const html of [card('hanson'),el('report-hanson').innerHTML]){assert.match(html,/Downhill skiing not yet open/);assert.match(html,/Tubing · scheduled Dec 29–Jan 3, 11 a.m.–5 p.m. ET/);}
  reports={shanty:{date:'2026-12-28',headline:'6 of 42 runs · 2 of 7 lifts open',holidayHours:{from:'2026-12-28',through:'2027-01-03'}}};
  await refresh();assert.match(card('shanty'),/9 a.m.–4:30 p.m./);assert.doesNotMatch(card('shanty'),/9 a.m.–9 p.m./);
- now='2026-12-30T14:00Z';assert.match(card('forbush'),/terrain plan expired/);assert.doesNotMatch(card('forbush'),/2.8 km|9 a.m.–5 p.m./);
+ now='2026-12-30T14:00Z';assert.match(card('forbush'),/Linda’s Link and Ridge planned · about 1.5 km/);assert.doesNotMatch(card('forbush'),/2.8 km/);
  reports={shanty:{date:'2026-12-30',headline:'7 runs open'},hanson:{date:'2026-12-30',headline:'2 ski runs open'},forbush:{date:'2026-12-30',headline:'New club bulletin'}};
  await refresh();assert.match(card('hanson'),/2 ski runs open/);assert.doesNotMatch(card('hanson'),/Downhill skiing not yet open|Tubing · scheduled/);assert.match(card('forbush'),/New club bulletin/);
  now='2027-01-04T14:00Z';reports={};await refresh();assert.doesNotMatch(card('shanty'),/Scheduled ·/);assert.doesNotMatch(card('hanson'),/Tubing · scheduled/);
+});
+
+
+test('Dec 30 signed Nordic bulletins, undated operator boards and ambiguous data',()=>{
+ const {parse}=require(path.join(dir,'api/reports.js')),now=Date.parse('2026-12-30T14:00Z');
+ const f="Tue, Dec 29, 2026: Forbush Corner (Frederic, MI) More snowmaking in progress tonight! That means only Linda’s Link and Ridge, about 1.5k, will be available for skiing tomorrow. Open 9 to 5 tomorrow through January 4th. - MDB Share!";
+ const x="Cross Country Ski Headquarters (Roscommon, MI) We've been making snow every chance we get! The hills on the practice field will be covered by tomorrow morning, and then we will begin making a training loop. The main trail network still has no snow, but is open for nordic walking. - Cross Country Ski Headquarters Share!";
+ const older='Mon, Dec 28, 2026: Forbush Corner (Frederic, MI) The 240 Loop and Ridge will be available for skiing tomorrow, about 2.8k. Open 9 to 5. - MDB Share!';
+ const plan=parse('forbush',f+x+older,now);
+ assert.equal(plan.date,'2026-12-29');assert.equal(plan.forDate,'2026-12-30');assert.match(plan.headline,/1.5 km/);assert.deepEqual(plan.hoursPlan,{from:'2026-12-30',through:'2027-01-04',hours:'9 a.m.–5 p.m.'});
+ assert.notEqual(parse('forbush',f.replace('- MDB','- Skier'),now)?.kind,'terrain-plan');
+ assert.notEqual(parse('forbush',f.replace('available for skiing','available for hiking'),now)?.kind,'terrain-plan');
+ assert.equal(parse('forbush',f.replace('Dec 29','Dec 31'),now),undefined);
+ assert.equal(parse('forbush',f.replace('only Linda’s Link and Ridge, about 1.5k, will be available for skiing tomorrow','Please check our latest update')+older,now)?.date,'2026-12-29');
+ const hq=parse('xchqNordic',f+x+older,now);assert.equal(hq.date,'2026-12-29');assert.match(hq.headline,/main trails snow-free/);assert.match(hq.details,/Dec 30 hills expected/);
+ assert.equal(parse('xchqNordic',f+x.replace('- Cross Country Ski Headquarters','- Skier'),now),undefined);
+ const tree='10-18" Base depth SLOPE STATUS Today’s Hours: 9am-8pm Slopes Open: 4 Lifts Open: 2 Magic Carpet Open: 1 Cross Country: All trails are hiking currently';
+ const report=parse('treetops',tree,now);
+ assert.equal(report.date,'2026-12-30');assert.ok(report.undated);assert.match(report.headline,/4 slopes · 2 lifts plus 1 carpet/);assert.equal(report.base,'10–18 in');assert.equal(report.todayHours,'9 a.m.–8 p.m.');assert.match(report.details,/hiking/);
+ assert.equal(parse('treetops',tree.replace('Magic Carpet Open: 1',''),now),undefined);
+ assert.equal(parse('treetops','Slopes Open: 999 Lifts Open: 99 Magic Carpet Open: 99',now),undefined);
+ assert.ok(parse('mcsauba','Mt. McSauba is not yet open for the season. Hours of Operation (when open)',now).undated);
+ assert.equal(parse('mcsauba','Mt. McSauba Hours of Operation (when open)',now),undefined);
+});
+
+test('Dec 30 ski details appear on both panels, with expired terrain separate from scheduled hours',async()=>{
+ const {ctx,el,run}=fake(),names=['forbush','xchq','treetops','mcsauba','snowsnake'];
+ const ids=['area-select','resort-report','winter-highlights',...names.flatMap(k=>['card-'+k,'report-'+k])];
+ ctx.document.getElementById=k=>ids.includes(k)?el(k):null;
+ for(const id of names)el('card-'+id).querySelector=()=>({textContent:id,href:'https://example.com'});
+ let now='2026-12-30T14:00Z',reports={};
+ ctx.Date=class extends Date{constructor(...args){super(...(args.length?args:[now]))}};
+ ctx.fetch=async()=>({ok:true,json:async()=>({checked:now,reports})});let refresh;ctx.setInterval=fn=>{refresh=fn};
+ const sel=el('area-select');sel.value='forbush';run(read('winter.js'));await new Promise(r=>setImmediate(r));
+ const card=id=>{sel.value=id;sel.change();return el('resort-report').innerHTML};
+ for(const [id,pattern] of [['forbush',/1.5 km.*Scheduled hours/],['xchq',/main trails snow-free.*Dec 30 hills expected/],['treetops',/Operator notice checked.*4 slopes · 2 lifts plus 1 carpet.*10–18 in/],['mcsauba',/Downhill skiing not yet open/],['snowsnake',/Limited skiing and boarding scheduled to open Dec 30.*Tubing not yet open.*10 a.m.–9 p.m./]]){
+   assert.match(card(id),pattern);assert.match(el('report-'+id).innerHTML,pattern);
+ }
+ reports={forbush:{date:'2026-12-28',forDate:'2026-12-29',kind:'terrain-plan',headline:'240 Loop and Ridge planned · 2.8 km'}};
+ await refresh();assert.match(card('forbush'),/1.5 km/);
+ now='2026-12-31T14:00Z';assert.match(card('forbush'),/terrain plan expired.*Scheduled hours/);
+ assert.doesNotMatch(card('forbush'),/1.5 km/);
+ for(const id of ['treetops','mcsauba','snowsnake'])assert.match(card(id),/Check current operations/);
+ assert.doesNotMatch(card('snowsnake'),/10 a.m.–9 p.m./);
+ reports={forbush:{date:'2026-12-31',headline:'New club bulletin'},treetops:{date:'2026-12-31',undated:true,headline:'5 slopes · 3 lifts plus 1 carpet listed open'}};
+ await refresh();assert.match(card('forbush'),/New club bulletin/);assert.match(card('treetops'),/5 slopes/);
+ now='2027-01-05T14:00Z';reports={};await refresh();assert.doesNotMatch(card('forbush'),/Scheduled hours/);
 });
