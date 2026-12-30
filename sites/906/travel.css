@@ -164,7 +164,13 @@ body .topbar>div{justify-content:space-between;gap:12px;height:72px}
 #zoom{position:fixed;max-width:94vw;max-height:94vh;margin:auto;border:0;border-radius:16px;background:var(--panel);color:var(--type)}
 #zoom::backdrop{background:#071726c7}
 #zoom img{display:block;max-width:86vw;max-height:67vh;margin:8px 0}
-#zoom form{text-align:right}
+#zoom form{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:wrap}
+#zoom #camera-size{background:transparent;color:var(--accent);margin-right:auto}
+.film img.leveled{position:absolute;left:50%;top:50%;width:100%;height:auto;transform:translate(-50%,-50%) rotate(var(--turn)) scale(var(--fill))}
+#zoom .cam-frame{overflow:hidden}
+#zoom img.leveled{width:min(82vw,540px,78vh);max-width:none;max-height:none;margin:0;transform:rotate(var(--turn)) scale(var(--zoom-fill))}
+#zoom.full-frame img.leveled{transform:rotate(var(--turn))}
+#zoom .cam-frame:has(.leveled){width:min(82vw,540px,78vh);background:#000;margin:8px auto}
 @media(max-width:1050px){.topbar nav a{padding:9px}.topbar nav svg{display:none}.overview,.pair{gap:16px}}
 @media(max-width:870px){
  body:has(.topbar){padding-bottom:calc(78px + env(safe-area-inset-bottom))}

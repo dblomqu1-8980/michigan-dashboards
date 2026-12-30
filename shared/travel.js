@@ -92,26 +92,48 @@
   showSection();
   addEventListener('hashchange',showSection);
   const dialog=q('#zoom'),list=[...document.querySelectorAll('[data-camera]')];
-  function missing(img){
-    if(img.closest('.film')){
-      img.hidden=true;img.nextElementSibling.hidden=false;
-    }else if(img.closest('.radar')){
-      img.hidden=true;img.nextElementSibling.textContent='Open NWS radar ↗';
-    }
+  let zoomed=null;
+  const size=q('#camera-size');
+  function fullFrame(full){
+    if(!size)return;
+    dialog.classList.toggle('full-frame',full);
+    size.textContent=full?'Crop edges':'Show full frame';
+  }
+  size?.addEventListener('click',()=>fullFrame(!dialog.classList.contains('full-frame')));
+  function showImage(c){
+    const source=c.querySelector('img'),large=source.cloneNode();
+    large.removeAttribute('loading');
+    large.alt=c.dataset.camera;
+    dialog.querySelector('img').replaceWith(large);
+    const leveled=source.classList.contains('leveled');
+    if(size)size.hidden=source.hidden||!leveled;
+    const status=source.hidden?' · Image unavailable':'';
+    dialog.querySelector('p').textContent=c.dataset.camera+status;
+    dialog.querySelector('a').href=c.href;
+    dialog.querySelector('a').textContent=leveled?'Open original MDOT image →':'Open source image →';
+  }
+  function updateImage(img,ok){
+    const c=img.closest('[data-camera]');
+    img.hidden=!ok;
+    if(c){
+      if(ok&&img.hasAttribute('data-level'))window.levelCamera?.(img);
+      img.nextElementSibling.hidden=ok;
+      if(c===zoomed&&dialog.open)showImage(c);
+    }else if(!ok&&img.closest('.radar'))img.nextElementSibling.textContent='Open NWS radar ↗';
   }
   for(const img of document.querySelectorAll('.film img,.radar img')){
-    img.addEventListener('error',()=>missing(img));
-    img.addEventListener('load',()=>{img.hidden=false;if(img.closest('.film'))img.nextElementSibling.hidden=true});
-    if(img.complete&&!img.naturalWidth)missing(img);
+    img.addEventListener('error',()=>updateImage(img,false));
+    img.addEventListener('load',()=>updateImage(img,true));
+    if(img.complete)updateImage(img,img.naturalWidth>0);
   }
+  dialog?.addEventListener('close',()=>{zoomed=null});
   for(const c of list)c.addEventListener('click',ev=>{
     const img=c.querySelector('img');
     if(!dialog?.showModal||img.hidden||ev.metaKey||ev.ctrlKey)return;
     ev.preventDefault();
-    dialog.querySelector('img').src=img.currentSrc||img.src;
-    dialog.querySelector('img').alt=c.dataset.camera;
-    dialog.querySelector('p').textContent=c.dataset.camera;
-    dialog.querySelector('a').href=c.href;
+    zoomed=c;
+    fullFrame(false);
+    showImage(c);
     dialog.showModal();
   });
   q('#cam-filter')?.addEventListener('input',ev=>{
@@ -128,8 +150,10 @@
     if(document.hidden)return;
     for(const c of list){
       const bounds=c.getBoundingClientRect();
-      if(c.hidden||bounds.bottom<0||bounds.top>innerHeight)continue;
-      c.querySelector('img').src=c.href+'?t='+Math.floor(Date.now()/60000);
+      if(c!==zoomed&&(c.hidden||bounds.bottom<0||bounds.top>innerHeight))continue;
+      const img=c.querySelector('img'),frame=new URL(img.src);
+      frame.searchParams.set('t',Math.floor(Date.now()/60000));
+      img.src=frame.href;
     }
   },60000);
   q('#event-form')?.addEventListener('submit',ev=>{

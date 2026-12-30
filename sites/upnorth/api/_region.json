@@ -370,6 +370,7 @@
       "label": "TC Bayfront",
       "sub": "US-31 @ Grandview Pkwy",
       "url": "https://micamerasimages.net/stoc_cam_073.jpg",
+      "level": "073",
       "lat": 44.77,
       "lon": -85.62
     },
@@ -391,6 +392,7 @@
       "label": "US-31 @ 14th St",
       "sub": "Traverse City",
       "url": "https://micamerasimages.net/stoc_cam_071.jpg",
+      "level": "071",
       "lat": 44.75,
       "lon": -85.63
     },
@@ -398,6 +400,7 @@
       "label": "US-31 @ M-72 N Jct",
       "sub": "Traverse City",
       "url": "https://micamerasimages.net/stoc_cam_075.jpg",
+      "level": "075",
       "lat": 44.78,
       "lon": -85.64
     },

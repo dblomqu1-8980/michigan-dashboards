@@ -51,7 +51,12 @@ function sortedCams(t){
   return r.cams.concat(r.bridge).map(c=>({...c,miles:distance(t,c)})).sort((a,b)=>a.miles-b.miles);
 }
 function cameras(list,compact=false){
-  return `<div class="shots${compact?' compact':''}">${list.map(c=>`<a href="${e(c.url)}" data-camera="${e(c.label+' · '+c.sub)}"><div class="film"><img loading="lazy" src="${e(c.url)}" alt="${e(c.label+' · '+c.sub)}"><span hidden>Try source →</span></div><b>${e(c.label)}</b>${compact?'':'<small>'+e(c.sub)+'</small>'}</a>`).join('')}</div>`;
+  const shots=list.map(c=>{
+    const title=e(c.label+' · '+c.sub);
+    const src=c.level?'/api/tc-camera?id='+encodeURIComponent(c.level):c.url;
+    return `<a href="${e(c.url)}" data-camera="${title}"><div class="film"><img loading="lazy" ${c.level?'data-level ':''}src="${e(src)}" alt="${title}"><span hidden>Try source →</span></div><b>${e(c.label)}</b>${compact?'':'<small>'+e(c.sub)+'</small>'}</a>`;
+  });
+  return `<div class="shots${compact?' compact':''}">${shots.join('')}</div>`;
 }
 function radarMap(t){
   return `<a class="radar" href="${radar(t)}"><img src="https://radar.weather.gov/ridge/standard/${t.radar}_0.gif" alt="NWS precipitation radar for ${e(t.name)}"><b>${t.radar} · Open radar loop →</b></a>`;
@@ -327,17 +332,20 @@ function render(view,key,d,county){
     title+' · Travel resources, current sources and local guidance for '+(r.up?'Michigan’s Upper Peninsula.':'Northern Lower Michigan.');
   const og='https://'+r.domain+(r.up?'/og-banner.jpg':'/Assets/og-banner.jpg');
   const content=county?countyPage(county):part[view](d,t);
+  const level=content.includes('data-level ');
   return `<!doctype html><html lang="en" data-region="${r.region}"><head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <title>${e(title)}</title><meta name="description" content="${e(desc)}"><link rel="canonical" href="${canonical}">
   <meta property="og:title" content="${e(title)}"><meta property="og:description" content="${e(desc)}">
   <meta property="og:url" content="${canonical}"><meta property="og:image" content="${og}"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
-  <link rel="stylesheet" href="/travel.css"><script defer src="/travel.js"></script>
+  <link rel="stylesheet" href="/travel.css">
+  ${level?'<script defer src="/level-cameras.js"></script>':''}
+  <script defer src="/travel.js"></script>
   <script defer src="/_vercel/insights/script.js"></script><script defer src="/ga4.js"></script>
   ${view==='outdoors'?'<script defer src="/trail-notices.js"></script>':''}
   </head><body class="travel" data-view="${view}" data-key="${key}" data-rendered="${Date.now()}">
   ${header(county?"outdoors":view,key)}<main id="main">${view==='today'||county?'':`<div class="intro"><span class="eyebrow">${r.up?'Upper Peninsula':'Northern Michigan'}</span><h1>${e(title.split(' | ')[0])}</h1></div>`}
-  ${content}</main>${footer}<dialog id="zoom"><form method="dialog"><button autofocus>Close</button></form><img alt=""><p></p><a target="_blank" rel="noopener">Open source image →</a></dialog></body></html>`;
+  ${content}</main>${footer}<dialog id="zoom"><form method="dialog">${level?'<button hidden type="button" id="camera-size">Show full frame</button>':''}<button autofocus>Close</button></form><div class="cam-frame"><img alt=""></div><p></p><a target="_blank" rel="noopener">Open source image →</a></dialog></body></html>`;
 }
 const slug=name=>name.toLowerCase().replaceAll(' ','-');
 module.exports={header,render,feeds,slug,titles,headline,roadState,tomorrow,sortedCams};
