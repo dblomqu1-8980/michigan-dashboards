@@ -261,6 +261,15 @@ function parse(id,html,now=Date.now()){
       // Stop at Share! so skier reviews or subsequent areas cannot supply facts.
       for(const m of section.matchAll(/Forbush Corner \(Frederic, MI\) ((?:(?!Share!)[\s\S]){0,700}?) - (?:MDB|Forbush Corner)(?=\s*(?:Share!|$))/gi)){
         const body=m[1];
+        if(date&&/Linda['’]s Link and Ridge, about 1\.5\s*km?, will be available for skiing and sections of the 240 loop when completed/i.test(body)&&/grooming the 240 loop/i.test(body)){
+          const grooming=/man\s*-\s*made snow piles/i.test(body)?'Crews are grooming machine-made snow.':'Grooming continues.';
+          const result={date,source:'nordic-bulletin',kind:'partial-loop',
+            headline:'Linda’s Link and Ridge · about 1.5 km expected for skiing',
+            details:grooming+' Sections of the 240 Loop will be available as completed. Check which sections are skiable.'};
+          if(date==='2026-12-30'&&/Open 9 to 5 through January 4(?:th)?\b/i.test(body))
+            result.hoursPlan={from:date,through:'2027-01-04',hours:'9 a.m.–5 p.m.'};
+          return result;
+        }
         if(date&&/only Linda['’]s Link and Ridge, about 1\.5k, will be available for skiing tomorrow/i.test(body)&&/snowmaking in progress/i.test(body)){
           const forDate=new Date(Date.parse(date+'T12:00:00Z')+86400000).toISOString().slice(0,10);
           const result={date,forDate,kind:'terrain-plan',headline:'Linda’s Link and Ridge planned · about 1.5 km',details:'Snowmaking continues; confirm available loops and grooming.'};
@@ -296,6 +305,11 @@ function parse(id,html,now=Date.now()){
     if(!date)return;
     const latest=t.split(/(?:Recent|Latest) trail reports/i)[1]?.split(/See it in the app/i)[0]?.slice(0,450)||'';
     let headline='New club bulletin · review current restrictions';
+    if(id==='presque'&&/trails have no snow cover and are (?:currently )?impassable\b/i.test(latest)){
+      headline='No snow cover · trails impassable';
+      if(/volunteers have cleared downed trees/i.test(latest))headline+='. Volunteers cleared downed trees';
+      return {date,headline};
+    }
     if(/closure alert/i.test(latest)&&/Huron-Manistee/i.test(latest))headline='Forest Service closure notice · Huron-Manistee';
     else if(/trail 998/i.test(latest)&&/washed-out culvert/i.test(latest))headline='Culvert washout reported on Trail 998';
     else if(/trail 3\b/i.test(latest)&&/barricaded and closed/i.test(latest))headline='Trail 3 crossing reported closed';

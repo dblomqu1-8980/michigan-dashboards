@@ -94,7 +94,16 @@
   const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
   const group=$('harvest-current')?'deer':$('closures')?'sled':'ski';
   let live={},checked='';
+  const forbushBulletin={date:'2026-12-30',source:'nordic-bulletin',kind:'partial-loop',
+    headline:'Linda’s Link and Ridge · about 1.5 km expected for skiing',
+    details:'Crews are grooming machine-made snow. Sections of the 240 Loop will be available as completed. Check which sections are skiable.',
+    hoursPlan:{from:'2026-12-30',through:'2027-01-04',hours:'9 a.m.–5 p.m.'}};
   function get(id){
+    if(id==='forbush'&&new Date().getTime()>=Date.parse('2026-12-31T13:06:00Z')){
+      const current=live[id];
+      if(!current||current.date<forbushBulletin.date||
+        (current.date===forbushBulletin.date&&current.headline==='New trail bulletin · check current conditions'))return forbushBulletin;
+    }
     const r=live[id], old=dec30Ready()&&dec30Reviewed[id]?dec30Reviewed[id]:dec29Ready()&&dec29Reviewed[id]?dec29Reviewed[id]:id==='forbush'&&new Date().getTime()>=Date.parse('2026-12-28T13:06:00Z')?dec28Forbush:dec26Ready()&&dec26Reviewed[id]?dec26Reviewed[id]:id==='crystal'&&today()>=crystalChristmas.date?crystalChristmas:reviewed[id];
     if(!r||old&&old.date>r.date)return old;
     if(old&&old.date===r.date&&old.headline===r.headline){
@@ -197,10 +206,15 @@
       const alert=t<'2026-12-26'?'Reopening planned for Dec 26.':'Reopening planned today; grooming and open loops not yet confirmed.';
       return '<small>Nordic trail report</small><strong>'+note+'</strong><span class="winter-alert">'+alert+' (Dec 23 trail bulletin.)</span>'+checkedNote+'<a href="https://www.nordicskiracer.com/trail-reports.php">Dec 23 trail bulletin →</a><span>Confirm the latest groomed loops and classic tracks before heading out.</span><a href="'+esc(href)+'">Trail information →</a>';
     }
-    if(id==='forbush'&&r?.forDate){
-      const headline=t<=r.forDate?date(r.forDate)+' · '+esc(r.headline):date(r.forDate)+(r.kind==='terrain-plan'?' terrain plan expired':' snowmaking notice expired')+' · check current trail access';
+    if(id==='forbush'&&(r?.forDate||r?.kind==='partial-loop')){
+      const recent=r.forDate?t<=r.forDate:age(r.date)>=0&&age(r.date)<=1;
+      let headline=recent?esc(r.headline):'Check current trail access';
+      if(r.forDate){
+        const expiry=r.kind==='terrain-plan'?' terrain plan expired':' snowmaking notice expired';
+        headline=date(r.forDate)+(recent?' · '+headline:expiry+' · check current trail access');
+      }
       const hours=r.hoursPlan&&t>=r.hoursPlan.from&&t<=r.hoursPlan.through?'<span>Scheduled hours · '+esc(r.hoursPlan.hours)+' ET through '+date(r.hoursPlan.through)+' (verify current operations)</span>':'';
-      return '<small>Nordic trail bulletin · '+date(r.date)+'</small><strong>'+headline+'</strong>'+(t<=r.forDate?'<span>'+esc(r.details)+'</span>':'')+hours+checkedNote+'<a href="https://www.nordicskiracer.com/trail-reports.php">Latest trail bulletin →</a><span>Verify grooming and open loops before skiing.</span><a href="'+esc(href)+'">Trail information →</a>';
+      return '<small>Nordic trail bulletin · '+date(r.date)+'</small><strong>'+headline+'</strong>'+(recent?'<span>'+esc(r.details)+'</span>':'')+hours+checkedNote+'<a href="https://www.nordicskiracer.com/trail-reports.php">Latest trail bulletin →</a><span>Verify grooming and open loops before skiing.</span><a href="'+esc(href)+'">Trail information →</a>';
     }
     const rain=id==='forbush'&&r?.date==='2026-12-19'&&t>='2026-12-19'&&t<='2026-12-23';
     const note=rain&&t>='2026-12-23'?'Reopening not yet confirmed':r&&age(r.date)>=0&&age(r.date)<=7&&(['xchq','forbush'].includes(id)||r.xcClosed)?date(r.date)+' · '+(['xchq','forbush'].includes(id)?esc(r.headline):'Nordic trails reported closed'):'Grooming date unconfirmed';
@@ -270,7 +284,7 @@
     if(group==='sled')refreshNotices();
     render();
     try{
-      const r=await fetch('/api/reports?group='+group+(group==='sled'?'&v=2':group==='ski'?'&v=20261230-north':''),{signal:AbortSignal.timeout(12000)});
+      const r=await fetch('/api/reports?group='+group+(group==='sled'||group==='ski'?'&v=20261231-north':''),{signal:AbortSignal.timeout(12000)});
       if(!r.ok)throw Error();
       const data=await r.json();
       live=data.reports||{};

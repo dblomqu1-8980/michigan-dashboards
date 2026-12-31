@@ -594,11 +594,57 @@ test('Dec 30 ski details appear on both panels, with expired terrain separate fr
  }
  reports={forbush:{date:'2026-12-28',forDate:'2026-12-29',kind:'terrain-plan',headline:'240 Loop and Ridge planned · 2.8 km'}};
  await refresh();assert.match(card('forbush'),/1.5 km/);
- now='2026-12-31T14:00Z';assert.match(card('forbush'),/terrain plan expired.*Scheduled hours/);
+ now='2026-12-31T12:00Z';assert.match(card('forbush'),/terrain plan expired.*Scheduled hours/);
  assert.doesNotMatch(card('forbush'),/1.5 km/);
+ now='2026-12-31T14:00Z';
+ for(const html of [card('forbush'),el('report-forbush').innerHTML])assert.match(html,/Dec 30, 2026.*1.5 km.*240 Loop.*as completed.*Scheduled hours.*Jan 4, 2027/);
  for(const id of ['treetops','mcsauba','snowsnake'])assert.match(card(id),/Check current operations/);
  assert.doesNotMatch(card('snowsnake'),/10 a.m.–9 p.m./);
  reports={forbush:{date:'2026-12-31',headline:'New club bulletin'},treetops:{date:'2026-12-31',undated:true,headline:'5 slopes · 3 lifts plus 1 carpet listed open'}};
  await refresh();assert.match(card('forbush'),/New club bulletin/);assert.match(card('treetops'),/5 slopes/);
  now='2027-01-05T14:00Z';reports={};await refresh();assert.doesNotMatch(card('forbush'),/Scheduled hours/);
+});
+
+test('Forbush staff plan separates partial terrain from holiday hours and yields to newer reports',async()=>{
+ const {parse}=require(path.join(dir,'api/reports.js'));
+ let now='2026-12-31T14:00Z';
+ const bulletin='Wed, Dec 30, 2026: Forbush Corner (Frederic, MI) Moving man - made snow piles, flattening and grooming the 240 loop. Linda’s Link and Ridge, about 1.5k, will be available for skiing and sections of the 240 loop when completed. Open 9 to 5 through January 4th. - MDB Share!';
+ const readReport=s=>parse('forbush',s,Date.parse(now));
+ const report=readReport(bulletin);
+ assert.equal(report.date,'2026-12-30');
+ assert.match(report.headline,/1.5 km expected/);
+ assert.match(report.details,/machine-made snow.*240 Loop.*as completed/);
+ assert.equal(report.hoursPlan.through,'2027-01-04');
+ assert.equal(readReport(bulletin.replace('January 4th','January 1st')).hoursPlan,undefined);
+ assert.notEqual(readReport(bulletin.replace('- MDB','- Visitor'))?.kind,'partial-loop');
+ assert.notEqual(readReport('Thu, Dec 31, 2026: Forbush Corner (Frederic, MI) Check back soon. - MDB Share! '+bulletin).kind,'partial-loop');
+ const {ctx,el,run}=fake();
+ ctx.document.getElementById=k=>['area-select','card-forbush','report-forbush','resort-report'].includes(k)?el(k):null;
+ el('card-forbush').querySelector=()=>({textContent:'Forbush',href:'https://forbushcorner.com/'});
+ el('area-select').value='forbush';
+ ctx.Date=class extends Date{constructor(...args){super(...(args.length?args:[now]))}};
+ ctx.fetch=async()=>({ok:true,json:async()=>({checked:now,reports:{forbush:report}})});
+ let refresh;ctx.setInterval=fn=>{refresh=fn};
+ run(read('winter.js'));await new Promise(r=>setImmediate(r));
+ for(const id of ['report-forbush','resort-report']){
+   assert.match(el(id).innerHTML,/1.5 km.*as completed.*Scheduled hours/);
+   assert.doesNotMatch(el(id).innerHTML,/240 Loop open/);
+ }
+ now='2027-01-01T05:00Z';await refresh();
+ assert.doesNotMatch(el('report-forbush').innerHTML,/1.5 km|240 Loop/);
+ assert.match(el('report-forbush').innerHTML,/Scheduled hours/);
+ now='2027-01-05T05:00Z';await refresh();
+ assert.doesNotMatch(el('report-forbush').innerHTML,/Scheduled hours/);
+});
+
+test('Presque Isle uses only the latest riding conditions, separate from the Trail 998 caution',()=>{
+ const {parse}=require(path.join(dir,'api/reports.js'));
+ const latest='December 29, 2026 Trails have no snow cover and are currently impassable, though volunteers have cleared downed trees. See it in the app';
+ const readReport=s=>parse('presque','Recent trail reports '+s,Date.parse('2026-12-31T14:00Z'));
+ const r=readReport(latest+' December 2, 2026 Trail 998 has a washed-out culvert.');
+ assert.equal(r.date,'2026-12-29');
+ assert.match(r.headline,/No snow cover.*impassable.*cleared downed trees/);
+ assert.doesNotMatch(readReport('December 31, 2026 New snow. See it in the app '+latest).headline,/impassable/);
+ const card=read('snowmobiling.html').split('data-report="presque"')[1].split('</article>')[0];
+ assert.match(card,/2026-12-29.*\n.*no snow cover.*impassable.*<\/p>\s*<p><b>Trail 998 caution.*Repairs remain unconfirmed/);
 });
