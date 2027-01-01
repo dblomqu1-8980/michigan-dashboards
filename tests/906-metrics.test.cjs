@@ -1,0 +1,112 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const metrics=require('../sites/906/api/_watch-metrics');
+const settings=require('../sites/906/api/watch');
+const check=require('../sites/906/api/watch-check');
+const admin=require('../sites/906/api/watch-report');
+const watch=require('../sites/906/api/_watch');
+const t=Date.parse('2027-01-01T17:10Z'),day=86400000;
+const item=(aurora=true,ship=true)=>({prefs:{aurora,ship},updated:t,sent:{}});
+const summary=s=>metrics.report(s,'2026-12-31','2027-01-27',t+28*day);
+test('existing subscriptions start as active, edits and repeat opt-ins are deduplicated',()=>{
+  const s={devices:{old:item(true,false)}};
+  metrics.prepare(s,t);
+  metrics.subscription(s,'one',item(),t);
+  metrics.subscription(s,'one',item(),t+day);
+  metrics.subscription(s,'one',item(true,false),t+day);
+  metrics.subscription(s,'one',item(),t+2*day);
+  metrics.subscription(s,'two',item(false,true),t+2*day);
+  const r=summary(s);
+  assert.equal(r.aurora.optIns,1);assert.equal(r.aurora.active,2);
+  assert.equal(r.freighters.optIns,2);assert.equal(r.freighters.active,2);
+  assert.equal(r.combined.optIns,2);assert.equal(r.combined.active,3);assert.equal(r.activeBoth,1);
+  assert.equal(r.combined.tapRate,null);assert.equal(r.coveredFrom,'2027-01-01');
+  assert.equal(r.partialFirstDay,true);
+  metrics.subscription(s,'two',null,t+3*day);
+  assert.equal(summary(s).freighters.active,1);
+  assert.equal(summary(s).freighters.optIns,2);
+  assert.equal(metrics.report(s,'2027-01-01','2027-01-03',t+3*day).combined.active,3);
+});
+test('taps count once per accepted alert and once per distinct tapping subscription',()=>{
+  const s={devices:{}};
+  const notice=(who,type)=>metrics.reserve(s,who,{type},t).receipt;
+  const a=notice('one','aurora'),b=notice('one','aurora'),c=notice('one','freighters'),d=notice('two','aurora');
+  assert.ok(metrics.tap(s,a).counted);assert.ok(metrics.tap(s,a).unchanged);
+  assert.equal(summary(s).aurora.tappedNotifications,0);
+  for(const token of [a,b,c,d])metrics.complete(s,token,'accepted',t);
+  for(const token of [a,b,c])metrics.tap(s,token);
+  const bad=notice('three','freighters');metrics.complete(s,bad,'failed',t);
+  assert.ok(metrics.tap(s,bad).unchanged);assert.ok(metrics.tap(s,'random').unchanged);
+  const r=summary(s);
+  assert.equal(r.aurora.accepted,3);assert.equal(r.aurora.tappedNotifications,2);
+  assert.equal(r.aurora.tapRate,2/3);assert.equal(r.aurora.uniqueTappers,1);
+  assert.equal(r.freighters.failures,1);assert.equal(r.freighters.tapRate,1);
+  assert.equal(r.combined.uniqueTappers,1);assert.equal(r.combined.recipients,2);
+  assert.equal(r.combined.accepted,4);assert.equal(r.combined.tappedNotifications,3);
+  assert.throws(()=>notice('one','test'));
+  assert.ok(!JSON.stringify(r).includes(a));
+  assert.ok(!JSON.stringify(r).includes(s.analytics.notices[b].who));
+});
+test('Eastern boundaries, coverage and 60-day cleanup',()=>{
+  const s={devices:{}};
+  assert.equal(summary(s).available,false);
+  assert.equal(metrics.day(Date.parse('2027-01-28T04:59:59Z')),'2027-01-27');
+  assert.equal(metrics.day(Date.parse('2027-01-28T05:00:00Z')),'2027-01-28');
+  assert.equal(metrics.validDay('2027-02-29'),false);
+  const key=metrics.reserve(s,'one',{type:'aurora'},t).receipt;
+  metrics.complete(s,key,'accepted',t);
+  metrics.prepare(s,t+60*day);
+  assert.equal(Object.keys(s.analytics.notices).length,0);
+  assert.equal(Object.keys(s.analytics.days).length,1);
+  assert.equal(metrics.report(s,'2027-01-01','2027-01-01',t+60*day).available,false);
+});
+const request=(fn,req)=>fn(req,{setHeader(){},status(code){return {json(body){return {code,body}}}}});
+test('report requires dedicated credential and exposes only aggregate data',async ctx=>{
+  const s={devices:{}};
+  metrics.subscription(s,'private-id',{...item(),subscription:{endpoint:'private-endpoint'}},Date.now());
+  ctx.mock.method(watch,'ready',()=>true);ctx.mock.method(watch,'read',async()=>({state:s}));
+  const prev=process.env.ALERTS_REPORT_TOKEN;
+  ctx.after(()=>{if(prev)process.env.ALERTS_REPORT_TOKEN=prev;else delete process.env.ALERTS_REPORT_TOKEN});
+  process.env.ALERTS_REPORT_TOKEN='local-fixture';
+  const get=(token,query={})=>request(admin,{method:'GET',headers:{authorization:'Bearer '+token},query});
+  assert.equal((await get('bad')).code,401);
+  assert.equal((await get('local-fixture',{from:'bad'})).code,400);
+  const r=await get('local-fixture');assert.equal(r.code,200);assert.equal(r.body.combined.active,1);
+  assert.doesNotMatch(JSON.stringify(r.body),/private-id|private-endpoint|prefs|receipt/);
+  assert.equal((await request(settings,{method:'GET',headers:{}})).body.analytics,undefined);
+});
+test('production path from send through worker click and retry to aggregate excludes tests',async ctx=>{
+  const now=Date.now(),m=60000;
+  const s={devices:{one:{prefs:{ship:true,shipDrive:15,photoOnly:false,lead:15},subscription:{},updated:now,sent:{}}}};
+  const fleet={available:1,checked:now,ships:[{name:'TEST CARGO',declared:true,eligible:true,at:now,eta:now+30*m,method:'crew'}]};
+  const messages=[];
+  ctx.mock.method(watch,'ready',()=>true);ctx.mock.method(watch,'read',async()=>({state:s}));
+  ctx.mock.method(watch,'change',async f=>f(s));
+  ctx.mock.method(watch,'deliver',async(sub,msg)=>{messages.push(msg);return 'accepted'});
+  ctx.mock.method(global,'fetch',async path=>({ok:true,json:async()=>path.includes('freighters')?fleet:null}));
+  const run=()=>request(check,{method:'GET',headers:{authorization:'Bearer '+process.env.CRON_SECRET}});
+  await Promise.all([run(),run()]);assert.equal(messages.length,1);
+  let notification,link,promise,requests=0;
+  const listeners={},self={location:{origin:watch.site},addEventListener:(event,f)=>listeners[event]=f,
+    registration:{showNotification:async(title,opts)=>{notification=opts}},
+    clients:{openWindow:async url=>{link=url}}};
+  const fetch=async(path,opts)=>{
+    requests++;
+    const r=await request(settings,{method:'POST',headers:{origin:watch.site,'content-type':'application/json'},body:JSON.parse(opts.body)});
+    assert.equal(r.code,200);
+    if(requests===1)throw Error('Response lost after counting');
+    return {ok:true};
+  };
+  vm.runInNewContext(fs.readFileSync(require.resolve('../sites/906/watch-sw.js'),'utf8'),{self,URL,AbortSignal,Promise,fetch});
+  const waitUntil=p=>promise=p;
+  async function click(msg){
+    listeners.push({data:{json:()=>msg},waitUntil});await promise;
+    listeners.notificationclick({notification:{...notification,close(){}},waitUntil});await promise;
+  }
+  await click(messages[0]);assert.equal(link,watch.site+'/worth-getting-up.html#freighters');
+  assert.equal(requests,2);
+  await click({type:'test',id:'test',expires:now+60000});assert.equal(requests,2);
+  const r=metrics.report(s,metrics.day(now),metrics.day(now),Date.now());
+  assert.equal(r.freighters.accepted,1);assert.equal(r.freighters.uniqueTappers,1);
+  assert.equal(r.combined.tappedNotifications,1);
+});
