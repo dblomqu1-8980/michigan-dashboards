@@ -34,3 +34,18 @@
  .switch{gap:6px}.switch button{flex:1;padding:10px 5px;font-size:14px;min-height:48px}
  .slot{align-items:start;flex-direction:column}
 }
+.travel #tracker{margin:18px 0 0}
+.trackHead,.trackLinks,.vessel{display:flex;align-items:center;justify-content:space-between;gap:8px 18px;flex-wrap:wrap}
+.trackHead h2{margin:0}
+#aisStatus{font-size:14px;font-weight:650;color:var(--accent);background:var(--mist);padding:5px 10px;border-radius:20px}
+.vessel{border-top:1px solid var(--rule);padding:14px 0;margin-top:12px;align-items:start}
+.vessel b{display:block;font-size:17px;overflow-wrap:anywhere}
+.vessel small{margin:3px 0 0}
+.vessel .arrival{color:var(--accent)}
+#aisCoverage{margin-top:8px}
+.trackLinks{margin-top:14px;justify-content:flex-start;font-size:15px}
+.travel #tracker details,.travel #manual{margin:0;padding:0;border:0;background:transparent}
+.travel #manual{margin-top:16px}
+.travel #tracker summary,.travel #manual summary{cursor:pointer;color:var(--accent);font-weight:650}
+.travel #tracker details[open]{width:100%}
+#etaDay{white-space:nowrap}

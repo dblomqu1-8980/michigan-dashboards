@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Worth Getting Up? | U.P. Aurora &amp; Marquette Freighter Planner</title>
-<meta name="description" content="Find a northern lights window near your U.P. town or time a Marquette ore dock photo around sunrise and sunset. Factor in forecasts, driving time and setup.">
+<meta name="description" content="Find a northern lights window near your U.P. town or track Marquette freighters near sunrise and sunset with automatic AIS updates. Factor in forecasts, driving time and setup.">
 <link rel="canonical" href="https://906dashboard.com/worth-getting-up.html">
 <meta property="og:image" content="https://906dashboard.com/og-banner.jpg">
 <link rel="stylesheet" href="/travel.css">
@@ -38,6 +38,22 @@
     <div id="where">Upper Peninsula</div><h2 id="call">Checking the forecast…</h2>
     <p id="why"></p>
   </div>
+  <section id="tracker" class="card" hidden aria-label="Marquette freighter reports">
+    <div class="trackHead"><h2>Marquette freighters</h2><span id="aisStatus"></span></div>
+    <div id="vessels"></div>
+    <small id="aisCoverage"></small>
+    <div class="trackLinks">
+      <a href="/boats.html#oredock">Vessel map ↗</a>
+      <a href="https://www.myshiptracking.com/ports/port-of-marquette-in-us-usa-id-6121">Port arrivals ↗</a>
+      <details>
+        <summary>How tracking works</summary>
+        <p>We check <a href="https://api-docs.facha.dev/">Facha’s AIS feed</a> every two minutes while this tab is open. Nine areas cover parts of Lake Superior from Duluth to the Soo. Signals can drop between receivers.</p>
+        <p>We show cargo ships reporting Marquette as their destination and those within 3 nautical miles of the Upper Harbor Ore Dock. Distances are straight lines from the last position. A report within 0.6 km of the dock doesn’t confirm a berth.</p>
+        <p>We use the ship’s port ETA when plausible. For nearby arrivals without one, we estimate from course, speed and distance. Only reports from the past 15 minutes can trigger a departure suggestion. Older reports expire after 90 minutes.</p>
+        <p>ETAs can change with weather, queues and harbor maneuvers. For shore photography only. Dock location © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>.</p>
+      </details>
+    </div>
+  </section>
   <div class="planner">
     <section class="card prefs">
       <h2>Your trip</h2>
@@ -54,10 +70,13 @@
       </div>
       <div id="shipOptions" hidden>
         <label for="light">Photo window · Eastern time</label><select id="light"></select>
-        <label for="eta">Ship arrival on <span id="etaDay"></span> (optional)</label>
-        <input type="time" id="eta">
-        <p><a href="/boats.html#oredock" target="_blank" rel="noopener">Open the vessel map ↗</a></p>
-        <small>Enter an ETA you’ve checked. The map opens in a new tab. We don’t receive automatic ship arrivals.</small>
+        <small>Automatic picks the next arrival you can reach within 30 minutes of sunrise or sunset.</small>
+        <details id="manual">
+          <summary>Use my own ship ETA</summary>
+          <label for="eta">Arrival on <span id="etaDay"></span> ET</label>
+          <input type="time" id="eta">
+          <small>Select a window above to change the date. Close this section to resume automatic tracking.</small>
+        </details>
       </div>
       <button class="secondary" id="reset">Reset trip</button>
       <small id="storage">Trip preferences stay on this device.</small>
