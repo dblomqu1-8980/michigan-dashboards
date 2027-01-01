@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en" data-region="up">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Worth Getting Up? | U.P. Aurora &amp; Marquette Freighter Planner</title>
+<meta name="description" content="Find a northern lights window near your U.P. town or time a Marquette ore dock photo around sunrise and sunset. Factor in forecasts, driving time and setup.">
+<link rel="canonical" href="https://906dashboard.com/worth-getting-up.html">
+<meta property="og:image" content="https://906dashboard.com/og-banner.jpg">
+<link rel="stylesheet" href="/travel.css">
+<link rel="stylesheet" href="/worth.css">
+<script defer src="/travel.js"></script><script defer src="/ga4.js"></script>
+<script defer src="/viewing.js"></script><script defer src="/worth.js"></script>
+<script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body class="travel" data-view="worth">
+<!-- navigation -->
+<a class="skip" href="#main">Skip to content</a><header class="topbar"><div><a class="identity" href="/"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="var(--accent)"/><path d="M12 25V10m16 15V10M5 23h30M5 21q6-2 7-10 8 14 16 0 1 8 7 10M7 29q3-2 6 0t6 0t6 0t7 0" stroke="var(--on-accent)" stroke-linecap="round" fill="none" stroke-width="2"/></svg>906<span>Dashboard</span></a><nav aria-label="Main"><a href="/"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10 12 3l8 7v11h-6v-7h-4v7H4Z"/></svg>Today</a><a href="/roads.html"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3 3 21M17 3l4 18M12 3v3m0 4v4m0 4v3"/></svg>Roads</a><a href="/cameras.html"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h4l2-3h6l2 3h4a1 1 0 0 1 1 1v12H2V7a1 1 0 0 1 1-1ZM16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0Z"/></svg>Cameras</a><a href="/outdoors.html" aria-current="page"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 5 11h3l-5 7h18l-5-7h3ZM12 18v4"/></svg>Outdoors</a><a href="/plan.html"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3ZM9 2v17m6-14v17"/></svg>Plan</a></nav>
+    <form method="get" class="town"><label><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10q0 5-8 12Q4 15 4 10a8 8 0 0 1 16 0M15 10a3 3 0 1 0-6 0 3 3 0 1 0 6 0"/></svg><select name="town" aria-label="Choose your town"><option value="marquette" data-county="Marquette" data-lat="46.5436" data-lon="-87.3954" selected>Marquette</option><option value="munising" data-county="Alger" data-lat="46.4111" data-lon="-86.6471" >Munising</option><option value="houghton" data-county="Houghton" data-lat="47.1219" data-lon="-88.569" >Houghton</option><option value="sault" data-county="Chippewa" data-lat="46.4953" data-lon="-84.3453" >Sault Ste. Marie</option><option value="escanaba" data-county="Delta" data-lat="45.7452" data-lon="-87.0646" >Escanaba</option><option value="stignace" data-county="Mackinac" data-lat="45.8686" data-lon="-84.7278" >St. Ignace</option><option value="ironmountain" data-county="Dickinson" data-lat="45.8202" data-lon="-88.065" >Iron Mountain</option><option value="ironwood" data-county="Gogebic" data-lat="46.4547" data-lon="-90.171" >Ironwood</option><option value="menominee" data-county="Menominee" data-lat="45.1078" data-lon="-87.6143" >Menominee</option><option value="copperharbor" data-county="Keweenaw" data-lat="47.4674" data-lon="-87.8896" >Copper Harbor</option></select></label><noscript><button>Show</button></noscript></form></div></header>
+<script>
+  (function(){
+    const sel=document.querySelector('.topbar select');
+    let stored;
+    try{stored=localStorage.getItem('906-yooper-city')}catch{}
+    const key=new URLSearchParams(location.search).get('town')||stored;
+    if(sel&&key&&Array.from(sel.options).some(o=>o.value===key))sel.value=key;
+  })();
+</script>
+<!-- /navigation -->
+<main id="main">
+  <div class="intro"><span class="eyebrow">Upper Peninsula · Viewing planner</span>
+    <h1>Worth Getting Up?</h1></div>
+  <div class="switch" role="group" aria-label="Choose an outing">
+    <button id="aurora" aria-pressed="true">Northern lights</button>
+    <button id="ships" aria-pressed="false">Freighter photos</button>
+  </div>
+  <noscript>Enable JavaScript for personalized times, or see the <a href="/aurora.html">aurora forecast</a> and <a href="/boats.html#oredock">ore dock map</a>.</noscript>
+  <div class="scene-box" role="status">
+    <div id="where">Upper Peninsula</div><h2 id="call">Checking the forecast…</h2>
+    <p id="why"></p>
+  </div>
+  <div class="planner">
+    <section class="card prefs">
+      <h2>Your trip</h2>
+      <p id="destination"></p>
+      <label for="drive">Drive time <output id="minutes" for="drive"></output></label>
+      <input id="drive" type="range" min="0" max="180" step="5" value="15">
+      <small>We add 5 minutes to set up.</small>
+      <div id="skyOptions">
+        <label for="cloud">Maximum cloud cover <output id="percent" for="cloud"></output></label>
+        <input id="cloud" type="range" min="0" max="100" step="5" value="55">
+        <label for="kp">Minimum forecast Kp</label>
+        <select id="kp"><option value="4">4 · Faint activity possible</option><option value="5" selected>5 · Active skies</option><option value="6">6 · Stronger storms</option><option value="7">7 · Major storms</option></select>
+        <small>Kp measures global magnetic activity. Higher numbers improve the odds, but local visibility varies.</small>
+      </div>
+      <div id="shipOptions" hidden>
+        <label for="light">Photo window · Eastern time</label><select id="light"></select>
+        <label for="eta">Ship arrival on <span id="etaDay"></span> (optional)</label>
+        <input type="time" id="eta">
+        <p><a href="/boats.html#oredock" target="_blank" rel="noopener">Open the vessel map ↗</a></p>
+        <small>Enter an ETA you’ve checked. The map opens in a new tab. We don’t receive automatic ship arrivals.</small>
+      </div>
+      <button class="secondary" id="reset">Reset trip</button>
+      <small id="storage">Trip preferences stay on this device.</small>
+    </section>
+    <div>
+      <section class="card">
+        <h2 id="windowTitle">Viewing windows</h2>
+        <p id="context"></p>
+        <div id="windows"></div>
+        <p id="info"></p>
+        <div class="actions"><a id="calendar" hidden download="906-viewing.ics">Save calendar reminder</a>
+          <button id="refresh" class="secondary">Check again</button></div>
+        <small id="stamp"></small>
+        <small id="calendarHelp" hidden>Import the event in your calendar to get a departure reminder. It won’t update if the forecast changes.</small>
+      </section>
+      <section class="card" id="resources">
+        <h2>Before you head out</h2>
+        <div id="auroraLinks">
+          <p>Check the <a href="/aurora.html#live">latest aurora observations</a> and find a dark, clear view north. The forecast can’t confirm a sighting.</p>
+          <p><a href="/aurora.html#alerts">Sign up for U.P. aurora emails →</a></p>
+          <small>Regional storm alerts and the weekly roundup use the existing 906 email list. Your trip settings only affect this page.</small>
+        </div>
+        <div id="shipLinks" hidden>
+          <p>Look for working freighters at the Upper Harbor Ore Dock by Presque Isle. Check the <a href="/boats.html#oredock">vessel map</a> and <a href="https://wzmq19.com/weather/cameras/">harbor cameras</a> before leaving.</p>
+          <small>We use the half hour on either side of sunrise or sunset as a photo window. Light and visibility depend on the sky and your position.</small>
+        </div>
+        <div class="links"><a href="/roads.html">Road conditions</a><a id="localWx" href="/weather.html">Weather alerts</a></div>
+      </section>
+    </div>
+  </div>
+  <section class="card response">
+    <div><h2>Was this call useful?</h2><small id="thanks" role="status">Help us fine-tune the planner.</small></div>
+    <div class="actions"><button id="yes">Yes</button><button id="no" class="secondary">No</button></div>
+  </section>
+</main>
+<footer><a href="/">Back to 906</a><a href="/outdoors.html">Outdoor guides</a><a href="/sources.html">Data sources</a><a href="/privacy.html">Privacy</a></footer>
+</body></html>

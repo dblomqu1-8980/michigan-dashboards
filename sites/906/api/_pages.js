@@ -180,6 +180,12 @@ function today(d,t){
   <div id="changes" data-snapshot="${e(JSON.stringify(snap))}" hidden></div>${season(d,t)}
   </div><aside class="right"><div class="media"><h2>Road cameras ${a('/cameras.html','All '+(r.cams.length+r.bridge.length)+' →')}</h2>${cameras(focus,true)}</div>
   <div class="media"><h2>Weather radar ${a('/weather.html','Full forecast →')}</h2>${radarMap(t)}</div></aside></div>
+  ${r.up?`<section class="season" id="worth-getting-up" style="margin-top:18px;background:#081f37 url('/superior.svg') right center / auto 100% no-repeat;color:white;overflow:hidden;padding:0">
+    <div style="padding:20px;background:linear-gradient(90deg,#081f37 10%,#081f37ed 45%,#081f3766 100%)">
+      <h2><a style="color:#fff" href="/worth-getting-up.html">Worth Getting Up? →</a></h2>
+      <p style="color:#f0f8ff">${Number.isFinite(d.kp)?'Overnight peak Kp '+d.kp.toFixed(1)+' · ':''}Factor in your drive, cloud cover and time to set up.</p>
+      <div class="links"><a style="color:#9af3dc" href="/worth-getting-up.html">Northern lights</a><a style="color:#9af3dc" href="/worth-getting-up.html#freighters">Freighter photos</a></div>
+    </div></section>`:''}
   ${join}
   <section class="shortcuts" id="trip-planning"><h2>Plan a trip</h2>${guides()}</section>`;
 }
@@ -245,7 +251,7 @@ function boatsPage(d){
       ['Blomblog · Winter closure guide','https://blomblog.com/stories/when-do-the-soo-locks-close-for-winter/']],
       'Compare recent passages with the St. Marys River cameras to see which freighters are approaching the locks.')+
     map('Marquette Ore Dock','zoom:12/centery:46.579/centerx:-87.38','oredock',[
-      ['Great Lakes vessel map','https://ais.boatnerd.com/'],['Harbor cameras','https://wzmq19.com/weather/cameras/'],
+      ['Freighter photo planner','/worth-getting-up.html#freighters'],['Great Lakes vessel map','https://ais.boatnerd.com/'],['Harbor cameras','https://wzmq19.com/weather/cameras/'],
       ['Where to see the docks','https://www.travelmarquette.com/things-to-do/arts-culture/ore-docks/']],
       'Look for working freighters at the Upper Harbor dock by Presque Isle. The downtown waterfront camera shows the historic Lower Harbor dock.'):
     card('Ferry schedules','<p>Confirm sailings with the operator. Service can change with weather and ice.</p>'+r.ferries.map(f=>`<p>${a(f.url,f.name+' →')}<small>${f.route}</small></p>`).join(''),'ferries'));
@@ -263,7 +269,7 @@ function planPage(){
 }
 function outdoorsPage(){
   const links=[['Ski areas & Nordic trails','/ski.html'],['Snowmobile conditions','/snowmobiling.html'],['Hunting hours & rules','/hunting.html'],['Northern lights','/aurora.html'],['Fall color & cider','/fall.html'],['Boats & lakes','/boats.html']];
-  if(r.up)links.push(['Waterfalls','/waterfalls.html'],['Mountain biking','/trails.html']);
+  if(r.up)links.push(['Worth Getting Up?','/worth-getting-up.html'],['Waterfalls','/waterfalls.html'],['Mountain biking','/trails.html']);
   return card('Choose an activity',group(links))+
     card('County hunting hours',group(r.pilot.map(name=>[name+' County','/hunting/'+slug(name)+'.html'])))+
     card('Trail closures and reroutes',`<p id="trails-badge">Checking DNR notices…</p><div id="trails-body">${a('https://www.michigan.gov/dnr/about/newsroom/closures','Check DNR closures →')}</div>`,'trails')+

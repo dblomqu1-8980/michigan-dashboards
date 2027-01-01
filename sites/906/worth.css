@@ -1,0 +1,36 @@
+.switch,.actions,.response,.slot,.prefs label{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.switch{margin:0 0 16px}
+.travel button.secondary,.switch button[aria-pressed=false]{background:var(--panel);color:var(--accent);border-color:var(--rule)}
+.scene-box{border-radius:22px;color:white;padding:30px 34px;background:linear-gradient(90deg,#081f37 0%,#09233dfc 32%,#09233db0 56%,transparent 83%),url('/superior.svg') center right/auto 100% no-repeat,#081f37}
+.scene-box h2{font-size:clamp(26px,4vw,38px);margin:6px 0 9px;text-wrap:balance}
+.scene-box>*{max-width:58%}
+#where{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#88eace;font-weight:750}
+.scene-box p{color:#edf7ff;font-size:17px;line-height:1.5}
+.planner{display:grid;grid-template-columns: minmax(270px,1fr) minmax(0,2fr);gap:18px;margin-top:18px;align-items:start}
+.planner .card,.response{margin:0 0 18px}
+.prefs label,.slot,.response{justify-content:space-between}
+.prefs label{font-weight:650;margin:18px 0 5px}
+.prefs output{font-weight:750;color:var(--accent)}
+.prefs select,.prefs input{width:100%;min-width:0;font:inherit;min-height:44px;border-radius:10px;background:var(--paper);border:1px solid var(--rule);color:var(--type);padding:9px}
+.prefs input[type=range]{padding:0;accent-color:var(--accent);margin:0;display:block;min-height:32px}
+#reset{margin:20px 0 5px}
+.slot{border-top:1px solid var(--rule);padding:13px 6px;gap:6px;font-size:15px}
+.slot b{font-variant-numeric:tabular-nums}
+.slot.best{background:var(--mist);color:var(--accent);border-radius:10px;padding:14px 10px;border:0}
+.slot span:last-child{color:var(--dim)}
+#stamp,#calendarHelp{margin-top:12px}
+#calendar{padding:11px 14px;border-radius:10px;background:var(--accent);color:var(--on-accent)}
+#info{color:var(--dim);font-size:15px}
+#resources .links{margin-top:13px}
+@media(max-width:850px){
+ .planner{grid-template-columns:1fr;gap:0}
+ .scene-box{padding:24px;background-image:linear-gradient(90deg,#081f37 0%,#09233dea 52%,#09233d33),url('/superior.svg')}
+ .scene-box>*{max-width:76%}
+}
+@media(max-width:560px){
+ .scene-box{padding:20px 18px 115px;background:linear-gradient(#081f37 calc(100% - 138px),transparent calc(100% - 64px)),url('/superior.svg') bottom right/auto 146px no-repeat,#081f37}
+ .scene-box>*{max-width:none}
+ .scene-box p{font-size:16px}
+ .switch{gap:6px}.switch button{flex:1;padding:10px 5px;font-size:14px;min-height:48px}
+ .slot{align-items:start;flex-direction:column}
+}

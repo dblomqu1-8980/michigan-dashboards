@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 240">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#081f37"/><stop offset=".58" stop-color="#125169"/><stop offset=".8" stop-color="#fcab82"/><stop offset="1" stop-color="#93567a"/></linearGradient>
+ <linearGradient id="water" x2="0" y2="1"><stop stop-color="#307689"/><stop offset="1" stop-color="#0c2945"/></linearGradient>
+ <linearGradient id="veil" x2=".2" y2="1"><stop stop-color="#60eac8" stop-opacity="0"/><stop offset=".72" stop-color="#57f2c6" stop-opacity=".64"/><stop offset="1" stop-color="#abe5c1" stop-opacity="0"/></linearGradient>
+ <pattern id="stars" width="145" height="94" patternUnits="userSpaceOnUse"><path d="M8 43h2m32-19h1m-24 55h1m50-22h2m19-43h2m23 59h1m-9-37h1m23-22h1M84 86h1" stroke="#f7ffff" stroke-width="1.5"/></pattern>
+ <path id="tree" d="M0 0l-8 28h4l-9 22h6l-11 23h15v11h6V73h15L7 50h6L4 28h4Z"/>
+</defs>
+<path fill="url(#sky)" d="M0 0H700V240H0z"/><path fill="url(#stars)" opacity=".8" d="M0 0H700V132H0z"/>
+<path fill="url(#veil)" d="M136 0H700V53C593 32 556 97 476 81S373 59 313 95S211 145 136 130Z"/>
+<path fill="url(#veil)" d="M55 0H650C604 28 560 101 476 89S380 59 309 97S195 166 55 126Z" opacity=".7"/>
+<path d="M278 113 Q365 53 442 79T612 61" fill="none" stroke="#a8fff2" opacity=".52"/>
+<circle cx="566" cy="155" r="23" fill="#ffe8b9"/>
+<path fill="#304359" d="M0 184l150-35 128 26 75-11 109 19 91-7 18 4 89-16 40 6v40H0Z"/>
+<path fill="url(#water)" d="M0 185H700V240H0Z"/>
+<path stroke="#ffce98" stroke-width="2" opacity=".75" d="M542 190h49m-31 5h33m-48 6h56m-25 7h-23m35 6h-46m13 8h25m-14 8h31"/>
+<g fill="#0a2031">
+<path d="M310 165h151v-6h28l-9 28H327l-19-10Z M332 166v-20h26v20M329 146v-6h34v6M343 140v-17h2v17M367 165v-11h9v11M471 162v-21h2v21"/>
+<path d="M384 163h68" stroke="#0a2031" stroke-width="5" stroke-dasharray="13 3"/>
+<path d="M333 143h26" stroke="#ffcf91" stroke-width="2" stroke-dasharray="4 3"/>
+<path d="M0 204Q135 162 303 218L415 240H0ZM445 240L595 212 674 186H700V240Z"/>
+<use href="#tree" transform="translate(644 137) scale(.9)"/><use href="#tree" transform="translate(621 165) scale(.64)"/><use href="#tree" transform="translate(677 76) scale(1.6)"/><use href="#tree" transform="translate(700 128)"/><use href="#tree" transform="translate(598 172) scale(.56)"/>
+</g><path stroke="#74a5b0" opacity=".8" d="M260 193h95m25 9h48m45-11h32m-181 17h83m54 4h52m-96 6h34m149-25h22"/>
+</svg>
