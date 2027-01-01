@@ -185,10 +185,17 @@ function parse(id,html,now=Date.now()){
     if(!dated)return;
     const date=dateFrom(dated[1]+', '+dated[3],zone,now);
     if(!date)return;
-    const count=report.match(/(\d{1,2})\s+(?:of|\/)\s+17\s+(?:trails?|runs?)\s+open\b/i);
+    // Age the board from the last covered day that has actually arrived.
+    const end=dated[2]&&dateFrom(dated[1].split(' ')[0]+' '+dated[2]+', '+dated[3],zone,now);
+    const through=end&&end>date?end:date;
+    const count=report.match(/(\d{1,2})\s+(?:of|\/)\s+17\s+(?:(?:trails?|runs?)\s+open|open\s+(?:trails?|runs?))\b/i);
     const trails=report.match(/trails open:\s*([a-zA-Z ,&'’-]{3,170}?)(?:,\s*serviced|[.!])/i)?.[1];
     const making=report.match(/(?:(?:snowmaking continues|continue making snow) on|snowmaking efforts shifting to) ([a-zA-Z ,&'’-]{3,130}?)(?: as weather permits)?\./i)?.[1];
     const base=t.match(/Snow\s*base\s*(\d{1,3})\s*["”]?\s*[-–]\s*(\d{1,3})\s*["”]/i);
+    const conditions={making};
+    if(through!==date)conditions.bulletinThrough=through;
+    if(base)conditions.base=base[1]+'–'+base[2]+' in';
+    if(/Power Tilled & Groomed Surface/i.test(t))conditions.surface='Power-tilled and groomed';
     const planned=date==='2026-12-21'&&/Beginning Tuesday, December 22/i.test(report)&&/Maple Syrup and Homestead.*may open after 9 AM/i.test(report);
     const pending=report.match(/\b([A-Z][A-Za-z ]{1,35}) will open today, likely after (\d{1,2})(?::(\d{2}))?\s*(AM|PM)\b/i);
     const pendingNote=pending?pending[1].trim()+' was planned to open after '+pending[2]+(pending[3]?':'+pending[3]:'')+' '+(pending[4].toUpperCase()==='AM'?'a.m.':'p.m.')+' CT; included in the operator’s listed total, confirm actual opening.':undefined;
@@ -197,12 +204,12 @@ function parse(id,html,now=Date.now()){
     const boardDate=new Date(now).toLocaleDateString('en-CA',{timeZone:zone});
     const board=t.match(/Trail Report\s*[·:–-]?\s*(\d{1,2})\s+of\s+17\s+Open\b/i);
     const lifts=t.match(/Lift Report\s*[·:–-]?\s*(\d{1,2})\s+of\s+11\s+Open\b/i);
-    if(board&&lifts&&+board[1]<=17&&+lifts[1]<=11&&Date.parse(boardDate)-Date.parse(date)<=3*86400000&&(!planned||boardDate>='2026-12-22')){
-      return {date,boardDate,headline:board[1]+' of 17 trails '+(pending?'listed open':'reported open'),liftHeadline:lifts[1]+' of 11 lifts listed open',base:base?base[1]+'–'+base[2]+' in':null,making,...(pendingNote?{openingNote:pendingNote}:{})};
+    if(board&&lifts&&+board[1]<=17&&+lifts[1]<=11&&Date.parse(boardDate)-Date.parse(through)<=3*86400000&&(!planned||boardDate>='2026-12-22')){
+      return {date,boardDate,headline:board[1]+' of 17 trails '+(pending?'listed open':'reported open'),liftHeadline:lifts[1]+' of 11 lifts listed open',...conditions,...(pendingNote?{openingNote:pendingNote}:{})};
     }
     if(!count||+count[1]>17)return;
     const openingNote=pendingNote||(planned?'Maple Syrup and Homestead may open after 9 a.m. CT after final grooming.':undefined);
-    return {date,headline:count[1]+' of 17 trails '+(planned?'listed for Dec 22':'reported open'),trails,making,...(openingNote?{openingNote}: {})};
+    return {date,headline:count[1]+' of 17 trails '+(planned?'listed for Dec 22':pending?'listed open':'reported open'),trails,...conditions,...(openingNote?{openingNote}: {})};
   }
   if(id==='snowriver'){
     const day=t.match(/Snowriver\s*\|\s*([A-Za-z]+ \d{1,2}\b(?:, 20\d\d)?)/i);

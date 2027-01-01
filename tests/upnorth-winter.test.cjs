@@ -637,6 +637,47 @@ test('Forbush staff plan separates partial terrain from holiday hours and yields
  assert.doesNotMatch(el('report-forbush').innerHTML,/Scheduled hours/);
 });
 
+test('New Year staff reports distinguish open distance, limited lifts and tubing across dates',async()=>{
+ const {parse}=require(path.join(dir,'api/reports.js'));
+ let now='2027-01-01T14:00Z';
+ const f='Thu, Dec 31, 2026: Forbush Corner (Frederic, MI) 3.3k two-way man-made trails are open. Groomed for both skating and classic. Trails and ski shop open 9AM -5PM through January 4th. - MDB Share!';
+ const h='Winter Operations Update: HANSON HILLS OPERATIONS UPDATE – December 31 -January 3, 2027 Thur–Sunday | 11am–5pm Daily Skiing &amp; Snowboarding The Bunny Hill and Bill Bonkowski Learn to Ski Area will be OPEN! The Bunny Hill Lift is the ONLY ski lift operating. All other downhill ski runs and lifts remain closed. Snow Tubing The Tubing Hill will be OPEN daily from 11am–5pm! Announcements';
+ const readAt=(id,s)=>parse(id,s,Date.parse(now));
+ const forbush=readAt('forbush',f),hanson=readAt('hanson',h);
+ assert.equal(hanson.date,'2026-12-31');assert.equal(hanson.through,'2027-01-03');
+ assert.equal(hanson.hoursPlan.hours,'11 a.m.–5 p.m.');assert.equal(hanson.tubingPlan.hours,'11 a.m.–5 p.m.');
+ assert.equal(readAt('hanson',h.replace('11am–5pm Daily','hours pending')).hoursPlan,undefined);
+ assert.equal(readAt('hanson',h.replace('will be OPEN','remain closed')),undefined);
+ assert.equal(parse('hanson',h,Date.parse('2026-12-30T14:00Z')),undefined);
+ assert.match(forbush.headline,/3.3 km.*two-way.*reported open/);
+ assert.equal(forbush.hoursPlan.through,'2027-01-04');
+ for(const s of [f.replace('MDB','Visitor'),f.replace('are open','may open')])assert.notEqual(readAt('forbush',s)?.kind,'open-distance');
+ const {ctx,el,run}=fake();
+ const ids=['area-select','resort-report','card-forbush','card-hanson','report-forbush','report-hanson'];
+ ctx.document.getElementById=k=>ids.includes(k)?el(k):null;
+ for(const id of ['forbush','hanson'])el('card-'+id).querySelector=()=>({textContent:id,href:'https://example.com/'});
+ const sel=el('area-select');sel.value='hanson';
+ ctx.Date=class extends Date{constructor(...a){super(...(a.length?a:[now]))}};
+ let refresh,reports={};ctx.setInterval=fn=>{refresh=fn};
+ ctx.fetch=async()=>({ok:true,json:async()=>({reports,checked:now})});
+ run(read('winter.js'));await new Promise(r=>setImmediate(r));
+ for(const data of [{},{forbush,hanson}]){
+   reports=data;await refresh();
+   for(const [id,match] of [['hanson',/Limited opening.*Bunny Hill lift only.*remain closed.*11 a.m.–5 p.m.*Jan 3.*Tubing/],['forbush',/3.3 km.*skate and classic.*trails and ski shop.*Jan 4/]]){
+     sel.value=id;sel.change();assert.match(el('report-'+id).innerHTML,match);assert.match(el('resort-report').innerHTML,match);
+   }
+ }
+ now='2027-01-03T18:00Z';await refresh();
+ assert.match(el('report-hanson').innerHTML,/Limited opening/);
+ assert.doesNotMatch(el('report-forbush').innerHTML,/3.3 km/);
+ assert.match(el('report-forbush').innerHTML,/trails and ski shop/);
+ now='2027-01-04T05:00Z';await refresh();
+ assert.doesNotMatch(el('report-hanson').innerHTML,/Bunny Hill|Tubing|11 a.m./);
+ reports={forbush:{date:'2027-01-04',headline:'Closed today'}};await refresh();
+ assert.match(el('report-forbush').innerHTML,/Closed today/);
+ assert.doesNotMatch(el('report-forbush').innerHTML,/trails and ski shop/);
+});
+
 test('Presque Isle uses only the latest riding conditions, separate from the Trail 998 caution',()=>{
  const {parse}=require(path.join(dir,'api/reports.js'));
  const latest='December 29, 2026 Trails have no snow cover and are currently impassable, though volunteers have cleared downed trees. See it in the app';

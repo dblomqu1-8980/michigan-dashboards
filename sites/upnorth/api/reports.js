@@ -179,6 +179,23 @@ function parse(id,html,now=Date.now()){
   if(id==='hanson'){
     const date=day(/Winter Operations Update:\s*([a-z]+ \d{1,2},? 20\d\d)/i);
     const bulletin=t.split(/Winter Operations Update:/i)[1]?.split(/\bAnnouncements\b/i)[0]||'';
+    // The year in the New Year notice belongs to the January end date.
+    const holiday=bulletin.match(/Hanson Hills Operations Update\s*[–—-]\s*December 31\s*[–—-]\s*January 3,\s*(20\d\d)\b/i);
+    if(holiday){
+      const from=dateFrom('December 31, '+(Number(holiday[1])-1),zone,now);
+      const skiing=bulletin.split(/Skiing & Snowboarding/i)[1]?.split(/Snow Tubing/i)[0]||'';
+      if(!from||!/Bunny Hill and Bill Bonkowski Learn to Ski Area will be open\b/i.test(skiing)||
+        !/Bunny Hill Lift is the only ski lift operating/i.test(skiing)||
+        !/all other downhill ski runs and lifts remain closed/i.test(skiing))return;
+      const through=holiday[1]+'-01-03';
+      const result={date:from,through,headline:'Limited opening · Bunny Hill and Bill Bonkowski Learn to Ski Area',
+        details:'Bunny Hill lift only. All other downhill runs and lifts remain closed.'};
+      if(/11\s*am\s*[–-]\s*5\s*pm daily\s+Skiing & Snowboarding/i.test(bulletin))
+        result.hoursPlan={from,through,hours:'11 a.m.–5 p.m.'};
+      if(/tubing hill will be open daily from 11\s*am\s*[–-]\s*5\s*pm/i.test(bulletin))
+        result.tubingPlan={from,through,hours:'11 a.m.–5 p.m.'};
+      return result;
+    }
     if(date&&/until we get our ski runs open for the season/i.test(bulletin)){
       const result={date,headline:'Downhill skiing not yet open'};
       // Tubing hours are not downhill hours or terrain confirmation.
@@ -261,6 +278,15 @@ function parse(id,html,now=Date.now()){
       // Stop at Share! so skier reviews or subsequent areas cannot supply facts.
       for(const m of section.matchAll(/Forbush Corner \(Frederic, MI\) ((?:(?!Share!)[\s\S]){0,700}?) - (?:MDB|Forbush Corner)(?=\s*(?:Share!|$))/gi)){
         const body=m[1];
+        const open=body.match(/^(\d{1,2}(?:\.\d+)?)\s*km?\s+two[ -]way man[ -]made trails are open\b/i);
+        if(date&&open&&Number(open[1])>0&&Number(open[1])<=37){
+          const result={date,source:'nordic-bulletin',kind:'open-distance',
+            headline:open[1]+' km of two-way machine-made trails reported open'};
+          if(/Groomed for both skating and classic\b/i.test(body))result.details='Groomed for skate and classic skiing.';
+          if(date==='2026-12-31'&&/trails and ski shop open 9\s*am\s*[-–]\s*5\s*pm through January 4(?:th)?\b/i.test(body))
+            result.hoursPlan={from:date,through:'2027-01-04',hours:'9 a.m.–5 p.m.'};
+          return result;
+        }
         if(date&&/Linda['’]s Link and Ridge, about 1\.5\s*km?, will be available for skiing and sections of the 240 loop when completed/i.test(body)&&/grooming the 240 loop/i.test(body)){
           const grooming=/man\s*-\s*made snow piles/i.test(body)?'Crews are grooming machine-made snow.':'Grooming continues.';
           const result={date,source:'nordic-bulletin',kind:'partial-loop',

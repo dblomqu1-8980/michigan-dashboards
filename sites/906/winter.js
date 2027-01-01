@@ -34,6 +34,11 @@
   let live={},checked='';
   function get(id){
     const r=live[id];
+    if(id==='brule'&&!r&&new Date().getTime()>=Date.parse('2027-01-01T13:08:00Z')){
+      return {date:'2026-12-28',bulletinThrough:'2026-12-30',boardDate:'2027-01-01',
+        headline:'12 of 17 trails reported open',liftHeadline:'8 of 11 lifts listed open',
+        base:'36–60 in',surface:'Power-tilled and groomed',making:'Whitewater, Spillway and the Rapids'};
+    }
     const snapshot=id==='pine'&&new Date().getTime()>=Date.parse('2026-12-30T13:06:00Z')
       ?{date:'2026-12-29',headline:'Hematite chair and Bunny Hill tow reported open',trails:'Dec 29 hours were 9 a.m.–4 p.m. CT; confirm today’s terrain and hours.'}
       :id==='ripley'&&new Date().getTime()>=Date.parse('2026-12-28T13:06:00Z')
@@ -110,7 +115,7 @@
     const r=board?{date:board.date,headline:board.openTrails.length?board.openTrails.join(', '):'No trails marked open',
       liftHeadline:board.openLifts.length?board.openLifts.join(', ')+' marked open':'No lifts marked open',
       base:bulletin?.date===board.date?bulletin.base:null,trails:bulletin?.date===board.date?bulletin.trails:null}:bulletin;
-    const reportDate=r?.boardDate||r?.date;
+    const reportDate=r?.boardDate||r?.bulletinThrough||r?.date;
     const present=r&&age(reportDate,id)>=0&&age(reportDate,id)<=1&&!(r.closedToday&&r.date!==t);
     const bits=[];
     const notice=holidayNote(id,t);
@@ -118,16 +123,18 @@
     if(closed)bits.push('<span class="winter-alert is-closed">Closed for skiing · '+date(t)+'</span>');
     if(notice)bits.push('<span class="winter-alert">'+notice+'</span>');
     if(!closed&&present) {
-      bits.push('<small>'+(board?'Operator terrain board · '+date(board.date):r.boardDate?'Operator terrain board · checked '+date(r.boardDate):'Resort report · '+date(r.date))+'</small><strong>'+esc(r.headline)+'</strong>');
+      bits.push('<small>'+(board?'Operator terrain board · '+date(board.date):r.boardDate?'Operator terrain board · checked '+date(r.boardDate):'Resort report · '+date(reportDate))+'</small><strong>'+esc(r.headline)+'</strong>');
       if(r.liftHeadline)bits.push('<span>'+esc(r.liftHeadline)+'</span>');
+      if(r.bulletinThrough)bits.push('<small>Resort bulletin through '+date(r.bulletinThrough)+'</small>');
+      if(r.surface)bits.push('<span>'+esc(r.surface)+'</span>');
       if(board?.accessNotes?.length)bits.push('<span>'+esc(board.accessNotes.join(' · '))+'</span>');
       if(r.openingNote)bits.push('<span class="winter-alert">'+esc(r.openingNote)+'</span>');
       if(r.base)bits.push('<span>Resort base · '+esc(r.base)+'</span>');
       else if(board&&bulletin?.base&&age(bulletin.date,id)>=0&&age(bulletin.date,id)<=1)bits.push('<span>Resort base · '+esc(bulletin.base)+' · '+date(bulletin.date)+' report</span>');
       if((full||id==='pine')&&r.trails)bits.push('<span>'+esc(r.trails)+'</span>');
-      if(r.making)bits.push('<span><b>Snowmaking'+(r.boardDate?' · '+date(r.date):'')+'</b> · '+esc(r.making)+'</span>');
+      if(r.making)bits.push('<span><b>Snowmaking'+(r.boardDate?' · '+date(r.bulletinThrough||r.date):'')+'</b> · '+esc(r.making)+'</span>');
     } else if(!closed) {
-      bits.push('<small>'+(r?'Last report · '+date(r.date):'Operator information')+'</small><strong>'+(id==='bohemia'?'Natural snow only':'Check current operations')+'</strong>');
+      bits.push('<small>'+(r?'Last report · '+date(r.bulletinThrough||r.date):'Operator information')+'</small><strong>'+(id==='bohemia'?'Natural snow only':'Check current operations')+'</strong>');
       if(full)bits.push('<span>'+(id==='bohemia'?'No snowmaking. Confirm the natural base and current opening with the mountain.':'Awaiting a fresh terrain report. Confirm lift and trail status with the operator.')+'</span>');
     }
     if(hours&&!closed)bits.push('<span>Scheduled · '+date(t)+' · '+hours+'</span>');
@@ -258,7 +265,7 @@
     if(group==='sled')refreshNotices();
     render();
     try{
-      const r=await fetch('/api/reports?group='+group,{signal:AbortSignal.timeout(10000)});
+      const r=await fetch('/api/reports?group='+group+(group==='ski'?'&v=20270101':''),{signal:AbortSignal.timeout(10000)});
       if(!r.ok)throw Error();
       const data=await r.json();
       live=data.reports||{};

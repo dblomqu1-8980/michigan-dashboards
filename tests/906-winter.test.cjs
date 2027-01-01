@@ -454,6 +454,31 @@ test('Dec 29 Marquette board, peak lift schedule and date-scoped Nordic bulletin
  now='2027-01-04T14:00Z';assert.doesNotMatch(card('marquette'),/Scheduled ·/);
 });
 
+test('Brule uses the last covered day across New Year and retires a stale board',()=>{
+ const {parse}=require(path.join(dir,'api/reports.js'));
+ const raw='Power Tilled &amp; Groomed Surface UPDATE: December 28, 29 &amp; 30, 2026 | We have 12 of 17 open trails! Snowmaking efforts shifting to Whitewater, Spillway and the Rapids as weather permits. Snowbase 36&quot; &#8211; 60&quot;';
+ const board=' Trail Report · 12 of 17 Open Lift Report · 8 of 11 Open';
+ const readAt=(s,day)=>parse('brule',s,Date.parse(day+'T14:00Z'));
+ const r=readAt(raw+board,'2027-01-01');
+ assert.equal(r.date,'2026-12-28');assert.equal(r.bulletinThrough,'2026-12-30');
+ assert.equal(r.boardDate,'2027-01-01');assert.match(r.liftHeadline,/8 of 11/);
+ assert.equal(r.surface,'Power-tilled and groomed');assert.equal(r.base,'36–60 in');
+ assert.equal(r.making,'Whitewater, Spillway and the Rapids');
+ assert.match(readAt(raw,'2027-01-01').headline,/12 of 17/);
+ assert.equal(readAt(raw+board,'2027-01-03').boardDate,undefined);
+ assert.equal(readAt(raw+board,'2026-12-28').bulletinThrough,undefined);
+ const {ctx,run,el}=fake();
+ ctx.document.getElementById=k=>['area-select','card-brule','report-brule','resort-report'].includes(k)?el(k):null;
+ ctx.document.hidden=true;el('area-select').value='brule';
+ el('card-brule').querySelector=()=>({textContent:'Ski Brule',href:'https://skibrule.com/'});
+ let now='2027-01-01T15:00Z';
+ ctx.Date=class extends Date{constructor(...a){super(...(a.length?a:[now]))}};
+ run(read('winter.js'));
+ for(const id of ['report-brule','resort-report'])assert.match(el(id).innerHTML,/checked Jan 1, 2027.*12 of 17.*Dec 30, 2026.*Power-tilled.*36–60 in.*Whitewater.*9 a.m.–4 p.m. CT/);
+ now='2027-01-04T06:00Z';el('area-select').change();
+ assert.doesNotMatch(el('resort-report').innerHTML,/12 of 17|9 a.m.–4 p.m./);
+});
+
 test('Ski Brule combined holiday dates preserve planned openings and separate board status',()=>{
  const {parse}=require(path.join(dir,'api/reports.js'));
  const raw='UPDATE: December 28 &amp; 29, 2026 | Gentle Ben is done &amp; Timberdoodle will open today, likely after 10AM, bringing us to 12 of 17 open trails! Snowmaking efforts shifting to Whitewater, Spillway and the Rapids as weather permits. Snowbase 36" – 60" Trail Report · 12 of 17 Open Trails Lift Report · 8 of 11 Open Lifts';
