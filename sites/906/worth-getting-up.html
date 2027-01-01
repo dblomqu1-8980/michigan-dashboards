@@ -8,6 +8,10 @@
 <meta property="og:image" content="https://906dashboard.com/og-banner.jpg">
 <link rel="stylesheet" href="/travel.css">
 <link rel="stylesheet" href="/worth.css">
+<link rel="manifest" href="/watch.webmanifest">
+<link rel="apple-touch-icon" href="/watch-small.png">
+<meta name="theme-color" content="#081f37">
+<script defer src="/watch-settings.js"></script>
 <script defer src="/travel.js"></script><script defer src="/ga4.js"></script>
 <script defer src="/viewing.js"></script><script defer src="/worth.js"></script>
 <script defer src="/_vercel/insights/script.js"></script>
@@ -38,6 +42,52 @@
     <div id="where">Upper Peninsula</div><h2 id="call">Checking the forecast…</h2>
     <p id="why"></p>
   </div>
+  <details id="notifications" class="card">
+    <summary><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 10a7 7 0 0 1 14 0v4l2 4H3l2-4zM10 21h4M12 1v2"/></svg>Viewing alerts <span id="watchState">Set up</span></summary>
+    <p>Get a notification on this device even when 906 is closed. We check every five minutes. Each drive includes five extra minutes to set up.</p>
+    <p id="watchHelp" role="status">Checking notification support…</p>
+    <form id="watchForm" hidden>
+      <div class="topics">
+        <section>
+          <label class="topic"><input id="skyOn" type="checkbox"> Northern lights</label>
+          <small>One alert per night when a forecast window fits your trip.</small>
+          <div id="skyFields" hidden>
+            <label>Viewing town<select id="skyTown"></select></label>
+            <label>Drive time (minutes)<input id="skyDrive" type="number" min="0" max="180" required></label>
+            <label>Minimum Kp<select id="minKp"><option>4</option><option>5</option><option>6</option><option>7</option></select></label>
+            <label>Maximum cloud cover (%)<input id="maxCloud" type="number" min="0" max="100" required></label>
+          </div>
+        </section>
+        <section>
+          <label class="topic"><input id="shipOn" type="checkbox"> Marquette freighters</label>
+          <small>Fresh arrival estimates only. At most one alert per ship every 12 hours.</small>
+          <div id="shipFields" hidden>
+            <label>Drive to Upper Harbor (minutes)<input id="shipDrive" type="number" min="0" max="180" required></label>
+            <label>Arrivals<select id="shipWhen"><option value="photo">Near sunrise or sunset</option><option value="any">Any time of day or night</option></select></label>
+            <small>Photo windows extend 30 minutes either side of sunrise or sunset. A port ETA can differ from docking time.</small>
+          </div>
+        </section>
+      </div>
+      <div class="timing">
+        <label>Notice before leaving<select id="notice"><option value="5">5 minutes</option><option value="10" selected>10 minutes</option><option value="15">15 minutes</option><option value="30">30 minutes</option><option value="45">45 minutes</option><option value="60">1 hour</option></select></label>
+        <label class="topic"><input id="quietOn" type="checkbox"> Quiet hours</label>
+      </div>
+      <div id="quietFields" hidden>
+        <label>From<input type="time" id="quietFrom" value="22:00" required></label>
+        <label>Until<input type="time" id="quietTo" value="06:00" required></label>
+        <label>Quiet hours time zone<select id="quietZone"><option value="America/Detroit">Eastern</option><option value="America/Chicago">Central</option></select></label>
+      </div>
+      <small>With quiet hours off, alerts can arrive overnight. New forecasts, signal gaps and device settings may shorten the notice or prevent delivery.</small>
+      <div class="actions">
+        <button id="watchSave" type="submit">Enable alerts</button>
+        <button id="watchTest" class="secondary" type="button" hidden>Send test</button>
+        <button id="watchStop" class="secondary" type="button" hidden>Turn off alerts</button>
+      </div>
+      <p id="watchResult" role="status"></p>
+      <small>We save the settings above and a browser push subscription for this device. Changing a trip below won’t change your alerts. <a href="/privacy.html">Privacy</a></small>
+    </form>
+    <small id="lastCheck"></small>
+  </details>
   <section id="tracker" class="card" hidden aria-label="Marquette freighter reports">
     <div class="trackHead"><h2>Marquette freighters</h2><span id="aisStatus"></span></div>
     <div id="vessels"></div>
@@ -79,7 +129,7 @@
         </details>
       </div>
       <button class="secondary" id="reset">Reset trip</button>
-      <small id="storage">Trip preferences stay on this device.</small>
+      <small id="storage">Trip preferences stay on this device unless you save them for alerts.</small>
     </section>
     <div>
       <section class="card">

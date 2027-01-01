@@ -15,7 +15,7 @@ for(const [site,vrboCount] of [['906',11],['upnorth',8]]) {
     }
     const privacy=read(site,'privacy.html');
     assert.doesNotMatch(privacy,/\bAmazon\b/i);
-    assert.match(privacy,/Last updated: December 30, 2026/);
+    assert.match(privacy,site==='906'?/Last updated January 1, 2027/:/Last updated: December 30, 2026/);
     assert.match(privacy,/VRBO, are affiliate links/);
   });
   test(site+' retains all existing VRBO sponsored links',()=>{

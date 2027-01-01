@@ -184,7 +184,7 @@ function today(d,t){
     <div style="padding:20px;background:linear-gradient(90deg,#081f37 10%,#081f37ed 45%,#081f3766 100%)">
       <h2><a style="color:#fff" href="/worth-getting-up.html">Worth Getting Up? →</a></h2>
       <p style="color:#f0f8ff">${Number.isFinite(d.kp)?'Overnight peak Kp '+d.kp.toFixed(1)+' · ':''}Factor in your drive, cloud cover and time to set up.</p>
-      <div class="links"><a style="color:#9af3dc" href="/worth-getting-up.html">Northern lights</a><a style="color:#9af3dc" href="/worth-getting-up.html#freighters">Track freighters</a></div>
+      <div class="links"><a style="color:#9af3dc" href="/worth-getting-up.html">Northern lights</a><a style="color:#9af3dc" href="/worth-getting-up.html#freighters">Track freighters</a><a style="color:#9af3dc" href="/worth-getting-up.html#notifications">Viewing alerts</a></div>
     </div></section>`:''}
   ${join}
   <section class="shortcuts" id="trip-planning"><h2>Plan a trip</h2>${guides()}</section>`;
