@@ -87,3 +87,19 @@ test('device management, isolated reads, same-origin check, test cooldown and op
   assert.equal((await post('stop')).code,200);assert.deepEqual(s.devices,{});
   assert.equal((await request(check,{method:'GET',headers:{}})).code,401);
 });
+test('Soo alerts follow the saved port independently of the aurora town and use local daylight',()=>{
+  const pref=preferences({...p,aurora:false,shipPort:'sault'});
+  assert.equal(preferences({...p,shipPort:'ironwood'}),null);
+  const d=data();
+  assert.deepEqual(matches(pref,d,now),[]);
+  d.fleet.sault={available:1,checked:now,ships:[{...d.fleet.ships[0],declared:false,method:'river',direction:'Upbound',name:'RIVER'}]};
+  assert.deepEqual(matches(pref,d,now),[]);
+  d.weather.sault={...d.weather.marquette,key:'sault'};
+  d.weather.marquette=null;
+  const [a]=matches(pref,d,now);
+  assert.equal(a.town,'sault');assert.equal(a.type,'freighters');
+  assert.match(a.title,/RIVER · Soo Locks/);assert.match(a.body,/Upbound · Estimated approach/);
+  assert.deepEqual(matches({...pref,shipPort:'marquette',photoOnly:false},d,now).map(x=>x.title),['TEST CARGO · Marquette']);
+  d.fleet.sault.ships[0].method='crew';
+  assert.deepEqual(matches(pref,d,now),[]);
+});

@@ -77,3 +77,28 @@ test('AIS coalesces parallel refreshes, tolerates timeouts and returns only sele
   assert.equal(snapshots[0].ships.length,1);
   assert.ok(!('mmsi' in snapshots[0].ships[0]));
 });
+const river={...ship,latitude:46.46306,longitude:-84.28285,courseOverGround:334.5,
+  speedOverGround:6.3,destination:'TWO HARBORS',estimatedTimeOfArrival:'01-01 15:00'};
+const soo=(...rows)=>api.summarize([null,null,null,null,null,null,rows],now).sault;
+test('Soo estimates follow the river in both directions and ignore onward destination ETAs',()=>{
+  const west={...river,mmsi:366123456,latitude:46.484,longitude:-84.58,courseOverGround:135};
+  const s=soo(river,west);
+  assert.equal(s.available,1);
+  assert.deepEqual(s.ships.map(v=>v.direction),['Upbound','Downbound']);
+  const [a,b]=s.ships;
+  assert.ok(a.eligible&&b.eligible&&a.method==='river'&&b.nm>a.nm);
+  assert.ok(a.eta>now+35*60000&&a.eta<now+42*60000);
+  assert.ok(!('mmsi' in a)&&!('destination' in a));
+  assert.equal(soo({...west,courseOverGround:310}).ships.length,0);
+  assert.equal(api.summarize([[ship]],now).sault.available,0);
+  assert.equal(soo().available,1);
+});
+test('Soo withholds predictions for stale, off-course, moored and near-lock traffic',()=>{
+  for(const extra of [{courseOverGround:154.4},{courseOverGround:360},{courseOverGround:null},
+    {speedOverGround:0},{navigationalStatus:5},{longitude:-84.13},{type:52},{timestamp:new Date(now-16*60000).toISOString()}])
+    assert.deepEqual(soo({...river,...extra}).ships,[]);
+  const near={...river,latitude:46.501,longitude:-84.355,speedOverGround:0};
+  const [v]=soo({...river,timestamp:new Date(now-60000).toISOString()},near).ships;
+  assert.ok(v.near&&!v.eligible&&v.eta===null);
+  assert.equal(soo(ship).ships.length,0);
+});

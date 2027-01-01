@@ -9,11 +9,13 @@
   const time=(t,z)=>fmt(t,z,{weekday:'short',hour:'numeric',minute:'2-digit',timeZoneName:'short'});
   const pct=v=>v==null?'Clouds unknown':v+'% cloud';
   const ship=()=>location.hash==='#freighters';
-  const key=()=>ship()?'marquette':town.value;
+  const soo=()=>town.value==='sault';
+  const port=()=>soo()?'sault':'marquette';
+  const key=()=>ship()?port():town.value;
   let data,request,choice,download,feedback;
   const measure=(event,detail)=>{if(/^(www\.)?906dashboard\.com$/.test(location.hostname))
     window.gtag?.('event',event,{outing:ship()?'ship':'aurora',...detail})};
-  const setting=()=>ship()?'906.photo.drive':'906.aurora.drive';
+  const setting=()=>ship()?(soo()?'906.sault.drive':'906.photo.drive'):'906.aurora.drive';
   function pref(name,v){
     try{
       if(v===undefined)return localStorage.getItem(name);
@@ -82,8 +84,8 @@
     try{
       const r=await fetch('/api/freighters',{signal:controller.signal});
       if(!r.ok)throw Error();
-      const d=await r.json();
-      if(!Array.isArray(d.ships)||!Number.isFinite(d.checked))throw Error();
+      const report=await r.json(),d=soo()?report.sault:report;
+      if(!Array.isArray(d?.ships)||!Number.isFinite(d.checked))throw Error();
       fleet=d;
     }catch{fleet=null}
     finally{
@@ -100,14 +102,14 @@
       coverage.textContent=tracking?'Looking for recent position reports.':'Tracking is temporarily unavailable. Check the vessel map or port arrivals.';
       return [];
     }
-    const ships=fleet.ships.filter(v=>now>=v.at-minute&&now-v.at<=90*minute);
+    const ships=fleet.ships.filter(v=>now>=v.at-minute&&now-v.at<=(soo()?15:90)*minute);
     status.textContent=(fleet.available<fleet.total?'Partial coverage · ':'AIS · ')+clock(fleet.checked,zone)+' ET';
     const local=!fleet.localOK?'Local feed unavailable.':!fleet.localAt||now-fleet.localAt>15*minute?
-      'No recent local signal. Ships may still be present.':'Recent signals near Marquette.';
-    coverage.textContent=local+' Checking every 2 min while open. Times are Eastern.';
+      'No recent local signal. Ships may still be present.':soo()?'Recent signals near the Soo Locks.':'Recent signals near Marquette.';
+    coverage.textContent=local+(soo()?' Approach times are estimates. Lock delays can change them.':'')+' Checking every 2 min while open. Times are Eastern.';
     if(!ships.length){
       const msg=document.createElement('p');
-      msg.textContent='No recent reports of cargo ships near the dock or bound for Marquette.';
+      msg.textContent=soo()?'No recent cargo ship reports near or approaching the Soo Locks.':'No recent reports of cargo ships near the dock or bound for Marquette.';
       box.append(msg);
     }
     for(const v of ships){
@@ -117,12 +119,12 @@
         b.textContent=title;b.className=style;sub.textContent=detail;col.append(b,sub);row.append(col);
       }
       const age=Math.max(0,Math.floor((now-v.at)/minute));
-      const near=v.near?'Near ore dock':v.declared?'Marquette destination':'Near harbor';
+      const near=soo()?(v.near?'Near locks':v.direction):v.near?'Near ore dock':v.declared?'Marquette destination':'Near harbor';
       column(v.name,near+' · '+(age?age+' min ago':'Just now'));
-      column('Last near '+v.area,(v.nm<1?'Under 1':Math.round(v.nm*1.15078))+' mi from dock'+(v.speed==null?'':' · '+v.speed+' kn'));
+      column(soo()?v.area:'Last near '+v.area,(v.nm<1?'Under 1':Math.round(v.nm*1.15078))+(soo()?' mi from locks':' mi from dock')+(v.speed==null?'':' · '+v.speed+' kn'));
       const match=choices.find(w=>fits(v,w));
       const eta=v.eta>now?v.eta:null;
-      const title=eta?(v.method==='crew'?'Port ETA ':'Est. approach ')+time(eta,zone):v.near?'Dock area':'No reliable ETA';
+      const title=eta?(v.method==='crew'?'Port ETA ':'Est. approach ')+time(eta,zone):v.near?(soo()?'Lock area':'Dock area'):'No reliable ETA';
       const detail=!choices.length?'Photo windows unavailable':!fresh(v,now)?'Older position · Recheck first':!eta?'Last seen '+clock(v.at,zone):
         !v.eligible?'Course unverified':match?match.title+' photo window':'Outside photo windows';
       column(title,detail,'arrival');
@@ -145,7 +147,7 @@
     const match=viable.find(v=>options.some(w=>fits(v,w)&&v.eta>=w.ready));
     const w=selected||(!id('manual').open&&match&&choices.find(w=>fits(match,w)))||choices[0];
     id('etaDay').textContent=day(w.at,zone);
-    id('context').textContent='Upper Harbor Ore Dock · Marquette · Eastern time';
+    id('context').textContent=soo()?'Soo Locks · Sault Ste. Marie · Eastern time':'Upper Harbor Ore Dock · Marquette · Eastern time';
     for(const v of choices){
       const arrival=viable.find(s=>fits(s,v));
       slot(v.title+' · '+day(v.at,zone)+' · '+clock(v.at,zone),
@@ -164,16 +166,22 @@
     }else if(id('manual').open){
       tell('Enter your arrival time','Close the manual ETA section to return to automatic recommendations.');return;
     }else if(match){
-      target=match.eta;name=match.name;
+      target=match.eta;name=match.name+(soo()?' · '+match.direction:'');
     }else{
       const dock=ships.find(s=>s.near&&fresh(s,now));
       const late=viable.find(v=>options.some(o=>fits(v,o)));
       const pending=ships.find(v=>v.declared&&!v.near);
-      if(dock)tell('Freighter near the dock',dock.name+' was reported near the ore dock at '+clock(dock.at,zone)+' ET. Check the camera before driving. Departure time unknown.');
+      if(soo()&&viable.length){
+        const next=viable[0];
+        tell(next.name,next.direction+' · Estimated approach to the Soo Locks around '+time(next.eta,zone)+'. '+
+          (late?'Too little time to drive and set up for this photo window.':'Outside '+(selected?'your selected photo window.':'the next sunrise and sunset windows.')));
+      }else if(soo()&&dock)tell('Freighter near the locks',dock.name+' was near the Soo Locks at '+clock(dock.at,zone)+' ET. Check the river cameras for its current position.');
+      else if(dock)tell('Freighter near the dock',dock.name+' was reported near the ore dock at '+clock(dock.at,zone)+' ET. Check the camera before driving. Departure time unknown.');
       else if(late)tell('Too late for this arrival',late.name+' is expected around '+time(late.eta,zone)+', before you could set up.');
       else if(viable.length)tell('No photo window match',viable[0].name+' has an estimated arrival of '+time(viable[0].eta,zone)+', outside '+(selected?'your selected window.':'the next sunrise and sunset windows.'));
       else if(pending)tell('Wait for a fresh report',pending.name+' lists Marquette. '+(pending.eta>now?(pending.method==='crew'?'Reported port ETA is ':'Estimated approach is ')+time(pending.eta,zone)+'. ':'')+'Check again before making the drive.');
-      else if(!fleet?.available||Math.abs(now-fleet.checked)>5*minute)tell(tracking?'Checking freighters…':'Tracking unavailable','Check the vessel map for Marquette arrivals.');
+      else if(!fleet?.available||Math.abs(now-fleet.checked)>5*minute)tell(tracking?'Checking freighters…':'Tracking unavailable',soo()?'Check the Soo Locks map and river cameras below.':'Check the vessel map for Marquette arrivals.');
+      else if(soo())tell('No clear approach yet','No fresh position shows a freighter approaching the Soo Locks. Check the map for gaps in coverage.');
       else tell('No clear arrival yet','No recent ship report supports a departure time. Check the map for gaps in coverage.');
       return;
     }
@@ -181,7 +189,7 @@
     tell(leave<=now?'Leave now':'Leave by '+time(leave,zone),
       name+' · '+(manual?'Your ETA':match.method==='crew'?'Port ETA':'Estimated approach')+' '+time(target,zone)+'. '+w.title+' at '+clock(w.at,zone)+'. '+
       (w.cloud==null?'Cloud forecast unavailable.':w.cloud>75?'Heavy cloud may mute the light.':'Recheck the ship before leaving.'));
-    reminder(leave,target+10*minute,'Marquette ore dock',now);
+    reminder(leave,target+10*minute,soo()?'Soo Locks':'Marquette ore dock',now);
   }
   function render(){
     const opts={ship:ship(),drive:+id('drive').value,cloud:+id('cloud').value,kp:+id('kp').value};
@@ -197,7 +205,7 @@
       return;
     }
     if(opts.ship){
-      id('info').textContent='Photo windows extend 30 minutes either side of sunrise or sunset. A port ETA can differ from the time a ship reaches the ore dock.';
+      id('info').textContent='Photo windows extend 30 minutes either side of sunrise or sunset. '+(soo()?'Approach times exclude waits for a lock.':'A port ETA can differ from the time a ship reaches the ore dock.');
       photos(opts,now);
     }else aurora(opts,now);
     id('stamp').textContent='Checked '+time(data.checked,data.zone)+' · '+(opts.ship?'':'NOAA Kp outlook · ')+
@@ -225,12 +233,16 @@
     }
   }
   function change(){
-    const s=ship(),place=s?'Marquette':town.selectedOptions[0].text;
+    const s=ship(),place=s?(soo()?'Sault Ste. Marie':'Marquette'):town.selectedOptions[0].text;
     id('aurora').setAttribute('aria-pressed',String(!s));id('ships').setAttribute('aria-pressed',String(s));
     id('skyOptions').hidden=id('auroraLinks').hidden=s;
     id('tracker').hidden=id('shipOptions').hidden=id('shipLinks').hidden=!s;
-    id('where').textContent=s?'Marquette · Upper Harbor':place+' · Northern lights';
-    id('destination').textContent=s?'Drive to Marquette’s Upper Harbor. This outing uses Marquette regardless of your saved town.':'Viewing near '+place+'. Change towns in the navigation bar.';
+    for(const el of document.querySelectorAll('[data-port]'))el.hidden=el.dataset.port!==port();
+    id('portTitle').textContent=soo()?'Soo Locks freighters':'Marquette freighters';
+    id('vesselMap').hash=soo()?'locks':'oredock';
+    id('where').textContent=s?(soo()?'Sault Ste. Marie · Soo Locks':'Marquette · Upper Harbor'):place+' · Northern lights';
+    id('destination').textContent=s?(soo()?'Drive to the Soo Locks in Sault Ste. Marie.':town.value==='marquette'?'Drive to Marquette’s Upper Harbor.':
+      'Showing Marquette’s Upper Harbor. Select Sault Ste. Marie above for the Soo Locks.'): 'Viewing near '+place+'. Change towns in the navigation bar.';
     id('windowTitle').textContent=s?'Sunrise & sunset':'Overnight outlook';
     id('localWx').href='/weather.html?town='+key()+'#alerts';
     id('localWx').textContent=place+' weather';

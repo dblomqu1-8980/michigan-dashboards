@@ -25,7 +25,17 @@
     el('minKp').value=p?.kp??local('kp',5);
     el('maxCloud').value=p?.cloud??local('cloud',55);
     el('skyDrive').value=p?.skyDrive??local('aurora.drive',15);
-    el('shipDrive').value=p?.shipDrive??local('photo.drive',15);
+    const savedPort=p?.shipPort??'marquette';
+    el('shipPort').value=p?.ship?savedPort:town.value==='sault'?'sault':'marquette';
+    const drives={marquette:local('photo.drive',15),sault:local('sault.drive',15)};
+    if(p?.ship)drives[savedPort]=p.shipDrive;
+    let current=value('shipPort');
+    el('shipDrive').value=drives[current];
+    el('shipPort').onchange=()=>{
+      drives[current]=value('shipDrive');
+      current=value('shipPort');
+      el('shipDrive').value=drives[current];
+    };
     el('skyOn').checked=!!p?.aurora;
     el('shipOn').checked=!!p?.ship;
     el('shipWhen').value=p?.photoOnly===false?'any':'photo';
@@ -38,7 +48,7 @@
   function preferences(){
     return {aurora:checked('skyOn'),ship:checked('shipOn'),photoOnly:value('shipWhen')==='photo',quiet:checked('quietOn'),
       town:value('skyTown'),kp:+value('minKp'),cloud:+value('maxCloud'),skyDrive:+value('skyDrive'),
-      shipDrive:+value('shipDrive'),lead:+value('notice'),zone:value('quietZone'),start:mins('quietFrom'),end:mins('quietTo')};
+      shipPort:value('shipPort'),shipDrive:+value('shipDrive'),lead:+value('notice'),zone:value('quietZone'),start:mins('quietFrom'),end:mins('quietTo')};
   }
   function buttons(){
     el('watchState').textContent=active?'On':'Set up';

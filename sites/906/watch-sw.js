@@ -7,6 +7,7 @@ self.addEventListener('push',event=>{
   const stale=!(m?.expires>Date.now());
   const url=new URL('/worth-getting-up.html',self.location.origin);
   if(m?.type==='aurora'&&/^[a-z]+$/.test(m.town))url.searchParams.set('town',m.town);
+  if(m?.type==='freighters')url.searchParams.set('town',m.town==='sault'?'sault':'marquette');
   url.hash=m?.type==='freighters'?'freighters':m?.type==='aurora'?'aurora':'notifications';
   event.waitUntil(self.registration.showNotification(stale?'906 · Recheck conditions':m.title,{
     body:stale?'This alert has expired. Open the planner for a fresh check.':m.body,

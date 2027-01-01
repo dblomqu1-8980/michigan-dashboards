@@ -2,8 +2,8 @@
 <html lang="en" data-region="up">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Worth Getting Up? | U.P. Aurora &amp; Marquette Freighter Planner</title>
-<meta name="description" content="Find a northern lights window near your U.P. town or track Marquette freighters near sunrise and sunset with automatic AIS updates. Factor in forecasts, driving time and setup.">
+<title>Worth Getting Up? | U.P. Aurora &amp; Freighter Planner</title>
+<meta name="description" content="Find a northern lights window near your U.P. town or track freighters at the Soo Locks and Marquette near sunrise and sunset with automatic AIS updates. Factor in forecasts, driving time and setup.">
 <link rel="canonical" href="https://906dashboard.com/worth-getting-up.html">
 <meta property="og:image" content="https://906dashboard.com/og-banner.jpg">
 <link rel="stylesheet" href="/travel.css">
@@ -59,12 +59,14 @@
           </div>
         </section>
         <section>
-          <label class="topic"><input id="shipOn" type="checkbox"> Marquette freighters</label>
+          <label class="topic"><input id="shipOn" type="checkbox"> Freighters</label>
           <small>Fresh arrival estimates only. At most one alert per ship every 12 hours.</small>
           <div id="shipFields" hidden>
-            <label>Drive to Upper Harbor (minutes)<input id="shipDrive" type="number" min="0" max="180" required></label>
+            <label>Freighter location<select id="shipPort"><option value="marquette">Marquette · Upper Harbor</option><option value="sault">Sault Ste. Marie · Soo Locks</option></select></label>
+            <small>Changing towns above keeps your saved alert location. Save changes here to switch it.</small>
+            <label>Drive time (minutes)<input id="shipDrive" type="number" min="0" max="180" required></label>
             <label>Arrivals<select id="shipWhen"><option value="photo">Near sunrise or sunset</option><option value="any">Any time of day or night</option></select></label>
-            <small>Photo windows extend 30 minutes either side of sunrise or sunset. A port ETA can differ from docking time.</small>
+            <small>Photo windows extend 30 minutes either side of sunrise or sunset. Estimates can change with traffic or weather.</small>
           </div>
         </section>
       </div>
@@ -88,19 +90,28 @@
     </form>
     <small id="lastCheck"></small>
   </details>
-  <section id="tracker" class="card" hidden aria-label="Marquette freighter reports">
-    <div class="trackHead"><h2>Marquette freighters</h2><span id="aisStatus"></span></div>
+  <section id="tracker" class="card" hidden aria-labelledby="portTitle">
+    <div class="trackHead"><h2 id="portTitle">Freighters</h2><span id="aisStatus"></span></div>
     <div id="vessels"></div>
     <small id="aisCoverage"></small>
     <div class="trackLinks">
-      <a href="/boats.html#oredock">Vessel map ↗</a>
-      <a href="https://www.myshiptracking.com/ports/port-of-marquette-in-us-usa-id-6121">Port arrivals ↗</a>
+      <a id="vesselMap" href="/boats.html#oredock">Vessel map ↗</a>
+      <a data-port="sault" hidden href="https://ais.boatnerd.com/passage/port/soo-locks">Lock passages ↗</a>
+      <a data-port="sault" hidden href="https://famoussoolocks.com/live-webcams/">River cameras ↗</a>
+      <a data-port="marquette" href="https://www.myshiptracking.com/ports/port-of-marquette-in-us-usa-id-6121">Port arrivals ↗</a>
       <details>
         <summary>How tracking works</summary>
-        <p>We check <a href="https://api-docs.facha.dev/">Facha’s AIS feed</a> every two minutes while this tab is open. Nine areas cover parts of Lake Superior from Duluth to the Soo. Signals can drop between receivers.</p>
-        <p>We show cargo ships reporting Marquette as their destination and those within 3 nautical miles of the Upper Harbor Ore Dock. Distances are straight lines from the last position. A report within 0.6 km of the dock doesn’t confirm a berth.</p>
+        <p>We check <a href="https://api-docs.facha.dev/">Facha’s AIS feed</a> every two minutes while this tab is open. Signals can drop between receivers.</p>
+        <div data-port="sault" hidden>
+          <p>We check cargo ship reports within 30 km of the Soo Locks. Upbound ships approach from the lower river toward Lake Superior. Downbound ships come from the Lake Superior side.</p>
+          <p>We use positions from the past 15 minutes, course, speed and approximate distance along the river. A ship’s published ETA may be for a later port. Ships near the locks appear without a prediction.</p>
+          <p>Ships can slow, stop or turn. These are estimated approaches for shore viewing. Check the passage log and cameras for actual traffic.</p>
+        </div>
+        <div data-port="marquette">
+        <p>Nine areas cover parts of Lake Superior from Duluth to the Soo. We show cargo ships reporting Marquette as their destination and those within 3 nautical miles of the Upper Harbor Ore Dock. Distances are straight lines from the last position. A report within 0.6 km of the dock doesn’t confirm a berth.</p>
         <p>We use the ship’s port ETA when plausible. For nearby arrivals without one, we estimate from course, speed and distance. Only reports from the past 15 minutes can trigger a departure suggestion. Older reports expire after 90 minutes.</p>
         <p>ETAs can change with weather, queues and harbor maneuvers. For shore photography only. Dock location © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>.</p>
+        </div>
       </details>
     </div>
   </section>
@@ -150,7 +161,8 @@
           <small>Regional storm alerts and the weekly roundup use the existing 906 email list. Your trip settings only affect this page.</small>
         </div>
         <div id="shipLinks" hidden>
-          <p>Look for working freighters at the Upper Harbor Ore Dock by Presque Isle. Check the <a href="/boats.html#oredock">vessel map</a> and <a href="https://wzmq19.com/weather/cameras/">harbor cameras</a> before leaving.</p>
+          <p data-port="sault" hidden>Watch the St. Marys River on the <a href="/boats.html#locks">Soo Locks map</a> and <a href="https://famoussoolocks.com/live-webcams/">river cameras</a> before leaving.</p>
+          <p data-port="marquette">Look for working freighters at the Upper Harbor Ore Dock by Presque Isle. Check the <a href="/boats.html#oredock">vessel map</a> and <a href="https://wzmq19.com/weather/cameras/">harbor cameras</a> before leaving.</p>
           <small>We use the half hour on either side of sunrise or sunset as a photo window. Light and visibility depend on the sky and your position.</small>
         </div>
         <div class="links"><a href="/roads.html">Road conditions</a><a id="localWx" href="/weather.html">Weather alerts</a></div>

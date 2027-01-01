@@ -247,11 +247,11 @@ function boatsPage(d){
   return card('Great Lakes water levels',`<p>NOAA shore gauges · Elevation above IGLD 1985. Readings older than three hours are withheld.</p>${lakes||'Check NOAA for the latest readings.'}${a('https://www.weather.gov/greatlakes/','Great Lakes marine forecasts & warnings →')}`,'water')+
     (m?.beaches.length?card('Shore and offshore temperatures',m.beaches.map(c=>`<p>${e(c.name)} · ${c.water.value.toFixed(1)}°F <small>${e(c.sub)} · ${stamp(c.water.at)}</small></p>`).join(''),'beaches'):'')+
     (r.up?map('Soo Locks','zoom:13/centery:46.5008/centerx:-84.3542','locks',[
-      ['Lock passages','https://ais.boatnerd.com/passage/port/soo-locks'],['River cameras','https://famoussoolocks.com/live-webcams/'],
+      ['Track approaches & photo windows','/worth-getting-up.html?town=sault#freighters'],['Lock passages','https://ais.boatnerd.com/passage/port/soo-locks'],['River cameras','https://famoussoolocks.com/live-webcams/'],
       ['Blomblog · Winter closure guide','https://blomblog.com/stories/when-do-the-soo-locks-close-for-winter/']],
       'Compare recent passages with the St. Marys River cameras to see which freighters are approaching the locks.')+
     map('Marquette Ore Dock','zoom:12/centery:46.579/centerx:-87.38','oredock',[
-      ['Track arrivals & photo windows','/worth-getting-up.html#freighters'],['Great Lakes vessel map','https://ais.boatnerd.com/'],['Harbor cameras','https://wzmq19.com/weather/cameras/'],
+      ['Track arrivals & photo windows','/worth-getting-up.html?town=marquette#freighters'],['Great Lakes vessel map','https://ais.boatnerd.com/'],['Harbor cameras','https://wzmq19.com/weather/cameras/'],
       ['Where to see the docks','https://www.travelmarquette.com/things-to-do/arts-culture/ore-docks/']],
       'Look for working freighters at the Upper Harbor dock by Presque Isle. The downtown waterfront camera shows the historic Lower Harbor dock.'):
     card('Ferry schedules','<p>Confirm sailings with the operator. Service can change with weather and ice.</p>'+r.ferries.map(f=>`<p>${a(f.url,f.name+' →')}<small>${f.route}</small></p>`).join(''),'ferries'));

@@ -103,8 +103,9 @@ test('production path from send through worker click and retry to aggregate excl
     listeners.push({data:{json:()=>msg},waitUntil});await promise;
     listeners.notificationclick({notification:{...notification,close(){}},waitUntil});await promise;
   }
-  await click(messages[0]);assert.equal(link,watch.site+'/worth-getting-up.html#freighters');
+  await click(messages[0]);assert.equal(link,watch.site+'/worth-getting-up.html?town=marquette#freighters');
   assert.equal(requests,2);
+  await click({type:'freighters',town:'sault',expires:now+60000});assert.equal(link,watch.site+'/worth-getting-up.html?town=sault#freighters');
   await click({type:'test',id:'test',expires:now+60000});assert.equal(requests,2);
   const r=metrics.report(s,metrics.day(now),metrics.day(now),Date.now());
   assert.equal(r.freighters.accepted,1);assert.equal(r.freighters.uniqueTappers,1);

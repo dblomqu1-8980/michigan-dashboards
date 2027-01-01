@@ -2,7 +2,7 @@
 .switch{margin:0 0 16px}
 .travel button.secondary,.switch button[aria-pressed=false]{background:var(--panel);color:var(--accent);border-color:var(--rule)}
 .scene-box{border-radius:22px;color:white;padding:30px 34px;background:linear-gradient(90deg,#081f37 0%,#09233dfc 32%,#09233db0 56%,transparent 83%),url('/superior.svg') center right/auto 100% no-repeat,#081f37}
-.scene-box h2{font-size:clamp(26px,4vw,38px);margin:6px 0 9px;text-wrap:balance}
+.scene-box h2{font-size:clamp(26px,4vw,38px);margin:6px 0 9px;text-wrap:balance;overflow-wrap:anywhere}
 .scene-box>*{max-width:58%}
 #where{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#88eace;font-weight:750}
 .scene-box p{color:#edf7ff;font-size:17px;line-height:1.5}

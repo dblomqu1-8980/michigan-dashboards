@@ -8,6 +8,7 @@ const areas=[
   ['Soo Locks',46.51,-84.35],['Eastern Keweenaw',47.3,-87.74],
   ['Duluth–Superior',46.8,-92.08]
 ];
+const approach=require('./_soo');
 const minute=60000,hour=60*minute;
 const rad=d=>d*Math.PI/180;
 function dockVector(lat,lon){
@@ -36,16 +37,20 @@ function crewEta(raw,at,nm){
 }
 function summarize(batches,now){
   const newest=new Map(),ships=[];
+  const sault={checked:now,available:0,total:1,localOK:false,localAt:null,ships:[]};
+  const river=areas.findIndex(a=>a[0]==='Soo Locks');
   let available=0,localAt=null,localOK=false;
   batches.forEach((rows,i)=>{
     if(!Array.isArray(rows)||rows.length&&!rows.some(r=>r?.timestamp&&r.mmsi))return;
     available++;
+    if(i===river){sault.available=1;sault.localOK=true}
     if(i===0)localOK=true;
     for(const r of rows){
       const at=Date.parse(r?.timestamp);
       if(!/^\d{9}$/.test(r?.mmsi)||!(at<=now+minute&&at>=now-90*minute)||
          !Number.isFinite(r.latitude)||!Number.isFinite(r.longitude)||
          r.latitude<46||r.latitude>48||r.longitude< -93||r.longitude> -83)continue;
+      if(i===river)sault.localAt=Math.max(sault.localAt||0,at);
       if(i===0)localAt=Math.max(localAt||0,at);
       const id=String(r.mmsi);
       if(!newest.has(id)||at>newest.get(id).at)newest.set(id,{r,at,area:areas[i][0]});
@@ -58,6 +63,11 @@ function summarize(batches,now){
     const speed=Number.isFinite(r.speedOverGround)&&r.speedOverGround>=0&&r.speedOverGround<=35?r.speedOverGround:null;
     const course=r.courseOverGround;
     const moving=speed>=2&&![1,5,6].includes(r.navigationalStatus);
+    const name=String(r.name||'').replace(/[^A-Za-z0-9 .'-]/g,'').trim().slice(0,32)||'Cargo vessel';
+    if(sault.localOK&&area===areas[river][0]){
+      const v=approach(r,{name,at,speed,moving},now);
+      if(v)sault.ships.push(v);
+    }
     const error=Number.isFinite(course)&&course>=0&&course<360?
       Math.abs((course-bearing+540)%360-180):Infinity;
     // Allow for the turn around Whitefish Point, but suppress ships sailing away.
@@ -73,12 +83,12 @@ function summarize(batches,now){
         method='speed';
       }
     }
-    const name=String(r.name||'').replace(/[^A-Za-z0-9 .'-]/g,'').trim().slice(0,32)||'Cargo vessel';
     ships.push({name,at,area,nm:+nm.toFixed(1),speed,near,declared,eta,method,
       eligible:!!eta&&eta>now&&now-at<=15*minute&&(aligned||nm>16&&method==='crew'&&error<=110)});
   }
   ships.sort((a,b)=>Number(b.near)-Number(a.near)||(a.eta??Infinity)-(b.eta??Infinity)||a.nm-b.nm);
-  return {checked:now,available,total:areas.length,localOK,localAt,ships};
+  sault.ships.sort((a,b)=>(a.eta??Infinity)-(b.eta??Infinity)||a.nm-b.nm);
+  return {checked:now,available,total:areas.length,localOK,localAt,ships,sault};
 }
 async function read([,lat,lon]){
   try{

@@ -13,7 +13,10 @@ async function fetchData(path){
 }
 async function sources(devices){
   const keys=new Set(['marquette']);
-  for(const d of Object.values(devices))if(d.prefs.aurora&&Object.hasOwn(towns,d.prefs.town))keys.add(d.prefs.town);
+  for(const {prefs} of Object.values(devices)){
+    if(prefs.aurora&&Object.hasOwn(towns,prefs.town))keys.add(prefs.town);
+    if(prefs.ship&&prefs.shipPort==='sault')keys.add('sault');
+  }
   const weather={};
   const [fleet]=await Promise.all([fetchData('/api/freighters'),...[...keys].map(async key=>{
     weather[key]=await fetchData('/api/viewing?town='+key);
